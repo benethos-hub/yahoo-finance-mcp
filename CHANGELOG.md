@@ -6,6 +6,15 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.13.10] - 2026-11-30
+
+A patch release for the security fixes of lxml 6.2. Its patch window
+rises to `~=6.2.1`, so every install takes them, and the container image
+carries the patched libxml2 and libxslt. uvicorn 0.55.0 serves the HTTP
+transports and logs a request path as the client sent it. No tool,
+prompt, parameter or schema changes, and the Python versions stay as
+they were.
+
 ### Changed
 
 - `lxml` moves its patch window to `~=6.2.1` (was `~=6.1.3`), and `uv.lock`
@@ -2456,7 +2465,8 @@ First public release.
   (~90%), wired into CI; Dependabot for pip and GitHub Actions updates.
 - Unit test suite (yfinance mocked, offline) and GitHub Actions CI.
 
-[Unreleased]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.13.9...HEAD
+[Unreleased]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.13.10...HEAD
+[0.13.10]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.13.9...v0.13.10
 [0.13.9]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.13.8...v0.13.9
 [0.13.8]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.13.7...v0.13.8
 [0.13.7]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.13.6...v0.13.7
