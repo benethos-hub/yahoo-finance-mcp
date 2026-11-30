@@ -6,6 +6,18 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- `uv.lock` moves httpx2 and httpcore2 to 2.17.0 (was 2.16.2), under mcp.
+  They reach users of the container image and of the pinned Claude Desktop
+  extension, whose versions come from the lock. An index installation
+  resolves them already. The server does not call them, only the SDK's
+  HTTP client does. The release caches parsed URLs, bounds the path the
+  cookie jar sees, honours the connection options with a proxy and stops
+  an error when the event loop closes with streamed responses open. An
+  SDK client over both HTTP transports and the live check against Yahoo
+  answer as before.
+
 ## [0.13.10] - 2026-11-30
 
 A patch release for the security fixes of lxml 6.2. Its patch window
