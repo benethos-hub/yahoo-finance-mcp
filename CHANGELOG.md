@@ -6,6 +6,22 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- `uv.lock` moves uvicorn to 0.55.0 (was 0.54.0), which serves both HTTP
+  transports. It reaches users of the package, the container image and the
+  auto-update extension. Its request log now shows the path as the client
+  sent it, `/one%2Ftwo` where it showed `/one/two`. The server still drops
+  the query string from that line, and the request target can carry only
+  visible ASCII, so no control character reaches the log. Keep-alive
+  requests no longer wait about 40 ms under `--workers`, which this server
+  does not use.
+- `uv.lock` moves platformdirs to 4.14.9 (was 4.14.8), which yfinance uses
+  for its cache folder. The release only changes the Android detection, so
+  the folders on Windows, macOS and Linux stay where they were.
+- `uv.lock` moves coverage to 7.18.0 (was 7.17.5) in the development group,
+  under pytest-cov, so it reaches nobody who installs the project.
+
 ## [0.13.9] - 2026-11-27
 
 A patch release. `server_status` tells a rate limit of Yahoo apart from
