@@ -68,7 +68,9 @@ dependencies = [
     "pydantic~=2.14.2",
     # Required by yfinance for HTML-table scraping (e.g. earnings dates).
     # 6.1.0 fixes GHSA-vfmq-68hx-4jfw, XXE in iterparse() and ETCompatXMLParser().
-    "lxml~=6.1.3",
+    # 6.2.0 fixes GHSA-59qx-3jjv-x996, GHSA-23p9-v872-36p9 and GHSA-27mw-m39x-fm32
+    # and ships patched libxml2 in its wheels, 6.2.1 completes the first fix.
+    "lxml~=6.2.1",
     # Nothing here imports it. yfinance reaches Yahoo through it, so its version
     # decides whether Yahoo answers, and only the window is why it is named.
     "curl_cffi~=0.17.0",
