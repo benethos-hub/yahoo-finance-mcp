@@ -8,6 +8,18 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- `lxml` moves its patch window to `~=6.2.1` (was `~=6.1.3`), and `uv.lock`
+  to 6.2.1. It reaches everyone who installs the package, the container
+  image and both Claude Desktop extensions. lxml 6.2.0 fixes three
+  vulnerabilities, GHSA-59qx-3jjv-x996, GHSA-23p9-v872-36p9 and
+  GHSA-27mw-m39x-fm32, in `iterparse()`, the pull parsers, `xmlfile` and
+  the SAX and target parsers, and its wheels carry patched libxml2 and
+  libxslt. 6.2.1 completes the first fix and repairs two regressions of
+  6.2.0. The server reaches lxml in one place, `get_earnings`, where
+  yfinance hands Yahoo's earnings table to pandas' `read_html` and so to
+  `lxml.html`. None of the fixed interfaces lies on that path, so the raise
+  is a precaution for the parser underneath. The earnings dates read the
+  same before and after.
 - `uv.lock` moves uvicorn to 0.55.0 (was 0.54.0), which serves both HTTP
   transports. It reaches users of the package, the container image and the
   auto-update extension. Its request log now shows the path as the client
