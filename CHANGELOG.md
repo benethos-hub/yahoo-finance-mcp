@@ -33,6 +33,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   the folders on Windows, macOS and Linux stay where they were.
 - `uv.lock` moves coverage to 7.18.0 (was 7.17.5) in the development group,
   under pytest-cov, so it reaches nobody who installs the project.
+- The `Dockerfile` pins the index of `python:3.15-slim` from 2026-11-27
+  23:08 UTC. Only its riscv64 image was rebuilt, amd64 and arm64 are byte
+  for byte the same, so the published image does not change through it.
+  Python stays 3.15.2 on Debian 13.8 with OpenSSL 3.5.9.
 
 ## [0.13.9] - 2026-11-27
 
