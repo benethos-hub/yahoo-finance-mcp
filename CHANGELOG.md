@@ -17,6 +17,24 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   an error when the event loop closes with streamed responses open. An
   SDK client over both HTTP transports and the live check against Yahoo
   answer as before.
+- `uv.lock` moves cryptography to 51.0.0 (was 50.0.2), a major release
+  under mcp. The SDK seals the `requestState` of a multi-round-trip call
+  with it (AES-GCM under a key derived with HKDF-SHA256), which the server
+  loads at its start. The breaking changes concern DSA, the `*_into`
+  methods with overlapping buffers and the parsing of X.509 extensions,
+  none of which the SDK uses, and its wheels now carry OpenSSL 4.1.1 (was
+  4.0.3). A token sealed with a fixed key and nonce is byte for byte the
+  same with both versions, and a tampered one is refused alike.
+- `uv.lock` moves pandas to 3.1.2 (was 3.1.1), inside its patch window,
+  with regression fixes in `read_csv`, `read_json`, `ewm`, sorting and
+  plotting. The live check against Yahoo returns the same sections with
+  the same fields and the same error output.
+- `uv.lock` moves opentelemetry-api to 1.45.3 (was 1.45.2) under mcp, and
+  soupsieve to 4.1.4 (was 4.1.3) under yfinance, which calls no CSS
+  selector.
+- These three entries reach users of the container image and of the
+  pinned Claude Desktop extension, whose versions come from the lock. An
+  index installation resolves them already.
 
 ## [0.13.10] - 2026-11-30
 
