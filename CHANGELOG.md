@@ -17,6 +17,34 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   an error when the event loop closes with streamed responses open. An
   SDK client over both HTTP transports and the live check against Yahoo
   answer as before.
+- `uv.lock` moves cryptography to 51.0.0 (was 50.0.2), a major release
+  under mcp. The SDK seals the `requestState` of a multi-round-trip call
+  with it (AES-GCM under a key derived with HKDF-SHA256), which the server
+  loads at its start. The breaking changes concern DSA, the `*_into`
+  methods with overlapping buffers and the parsing of X.509 extensions,
+  none of which the SDK uses, and its wheels now carry OpenSSL 4.1.1 (was
+  4.0.3). A token sealed with a fixed key and nonce is byte for byte the
+  same with both versions, and a tampered one is refused alike.
+- `uv.lock` moves pandas to 3.1.2 (was 3.1.1), inside its patch window,
+  with regression fixes in `read_csv`, `read_json`, `ewm`, sorting and
+  plotting. The live check against Yahoo returns the same sections with
+  the same fields and the same error output.
+- `uv.lock` moves opentelemetry-api to 1.45.3 (was 1.45.2) under mcp, and
+  soupsieve to 4.1.4 (was 4.1.3) under yfinance, which calls no CSS
+  selector.
+- These three entries reach users of the container image and of the
+  pinned Claude Desktop extension, whose versions come from the lock. An
+  index installation resolves them already.
+- The `Dockerfile` builds with uv 0.13.12 (was 0.13.10). The two releases
+  fix how credentials are matched to an index URL, the version of a
+  wildcard requirement and the execute bit of files from a tar archive,
+  none of which the build uses. Its newer managed Pythons with OpenSSL
+  3.5.10 do not reach the image either, which takes Python from
+  `python:3.15-slim`. It reaches users of the container image, which holds
+  the same packages as before.
+- CI and the release use `astral-sh/setup-uv` 10.4.1 (was 10.4.0), which
+  only adds the checksums of uv 0.13.10 and 0.13.11. Nothing the package
+  or the image holds changes.
 
 ## [0.13.10] - 2026-11-30
 
