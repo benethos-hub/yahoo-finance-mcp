@@ -42,6 +42,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   3.5.10 do not reach the image either, which takes Python from
   `python:3.15-slim`. It reaches users of the container image, which holds
   the same packages as before.
+- CI and the release use `astral-sh/setup-uv` 10.4.1 (was 10.4.0), which
+  only adds the checksums of uv 0.13.10 and 0.13.11. Nothing the package
+  or the image holds changes.
 
 ## [0.13.10] - 2026-11-30
 
