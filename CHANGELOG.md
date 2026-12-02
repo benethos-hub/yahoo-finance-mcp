@@ -6,6 +6,15 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.13.11] - 2026-12-02
+
+A patch release that brings the container image and the pinned Claude
+Desktop extension up to the packages an index installation already
+resolves: cryptography 51.0.0 with OpenSSL 4.1.1, pandas 3.1.2 and
+httpx2 2.17.0 among them. The image is built with uv 0.13.12. No tool,
+prompt, parameter or schema changes, no dependency range moves, and the
+Python versions stay as they were.
+
 ### Changed
 
 - `uv.lock` moves httpx2 and httpcore2 to 2.17.0 (was 2.16.2), under mcp.
@@ -2505,7 +2514,8 @@ First public release.
   (~90%), wired into CI; Dependabot for pip and GitHub Actions updates.
 - Unit test suite (yfinance mocked, offline) and GitHub Actions CI.
 
-[Unreleased]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.13.10...HEAD
+[Unreleased]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.13.11...HEAD
+[0.13.11]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.13.10...v0.13.11
 [0.13.10]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.13.9...v0.13.10
 [0.13.9]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.13.8...v0.13.9
 [0.13.8]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.13.7...v0.13.8
