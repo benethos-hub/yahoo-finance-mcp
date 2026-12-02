@@ -35,6 +35,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - These three entries reach users of the container image and of the
   pinned Claude Desktop extension, whose versions come from the lock. An
   index installation resolves them already.
+- The `Dockerfile` builds with uv 0.13.12 (was 0.13.10). The two releases
+  fix how credentials are matched to an index URL, the version of a
+  wildcard requirement and the execute bit of files from a tar archive,
+  none of which the build uses. Its newer managed Pythons with OpenSSL
+  3.5.10 do not reach the image either, which takes Python from
+  `python:3.15-slim`. It reaches users of the container image, which holds
+  the same packages as before.
 
 ## [0.13.10] - 2026-11-30
 
