@@ -14,6 +14,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   version. They reach users of the container image and of the pinned
   Claude Desktop extension, whose versions come from the lock. An index
   installation resolves them already.
+- CI and the release use `astral-sh/setup-uv` 10.4.2 (was 10.4.1), which
+  respects `download-from-astral-mirror: false` for the version manifest
+  too and knows the checksums of uv 0.13.12. The workflows here leave the
+  mirror setting at its default. Nothing the package or the image holds
+  changes.
 
 ## [0.13.11] - 2026-12-02
 
