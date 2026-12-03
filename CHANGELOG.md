@@ -6,6 +6,20 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- `uv.lock` moves httpx2 and httpcore2 to 2.17.1 (was 2.17.0), under mcp.
+  httpcore2 no longer fails to import with `PYTHON_LAZY_IMPORTS=all` on
+  Python 3.15, which the server does not set, and httpx2 only follows its
+  version. They reach users of the container image and of the pinned
+  Claude Desktop extension, whose versions come from the lock. An index
+  installation resolves them already.
+- CI and the release use `astral-sh/setup-uv` 10.4.2 (was 10.4.1), which
+  respects `download-from-astral-mirror: false` for the version manifest
+  too and knows the checksums of uv 0.13.12. The workflows here leave the
+  mirror setting at its default. Nothing the package or the image holds
+  changes.
+
 ## [0.13.11] - 2026-12-02
 
 A patch release that brings the container image and the pinned Claude
