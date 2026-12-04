@@ -107,6 +107,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   computed, and says when a fund is younger than the period. It also
   names a missing expense ratio, category average or total assets
   instead of leaving the gap unexplained.
+- `event_calendar` no longer asks for the currency of the EPS estimate.
+  `get_calendar` names none and the recipe calls no tool that would, so
+  a model had to guess it. The text now says to add none.
 
 ## [0.13.12] - 2026-12-04
 
