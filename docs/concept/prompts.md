@@ -40,7 +40,7 @@ the person to leave the account number out.
 | `event_calendar` | `symbols` (comma-separated), `horizon` (empty: 90 days) | `get_calendar` for each, `get_earnings` for a report within 14 days, for its time of day. A past ex-dividend date stays out, no amount is named |
 | `etf_profile` | `symbol` | `get_fund_data`, `get_quote`, `get_history` 5y monthly when a return is missing |
 | `dividend_calendar` | `positions` (any form, symbol and share count each), `year` (empty: the current one), `currency` (empty: EUR) | `get_dividends` each, `get_calendar` for single stocks, `get_quote` for each listing's currency and each exchange rate |
-| `find_symbol` | `query`, `exchange` (empty: the home exchange) | `search` with limit 25, for an ISIN once more by the name of its one match, a WKN named as unresolvable |
+| `find_symbol` | `query`, `exchange` (empty: the home exchange) | `search` with limit 25, for an ISIN once more by the name of its one match, `get_quotes` once for the currency of every listing, a WKN named as unresolvable |
 
 Each recipe resolves a company name through `search` first. Every argument is
 a string, as MCP prompt arguments are. `tests/test_prompts.py` checks every

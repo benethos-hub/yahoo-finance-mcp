@@ -45,6 +45,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   the last price against its 50- and 200-day averages from `get_quote`
   and its change over the last 30 days. It ends by leaving scenarios and
   any expectation for the reaction to the person.
+- `find_symbol` shows the currency of every listing. `search` gives
+  none, so the recipe calls `get_quotes` once with all matches, adds a
+  currency column to its table, marks a symbol without prices, and notes
+  that a London listing can quote in pence or in US dollars under two
+  symbols.
 
 ### Fixed
 

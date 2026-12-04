@@ -38,8 +38,12 @@ listings. A search by name also returns other share classes and other \
 companies with a similar name. Keep only the matches that are the same \
 instrument, and where a name differs in its share class or currency, say \
 that it may carry another ISIN.
-2. List the matches as a table: symbol, name, exchange and type.
-3. With a preferred exchange, pick the listing there, and when it has none, \
+2. Call `get_quotes` once with all matches. `search` gives no currency, so \
+take each listing's currency from there, and mark a symbol under \
+`not_found` as a listing without prices. A London listing can quote in \
+pence (GBp) or in US dollars under two symbols.
+3. List the matches as a table: symbol, name, exchange, type and currency.
+4. With a preferred exchange, pick the listing there, and when it has none, \
 say so and name the others. Without one, recommend the listing on the \
 company's home exchange, say why, and name the other listings as \
 alternatives.

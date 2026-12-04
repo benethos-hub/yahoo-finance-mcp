@@ -215,6 +215,15 @@ def test_find_symbol_searches_an_isin_once_more_by_its_name():
     assert "often has a listing on many exchanges" not in text
 
 
+def test_find_symbol_shows_the_currency_of_each_listing():
+    """`search` has none, `get_quotes` has it for all matches in one call."""
+    text = _placeholders("find_symbol")
+    assert "Call `get_quotes` once with all matches" in text
+    assert "symbol, name, exchange, type and currency" in text
+    assert "WKNs resolve nowhere" in text
+    assert text.endswith("never build one by adding an exchange suffix.")
+
+
 def test_a_missing_required_argument_is_refused():
     with pytest.raises(ValueError, match="symbol"):
         asyncio.run(SERVER.get_prompt("asset_analysis", {}))
