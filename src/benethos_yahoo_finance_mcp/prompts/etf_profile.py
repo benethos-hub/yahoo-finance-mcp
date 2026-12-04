@@ -17,16 +17,21 @@ class EtfProfile(Prompt):
 2. Call `get_fund_data`. If it answers that {symbol} is not a fund, stop there \
 and say so.
 3. Call `get_quote` for the last price and its currency.
-4. When the three- or five-year return is missing, which is common for European \
-ETFs, call `get_history` with period 5y and interval 1mo and compute the \
-annualised return from the closes, which are adjusted for distributions. Say \
-that it was computed, not reported.
+4. When a return is missing, which is common for European ETFs, call \
+`get_history` with period 5y and interval 1mo and compute it from the closes, \
+which are adjusted for distributions: the year to date from the last close of \
+the previous year, one year, and three and five years annualised. A fund \
+younger than the period has no such return, say so. Mark every computed \
+figure as computed, not reported.
 
 Then report what the fund invests in and who runs it, the expense ratio against \
-the category average, the total assets, the return year to date and over three \
-and five years, the ten largest holdings with their weights, and the largest \
-sector and asset-class weights. Ratios and returns arrive as fractions, 0.0007 \
-is 0.07%. A fund has no statements, earnings or analyst coverage, so do not \
-call `get_financials`, `get_earnings` or `get_recommendations`.
+the category average, the total assets, the return year to date and over one, \
+three and five years, the ten largest holdings with their weights, and the largest \
+sector and asset-class weights. The expense ratio, the category average and \
+the total assets are often missing for European ETFs. Name each one that is, \
+and compare with the category only where both are there. Ratios and returns \
+arrive as fractions, 0.0007 is 0.07%. A fund has no statements, earnings or \
+analyst coverage, so do not call `get_financials`, `get_earnings` or \
+`get_recommendations`.
 
 {RULES}"""

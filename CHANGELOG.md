@@ -82,6 +82,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   also says that an ETF or a fund has no market cap and the P/E of its
   holdings, and that a yield of 0 for a fund means no payment or none
   in Yahoo's data.
+- `etf_profile` computes every missing return, not only the three- and
+  five-year ones. European ETFs often lack the year to date too, so the
+  recipe computes it from the last close of the previous year, along
+  with one year and three and five years annualised, marks each as
+  computed, and says when a fund is younger than the period. It also
+  names a missing expense ratio, category average or total assets
+  instead of leaving the gap unexplained.
 
 ## [0.13.12] - 2026-12-04
 

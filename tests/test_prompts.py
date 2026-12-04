@@ -248,6 +248,13 @@ def test_compare_names_the_unit_of_the_dividend_yield():
     assert "An ETF or a fund has no market cap" in text
 
 
+def test_the_etf_profile_computes_every_missing_return_and_names_gaps():
+    """European ETFs often lack the year to date, the size and the costs."""
+    text = _placeholders("etf_profile")
+    assert "the year to date from the last close of the previous year" in text
+    assert "Name each one that is" in text
+
+
 def test_a_missing_required_argument_is_refused():
     with pytest.raises(ValueError, match="symbol"):
         asyncio.run(SERVER.get_prompt("asset_analysis", {}))
