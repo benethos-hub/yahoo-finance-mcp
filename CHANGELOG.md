@@ -18,6 +18,14 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   fund, an index or a cryptocurrency under the entries without events
   rather than treating the error as a wrong symbol.
 
+### Changed
+
+- `earnings_preview` reports the time of day of the next report. Yahoo
+  gives it in New York time for every listing, a European one included,
+  so the recipe converts it to the exchange's time, says whether it falls
+  before the open, during trading or after the close, and names it as
+  Yahoo's, which is often a placeholder outside the US.
+
 ### Fixed
 
 - `earnings_preview` says which surprise to count and in which unit.

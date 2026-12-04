@@ -34,9 +34,16 @@ quarters on Yahoo's own basis with the surprise already in percent, 3.59 is \
 3.59%. Take the dates from `earnings_dates` and the surprise from \
 `earnings_history`, and never mix the two columns.
 
-Then report the date of the next report, the EPS and revenue expected for that \
-quarter, how often the company beat or missed the estimate in the quarters \
-returned and by how much, which way the estimates were revised over the last \
-7, 30 and 90 days, and each recent rating change with the firm and the grades.
+The row of `earnings_dates` for the coming report carries its time in \
+`earnings_date`, in New York time for every listing. Convert it to the time of \
+the listing's exchange and say whether that is before the open, during trading \
+or after the close. It is Yahoo's time and often a placeholder outside the US, \
+so name it as Yahoo's.
+
+Then report the date of the next report and its time of day, the EPS and \
+revenue expected for that quarter, how often the company beat or missed the \
+estimate in the quarters returned and by how much, which way the estimates \
+were revised over the last 7, 30 and 90 days, and each recent rating change \
+with the firm and the grades.
 
 {RULES}"""

@@ -171,6 +171,13 @@ def test_the_earnings_preview_names_the_unit_of_each_surprise():
     assert "never mix the two columns" in text
 
 
+def test_the_earnings_preview_converts_the_time_of_the_report():
+    """Yahoo gives the time in New York time for a European listing too."""
+    text = _placeholders("earnings_preview")
+    assert "in New York time for every listing" in text
+    assert "the date of the next report and its time of day" in text
+
+
 def test_a_missing_required_argument_is_refused():
     with pytest.raises(ValueError, match="symbol"):
         asyncio.run(SERVER.get_prompt("asset_analysis", {}))
