@@ -50,6 +50,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   currency column to its table, marks a symbol without prices, and notes
   that a London listing can quote in pence or in US dollars under two
   symbols.
+- `etf_profile` says whether a fund distributes. It calls
+  `get_dividends` and reports the number and sum of the payments in the
+  last 12 months and the trailing distribution yield, or, without a
+  payment, that the fund accumulates or Yahoo has none.
 
 ### Fixed
 

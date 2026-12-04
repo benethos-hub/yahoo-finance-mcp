@@ -255,6 +255,14 @@ def test_the_etf_profile_computes_every_missing_return_and_names_gaps():
     assert "Name each one that is" in text
 
 
+def test_the_etf_profile_tells_a_distributing_fund_from_an_accumulating_one():
+    text = _placeholders("etf_profile")
+    assert "Call `get_dividends`" in text
+    assert "accumulates or Yahoo has none" in text
+    unchanged = "do not call `get_financials`, `get_earnings` or `get_recommendations`"
+    assert unchanged in text
+
+
 def test_a_missing_required_argument_is_refused():
     with pytest.raises(ValueError, match="symbol"):
         asyncio.run(SERVER.get_prompt("asset_analysis", {}))

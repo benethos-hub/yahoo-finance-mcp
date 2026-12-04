@@ -202,7 +202,7 @@ reports data and gives no recommendation.
 | Compare instruments | symbols, a period (=1y) | one table: performance rebased to 100, drawdown, market cap, P/E and dividend yield, each on one basis |
 | Earnings preview | a symbol | the next report date with its time of day and what is expected, beats and misses so far and how the share price reacted to each, the move the options price in for a US listing, how the estimates moved, recent rating changes, where the price stands against its averages. No scenarios and no expectation of its own |
 | Event calendar | symbols, a horizon (=90 days) | the coming report and dividend dates by date, with the time of day for a report close at hand and the entries without a date |
-| ETF profile | a symbol | holdings, sector and asset-class weights, costs against the category, size and returns, computed from the prices where Yahoo has none |
+| ETF profile | a symbol | holdings, sector and asset-class weights, costs against the category, size and returns, computed from the prices where Yahoo has none, and whether it distributes and how much |
 | Dividend calendar | positions with share counts, a year, a currency (=EUR) | dividends per position and month, paid so far and forecast for the rest, converted and gross, with every estimated pay date and gap listed |
 | Find a symbol | a name or ISIN, an exchange | the listings as a table with their currencies, for an ISIN found again by its name, and the one to use, a WKN named as unresolvable |
 
