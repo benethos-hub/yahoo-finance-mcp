@@ -3,8 +3,8 @@
 A prompt asks Yahoo nothing. It returns one user message that tells the model
 which tools to call, in which order, and which traps of the data to mind, so
 a person who picks "Asset analysis" and types a symbol gets the same careful
-sequence every time. The data recipes gather and report data, and
-``dividend_calendar`` also calculates. None of them judges an instrument or
+sequence every time. The recipes gather data and calculate from it, and
+``dividend_calendar`` also converts and forecasts. None of them judges an instrument or
 recommends anything, that is left to the person.
 
 Each prompt is a subclass of ``_base.Prompt`` in a module of its own name, as
