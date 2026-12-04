@@ -18,6 +18,44 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   fund, an index or a cryptocurrency under the entries without events
   rather than treating the error as a wrong symbol.
 
+### Changed
+
+- `earnings_preview` reports the time of day of the next report. Yahoo
+  gives it in New York time for every listing, a European one included,
+  so the recipe converts it to the exchange's time, says whether it falls
+  before the open, during trading or after the close, and names it as
+  Yahoo's, which is often a placeholder outside the US.
+- `earnings_preview` measures how the share price reacted to each past
+  report within a year of daily closes: from the last close before the
+  report's day to the close of the session after it. The two sessions
+  hold the reaction whether the report came before the open or after the
+  close, so an unreliable time of day cannot move the figure. The recipe
+  calls `get_history` for it, explains the `truncated` flag a year of
+  daily bars always sets, and shows date, surprise and reaction per
+  report in a small table.
+- `earnings_preview` shows the move the options price in for a US
+  listing: the last traded prices of the call and the put closest to the
+  money at the first expiration after the report, added and divided by
+  the share price. It calls `get_quote` and `get_options` for it, names
+  the expiration and its distance from the report, quotes no bid, ask or
+  implied volatility outside trading hours, when Yahoo gives them as
+  zero, and draws no conclusion. A listing outside the US has no chain,
+  and the recipe says so instead of switching to another listing.
+- `earnings_preview` reports where the price stands before the report:
+  the last price against its 50- and 200-day averages from `get_quote`
+  and its change over the last 30 days. It ends by leaving scenarios and
+  any expectation for the reaction to the person.
+
+### Fixed
+
+- `earnings_preview` says which surprise to count and in which unit.
+  `get_earnings` gives a quarter's surprise twice: as a fraction in the
+  history, which follows the chosen `methodology`, and in percent in the
+  calendar, on Yahoo's own basis. A model could read 0.0359 as 0.04% or
+  mix both columns in one table. The recipe now counts beats and misses
+  from the history, takes the dates from the calendar and never mixes
+  the two.
+
 ## [0.13.12] - 2026-12-04
 
 A patch release that brings the container image and the pinned Claude

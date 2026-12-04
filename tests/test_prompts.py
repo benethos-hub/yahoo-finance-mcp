@@ -27,9 +27,16 @@ TOOLS = {t.name: t for t in asyncio.run(SERVER.list_tools())}
 PARAMETERS = {"methodology": ("get_earnings", "get_estimates")}
 RESULT_KEYS = {
     "quoteType": yahoo.get_quote,
+    "lastPrice": yahoo.get_quote,
+    "fiftyDayAverage": yahoo.get_quote,
+    "twoHundredDayAverage": yahoo.get_quote,
+    "expirations": yahoo.get_options,
+    "calls": yahoo.get_options,
+    "puts": yahoo.get_options,
     "calendar": yahoo.get_calendar,
     "earnings_dates": yahoo.get_earnings,
     "earnings_date": yahoo.get_earnings,
+    "earnings_history": yahoo.get_earnings,
     "truncated": yahoo.get_history,
     "not_found": yahoo.get_quotes,
     "recommendation_trend": yahoo.get_recommendations,
@@ -160,6 +167,44 @@ def test_the_event_calendar_drops_a_past_ex_date_and_names_no_amount():
     text = _placeholders("event_calendar")
     assert "One before today is the last one, not the next" in text
     assert "The calendar carries no dividend amount. Name none." in text
+
+
+def test_the_earnings_preview_names_the_unit_of_each_surprise():
+    """`get_earnings` gives one quarter's surprise twice, as a fraction in
+    the history and in percent in the calendar."""
+    text = _placeholders("earnings_preview")
+    assert "0.0359 is 3.59%" in text
+    assert "never mix the two columns" in text
+
+
+def test_the_earnings_preview_converts_the_time_of_the_report():
+    """Yahoo gives the time in New York time for a European listing too."""
+    text = _placeholders("earnings_preview")
+    assert "in New York time for every listing" in text
+    assert "the date of the next report and its time of day" in text
+
+
+def test_the_earnings_preview_measures_each_reaction_over_two_sessions():
+    """The time is unreliable outside the US, the two sessions hold the
+    reaction either way, and a year of daily bars is always cut."""
+    text = _placeholders("earnings_preview")
+    assert "to the close of the session after it" in text
+    assert "`truncated` is set" in text and "That is expected." in text
+
+
+def test_the_earnings_preview_prices_the_move_from_us_options_only():
+    """Yahoo has no chain outside the US, and the first expiration after a
+    report can lie weeks after it."""
+    text = _placeholders("earnings_preview")
+    assert "US-listed instruments only" in text
+    assert "Do not switch to another listing" in text
+    assert "more than 7 days" in text
+
+
+def test_the_earnings_preview_leaves_the_expectation_to_the_person():
+    text = _placeholders("earnings_preview")
+    assert "`lastPrice` against `fiftyDayAverage` and `twoHundredDayAverage`" in text
+    assert "Build no scenarios and no expectation of your own" in text
 
 
 def test_a_missing_required_argument_is_refused():
