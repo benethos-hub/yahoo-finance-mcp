@@ -27,6 +27,9 @@ TOOLS = {t.name: t for t in asyncio.run(SERVER.list_tools())}
 PARAMETERS = {"methodology": ("get_earnings", "get_estimates")}
 RESULT_KEYS = {
     "quoteType": yahoo.get_quote,
+    "calendar": yahoo.get_calendar,
+    "earnings_dates": yahoo.get_earnings,
+    "earnings_date": yahoo.get_earnings,
     "truncated": yahoo.get_history,
     "not_found": yahoo.get_quotes,
     "recommendation_trend": yahoo.get_recommendations,
@@ -46,11 +49,12 @@ def _placeholders(name: str) -> str:
     return _render(name, {a.name: f"${{arguments.{a.name}}}" for a in prompt.arguments})
 
 
-def test_the_client_lists_six_prompts_in_this_order():
+def test_the_client_lists_seven_prompts_in_this_order():
     assert [p.name for p in PROMPTS] == [
         "asset_analysis",
         "compare",
         "earnings_preview",
+        "event_calendar",
         "etf_profile",
         "dividend_calendar",
         "find_symbol",
@@ -100,7 +104,8 @@ def test_a_result_key_a_recipe_names_is_built_where_it_says(field):
 
 
 @pytest.mark.parametrize(
-    "name", ["asset_analysis", "compare", "earnings_preview", "etf_profile"]
+    "name",
+    ["asset_analysis", "compare", "earnings_preview", "event_calendar", "etf_profile"],
 )
 def test_every_data_recipe_ends_with_the_rules(name):
     text = _placeholders(name)
@@ -146,6 +151,15 @@ def test_an_optional_argument_defaults_to_empty_and_the_text_says_what_that_mean
                 assert "empty" in argument.description, (prompt.name, argument.name)
     assert "(one year, 1y, when empty)" in _render("compare", {"symbols": "SAP.DE"})
     assert "(none when empty)" in _render("find_symbol", {"query": "Siemens"})
+    assert "(90 days when empty)" in _render("event_calendar", {"symbols": "SAP.DE"})
+
+
+def test_the_event_calendar_drops_a_past_ex_date_and_names_no_amount():
+    """Yahoo keeps the last ex-dividend date until the next is set, and its
+    calendar carries no amount, so the text has to say both."""
+    text = _placeholders("event_calendar")
+    assert "One before today is the last one, not the next" in text
+    assert "The calendar carries no dividend amount. Name none." in text
 
 
 def test_a_missing_required_argument_is_refused():

@@ -23,6 +23,7 @@ from .compare import Compare
 from .dividend_calendar import DividendCalendar
 from .earnings_preview import EarningsPreview
 from .etf_profile import EtfProfile
+from .event_calendar import EventCalendar
 from .find_symbol import FindSymbol
 
 if TYPE_CHECKING:  # pragma: no cover - imported for typing only
@@ -35,6 +36,7 @@ _PROMPTS = (
     AssetAnalysis(),
     Compare(),
     EarningsPreview(),
+    EventCalendar(),
     EtfProfile(),
     DividendCalendar(),
     FindSymbol(),

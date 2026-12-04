@@ -6,6 +6,18 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- A seventh prompt, `event_calendar`, lists the coming report and dividend
+  dates of several stocks in one table sorted by date, over a horizon of
+  90 days unless another is given. It calls `get_calendar` for each
+  entry and `get_earnings` for a report within 14 days, whose time Yahoo
+  gives in New York time for every listing and the recipe converts to the
+  exchange's. It keeps a past ex-dividend date out of the table, names no
+  dividend amount, since the calendar carries none, and puts an ETF, a
+  fund, an index or a cryptocurrency under the entries without events
+  rather than treating the error as a wrong symbol.
+
 ## [0.13.12] - 2026-12-04
 
 A patch release that brings the container image and the pinned Claude

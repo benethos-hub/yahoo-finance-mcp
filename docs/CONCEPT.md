@@ -13,7 +13,7 @@ another document names section 4, and the table below leads to it.
 | [Transport and runtime](concept/transport-and-runtime.md) | 4 | stdio and the HTTP transports, the log and what a line may carry, flags and settings, the bearer guard, containers. |
 | [Data source and symbols](concept/data-and-symbols.md) | 5, 6 | How Yahoo is asked through yfinance, and how a ticker, an ISIN or a name becomes a symbol. |
 | [Tools](concept/tools.md) | 7 | Every tool, its parameters and how their descriptions are written. |
-| [Prompts](concept/prompts.md) | 7a | The six prompts, plain templates, and what Claude Desktop checks of them. |
+| [Prompts](concept/prompts.md) | 7a | The seven prompts, plain templates, and what Claude Desktop checks of them. |
 | [Output and cache](concept/output-and-cache.md) | 8, 8a | Compact JSON, row caps, and the opt-in result cache with its TTLs. |
 | [Error handling](concept/errors.md) | 9 | The errors a tool raises and what reaches the client. |
 | [Testing](concept/testing.md) | 10 | The offline suite, the daily check, the live smoke test, what the gates cannot see, CI, Dependabot and publishing. |
@@ -33,7 +33,7 @@ profile and fundamentals (financial statements incl. trailing-twelve-month),
 dividends and splits, shares outstanding, news, analyst recommendations,
 estimates and rating changes, earnings, holders and insider activity, SEC
 filings, the corporate calendar, options chains, fund/ETF profiles,
-sector/industry browsing, and symbol lookup by name / ticker / ISIN. Six
+sector/industry browsing, and symbol lookup by name / ticker / ISIN. Seven
 prompts chain these tools into recipes a person picks in the client (§7a).
 
 **Out of scope (non-goals):** placing trades, real-time streaming, portfolio
