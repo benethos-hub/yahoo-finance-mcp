@@ -21,6 +21,7 @@ estimate.
 revised.
 5. Call `get_upgrades_downgrades` and keep the rating changes of the last 30 \
 days.
+6. Call `get_history` with period 1y and interval 1d.
 
 Pass `methodology` normalized to both `get_earnings` and `get_estimates`, so \
 reported and expected EPS share one basis, and name the basis. When it comes \
@@ -40,10 +41,20 @@ the listing's exchange and say whether that is before the open, during trading \
 or after the close. It is Yahoo's time and often a placeholder outside the US, \
 so name it as Yahoo's.
 
+For each past report in `earnings_dates` that the history covers, take the \
+report's date in the time of the listing's exchange. The reaction is the \
+change from the last close before that day to the close of the session after \
+it, in percent. These two sessions hold the reaction whether the report came \
+before the open or after the close, and one of them is an ordinary day, say \
+so once. A year of daily bars meets the cap of 250 rows, so `truncated` is \
+set and a day or two at the start are missing. That is expected. A report \
+the history does not reach has no reaction, name it.
+
 Then report the date of the next report and its time of day, the EPS and \
 revenue expected for that quarter, how often the company beat or missed the \
 estimate in the quarters returned and by how much, which way the estimates \
-were revised over the last 7, 30 and 90 days, and each recent rating change \
-with the firm and the grades.
+were revised over the last 7, 30 and 90 days, each recent rating change with \
+the firm and the grades, and a small table with a row per past report: its \
+date, the surprise and the reaction.
 
 {RULES}"""

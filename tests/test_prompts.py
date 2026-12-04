@@ -178,6 +178,14 @@ def test_the_earnings_preview_converts_the_time_of_the_report():
     assert "the date of the next report and its time of day" in text
 
 
+def test_the_earnings_preview_measures_each_reaction_over_two_sessions():
+    """The time is unreliable outside the US, the two sessions hold the
+    reaction either way, and a year of daily bars is always cut."""
+    text = _placeholders("earnings_preview")
+    assert "to the close of the session after it" in text
+    assert "`truncated` is set" in text and "That is expected." in text
+
+
 def test_a_missing_required_argument_is_refused():
     with pytest.raises(ValueError, match="symbol"):
         asyncio.run(SERVER.get_prompt("asset_analysis", {}))

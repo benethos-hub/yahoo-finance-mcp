@@ -25,6 +25,14 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   so the recipe converts it to the exchange's time, says whether it falls
   before the open, during trading or after the close, and names it as
   Yahoo's, which is often a placeholder outside the US.
+- `earnings_preview` measures how the share price reacted to each past
+  report within a year of daily closes: from the last close before the
+  report's day to the close of the session after it. The two sessions
+  hold the reaction whether the report came before the open or after the
+  close, so an unreliable time of day cannot move the figure. The recipe
+  calls `get_history` for it, explains the `truncated` flag a year of
+  daily bars always sets, and shows date, surprise and reaction per
+  report in a small table.
 
 ### Fixed
 
