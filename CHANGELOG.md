@@ -45,6 +45,20 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   the last price against its 50- and 200-day averages from `get_quote`
   and its change over the last 30 days. It ends by leaving scenarios and
   any expectation for the reaction to the person.
+- `find_symbol` shows the currency of every listing. `search` gives
+  none, so the recipe calls `get_quotes` once with all matches, adds a
+  currency column to its table, marks a symbol without prices, and notes
+  that a London listing can quote in pence or in US dollars under two
+  symbols.
+- `etf_profile` says whether a fund distributes. It calls
+  `get_dividends` and reports the number and sum of the payments in the
+  last 12 months and the trailing distribution yield, or, without a
+  payment, that the fund accumulates or Yahoo has none.
+- `dividend_calendar` asks for the currencies and the exchange rates with
+  `get_quotes`, once for all positions and once for all rates, in calls
+  of 50, instead of one `get_quote` per listing and per rate. For twenty
+  positions that is about 42 calls instead of more than 60, further from
+  Yahoo's rate limit. Symbols Yahoo does not know are named.
 
 ### Fixed
 
@@ -55,6 +69,35 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   mix both columns in one table. The recipe now counts beats and misses
   from the history, takes the dates from the calendar and never mixes
   the two.
+- `find_symbol` searches an ISIN a second time by name. Yahoo answers an
+  ISIN with one listing only, and not always the home one, so a person
+  who asked for Xetra could be told there is none. The recipe now
+  searches again with the full name of that match, keeps only the same
+  instrument from what a name search returns, and says where another
+  share class may carry another ISIN. The old reason for the limit of
+  25, that an ISIN often has many listings, is gone.
+- `asset_analysis` explains the `truncated` flag. A year of daily bars
+  is 251 sessions against a cap of 250 rows, so every run set it and the
+  text did not say it was expected. It also names where the 50- and
+  200-day averages come from, `get_quote`.
+- `asset_analysis` has a branch for every quote type. For a
+  cryptocurrency it now calls `get_company_info` too, since `get_quote`
+  leaves the market cap empty that the report's top line asks for. An
+  index, a currency or a future had no branch at all and now gets the
+  history alone, reported without a market cap or a valuation.
+- `compare` names the unit of the dividend yield. `get_company_info`
+  gives it in percent, 0.84 is 0.84%, while the fund figures of
+  `get_fund_data` are fractions, so a model could report 84%. The recipe
+  also says that an ETF or a fund has no market cap and the P/E of its
+  holdings, and that a yield of 0 for a fund means no payment or none
+  in Yahoo's data.
+- `etf_profile` computes every missing return, not only the three- and
+  five-year ones. European ETFs often lack the year to date too, so the
+  recipe computes it from the last close of the previous year, along
+  with one year and three and five years annualised, marks each as
+  computed, and says when a fund is younger than the period. It also
+  names a missing expense ratio, category average or total assets
+  instead of leaving the gap unexplained.
 
 ## [0.13.12] - 2026-12-04
 

@@ -22,7 +22,11 @@ class AssetAnalysis(Prompt):
 mistaken for a better-known company, say so at the very top.
 2. Call `get_quote`. Its `quoteType` decides the rest. For ETF or MUTUALFUND \
 call `get_fund_data` and `get_history` with period 1y and interval 1d, and skip \
-step 3. For CRYPTOCURRENCY only `get_history` follows.
+step 3. For CRYPTOCURRENCY call `get_company_info` for the market cap, which \
+`get_quote` leaves empty, and `get_history` as for a fund. For any other \
+type, such as INDEX, CURRENCY or FUTURE, only `get_history` follows, and the \
+report is the price, the range, the averages and the drawdown, with no \
+market cap and no valuation.
 3. For EQUITY, in one parallel block: `get_company_info`, \
 `get_recommendations`, `get_calendar`, `get_shares`, `get_financials` with the \
 annual income statement, `get_news` with limit 5, and `get_history` with period \
@@ -48,8 +52,9 @@ missing P/E means a loss: write loss-making, never quote it as a multiple, and \
 give price to sales instead, the market cap divided by the last annual \
 revenue. A foreign listing can report its statements in another currency than \
 its price, so check the scale before dividing and say so when in doubt.
-- Position. The last price against the 50- and 200-day averages, in one \
-sentence, and the deepest drawdown of the year from the daily closes.
+- Position. `lastPrice` against `fiftyDayAverage` and `twoHundredDayAverage` \
+of `get_quote`, in one sentence, and the deepest drawdown of the year from \
+the daily closes.
 
 Then report: a top line with price, market cap and 52-week range, two or three \
 sentences on what the figures show, the multi-year table, the valuation with \
@@ -59,7 +64,9 @@ list of gaps and contradictions in the data. Quote beta only when it is \
 plausible, a negative beta or one far above 3 is an artefact. An ex-dividend \
 date in the past in `get_calendar` is the last one, not the next. During \
 trading hours the last row of `get_history` is the running session, not a \
-close. The headlines can lag behind what moved the price.
+close. A year of daily bars meets the cap of 250 rows, so `truncated` is \
+set and a day or two at the start are missing. That is expected and no gap. \
+The headlines can lag behind what moved the price.
 
 Leave out an outlook by horizon and any case for or against, the judgement is \
 the person's.

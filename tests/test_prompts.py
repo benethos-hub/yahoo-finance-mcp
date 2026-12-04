@@ -27,6 +27,7 @@ TOOLS = {t.name: t for t in asyncio.run(SERVER.list_tools())}
 PARAMETERS = {"methodology": ("get_earnings", "get_estimates")}
 RESULT_KEYS = {
     "quoteType": yahoo.get_quote,
+    "dividendYield": yahoo.get_company_info,
     "lastPrice": yahoo.get_quote,
     "fiftyDayAverage": yahoo.get_quote,
     "twoHundredDayAverage": yahoo.get_quote,
@@ -207,6 +208,61 @@ def test_the_earnings_preview_leaves_the_expectation_to_the_person():
     assert "Build no scenarios and no expectation of your own" in text
 
 
+def test_find_symbol_searches_an_isin_once_more_by_its_name():
+    """Yahoo answers an ISIN with one listing, not with all of them."""
+    text = _placeholders("find_symbol")
+    assert "returns one listing only" in text
+    assert "once more with the full name" in text
+    assert "often has a listing on many exchanges" not in text
+
+
+def test_find_symbol_shows_the_currency_of_each_listing():
+    """`search` has none, `get_quotes` has it for all matches in one call."""
+    text = _placeholders("find_symbol")
+    assert "Call `get_quotes` once with all matches" in text
+    assert "symbol, name, exchange, type and currency" in text
+    assert "WKNs resolve nowhere" in text
+    assert text.endswith("never build one by adding an exchange suffix.")
+
+
+def test_the_asset_analysis_explains_the_cut_year_and_where_the_averages_are():
+    text = _placeholders("asset_analysis")
+    assert "`truncated` is set" in text
+    assert "That is expected and no gap." in text
+    assert "`twoHundredDayAverage` of `get_quote`" in text
+
+
+def test_the_asset_analysis_has_a_branch_for_every_quote_type():
+    """`get_quote` leaves a cryptocurrency's market cap empty, and an index,
+    a currency or a future has no valuation at all."""
+    text = _placeholders("asset_analysis")
+    assert "`get_quote` leaves empty" in text
+    assert "INDEX, CURRENCY or FUTURE" in text
+
+
+def test_compare_names_the_unit_of_the_dividend_yield():
+    """It comes in percent, while the fund figures of `get_fund_data` are
+    fractions, and a fund has neither a market cap nor a P/E of its own."""
+    text = _placeholders("compare")
+    assert "0.84 is 0.84%" in text
+    assert "An ETF or a fund has no market cap" in text
+
+
+def test_the_etf_profile_computes_every_missing_return_and_names_gaps():
+    """European ETFs often lack the year to date, the size and the costs."""
+    text = _placeholders("etf_profile")
+    assert "the year to date from the last close of the previous year" in text
+    assert "Name each one that is" in text
+
+
+def test_the_etf_profile_tells_a_distributing_fund_from_an_accumulating_one():
+    text = _placeholders("etf_profile")
+    assert "Call `get_dividends`" in text
+    assert "accumulates or Yahoo has none" in text
+    unchanged = "do not call `get_financials`, `get_earnings` or `get_recommendations`"
+    assert unchanged in text
+
+
 def test_a_missing_required_argument_is_refused():
     with pytest.raises(ValueError, match="symbol"):
         asyncio.run(SERVER.get_prompt("asset_analysis", {}))
@@ -227,6 +283,15 @@ def test_the_dividend_calendar_defaults_to_this_year_in_euros():
         "Year:  (the current year when empty)\n"
         "Currency:  (EUR when empty)\n"
     )
+
+
+def test_the_dividend_calendar_asks_for_currencies_and_rates_in_batches():
+    """One `get_quote` per listing and per rate came close to Yahoo's rate
+    limit for a portfolio of twenty."""
+    text = _placeholders("dividend_calendar")
+    assert "`get_quote`" not in text
+    assert "`get_quotes` once with all positions" in text
+    assert "several calls of 50" in text
 
 
 def test_share_counts_reach_no_log_line(caplog):
