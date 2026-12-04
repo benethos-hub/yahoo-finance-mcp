@@ -54,6 +54,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `get_dividends` and reports the number and sum of the payments in the
   last 12 months and the trailing distribution yield, or, without a
   payment, that the fund accumulates or Yahoo has none.
+- `dividend_calendar` asks for the currencies and the exchange rates with
+  `get_quotes`, once for all positions and once for all rates, in calls
+  of 50, instead of one `get_quote` per listing and per rate. For twenty
+  positions that is about 42 calls instead of more than 60, further from
+  Yahoo's rate limit. Symbols Yahoo does not know are named.
 
 ### Fixed
 

@@ -285,6 +285,15 @@ def test_the_dividend_calendar_defaults_to_this_year_in_euros():
     )
 
 
+def test_the_dividend_calendar_asks_for_currencies_and_rates_in_batches():
+    """One `get_quote` per listing and per rate came close to Yahoo's rate
+    limit for a portfolio of twenty."""
+    text = _placeholders("dividend_calendar")
+    assert "`get_quote`" not in text
+    assert "`get_quotes` once with all positions" in text
+    assert "several calls of 50" in text
+
+
 def test_share_counts_reach_no_log_line(caplog):
     """CONCEPT §7a promises it, and the SDK logs at debug level too."""
     caplog.set_level(logging.DEBUG)

@@ -62,9 +62,10 @@ and anything else from the positions but the instrument, to no tool.
 ISIN of the same row where there is one, and else ask for it.
 2. In one parallel block, call `get_dividends` for every position, \
 `get_calendar` for every single stock (ETFs and funds have none), and \
-`get_quote` for the currency of every listing. For every other currency, call \
-`get_quote` on its rate against the calendar's currency, such as EURUSD=X for \
-US dollars against euros.
+`get_quotes` once with all positions for the currency of every listing, in \
+several calls of 50 when there are more. Then call `get_quotes` once more with \
+the rate of every other currency against the calendar's currency, such as \
+EURUSD=X for US dollars against euros. Name every symbol under `not_found`.
 
 Calculate by these fixed rules, so that the same data always gives the same \
 numbers.
