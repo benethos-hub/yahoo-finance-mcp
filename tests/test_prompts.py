@@ -231,6 +231,14 @@ def test_the_asset_analysis_explains_the_cut_year_and_where_the_averages_are():
     assert "`twoHundredDayAverage` of `get_quote`" in text
 
 
+def test_the_asset_analysis_has_a_branch_for_every_quote_type():
+    """`get_quote` leaves a cryptocurrency's market cap empty, and an index,
+    a currency or a future has no valuation at all."""
+    text = _placeholders("asset_analysis")
+    assert "`get_quote` leaves empty" in text
+    assert "INDEX, CURRENCY or FUTURE" in text
+
+
 def test_a_missing_required_argument_is_refused():
     with pytest.raises(ValueError, match="symbol"):
         asyncio.run(SERVER.get_prompt("asset_analysis", {}))

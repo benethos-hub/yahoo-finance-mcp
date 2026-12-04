@@ -22,7 +22,11 @@ class AssetAnalysis(Prompt):
 mistaken for a better-known company, say so at the very top.
 2. Call `get_quote`. Its `quoteType` decides the rest. For ETF or MUTUALFUND \
 call `get_fund_data` and `get_history` with period 1y and interval 1d, and skip \
-step 3. For CRYPTOCURRENCY only `get_history` follows.
+step 3. For CRYPTOCURRENCY call `get_company_info` for the market cap, which \
+`get_quote` leaves empty, and `get_history` as for a fund. For any other \
+type, such as INDEX, CURRENCY or FUTURE, only `get_history` follows, and the \
+report is the price, the range, the averages and the drawdown, with no \
+market cap and no valuation.
 3. For EQUITY, in one parallel block: `get_company_info`, \
 `get_recommendations`, `get_calendar`, `get_shares`, `get_financials` with the \
 annual income statement, `get_news` with limit 5, and `get_history` with period \

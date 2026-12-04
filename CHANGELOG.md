@@ -71,6 +71,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   is 251 sessions against a cap of 250 rows, so every run set it and the
   text did not say it was expected. It also names where the 50- and
   200-day averages come from, `get_quote`.
+- `asset_analysis` has a branch for every quote type. For a
+  cryptocurrency it now calls `get_company_info` too, since `get_quote`
+  leaves the market cap empty that the report's top line asks for. An
+  index, a currency or a future had no branch at all and now gets the
+  history alone, reported without a market cap or a valuation.
 
 ## [0.13.12] - 2026-12-04
 
