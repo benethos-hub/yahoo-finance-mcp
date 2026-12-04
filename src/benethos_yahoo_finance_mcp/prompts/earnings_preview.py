@@ -15,7 +15,8 @@ class EarningsPreview(Prompt):
 
 1. {RESOLVE.format(what=symbol)}
 2. Call `get_calendar` for the next earnings date and the estimate ranges.
-3. Call `get_earnings` for the reported EPS of the last quarters against the \
+3. Call `get_earnings` with limit 5, for the coming report and the four before \
+it, the year the history below covers, with the reported EPS against the \
 estimate.
 4. Call `get_estimates` for the EPS and revenue estimates and how they were \
 revised.

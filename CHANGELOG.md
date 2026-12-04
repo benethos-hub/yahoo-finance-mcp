@@ -110,6 +110,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `event_calendar` no longer asks for the currency of the EPS estimate.
   `get_calendar` names none and the recipe calls no tool that would, so
   a model had to guess it. The text now says to add none.
+- `earnings_preview` asks `get_earnings` for five rows, the coming report
+  and the four before it. With the default of 12, about seven past
+  reports lay before the year of daily closes, and the recipe had the
+  model name each of them as one without a reaction.
 
 ## [0.13.12] - 2026-12-04
 
