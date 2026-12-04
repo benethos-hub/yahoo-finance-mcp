@@ -4,12 +4,12 @@ Part of the [concept](../CONCEPT.md): section 7a.
 
 ## 7a. Prompts
 
-Six prompts in `prompts/` are recipes a person picks in the client, Claude
+Seven prompts in `prompts/` are recipes a person picks in the client, Claude
 Desktop under "+", Connectors, Add from and the server's name, Claude Code as
 a slash command. Each returns one user message that names the tools to call,
 in which order, and the traps of the data to mind. A prompt asks Yahoo
 nothing and writes no log line, the tool calls it leads to write theirs. The
-four data recipes end with the same rules: currencies are never converted,
+five data recipes end with the same rules: currencies are never converted,
 London prices are in pence, the data may be delayed, a missing figure is
 named, and no buy, sell or hold recommendation is given. Judging an
 instrument is left to the person, in line with the read-only scope of §2.
@@ -37,6 +37,7 @@ the person to leave the account number out.
 | `asset_analysis` | `symbol` | `get_quote`, then by `quoteType` for a stock `get_company_info`, `get_recommendations`, `get_calendar`, `get_shares`, `get_financials` (annual income), `get_news` and `get_history` 1y in one block, for a fund `get_fund_data` and `get_history`, for crypto `get_history` only. Own calculations: distance to every target, share count implied by the market cap against the diluted average shares of the last annual report, a multi-year table, price to sales for a loss |
 | `compare` | `symbols` (comma-separated), `period` (empty: 1y) | `get_quotes`, `get_history` and `get_company_info` for each |
 | `earnings_preview` | `symbol` | `get_calendar`, `get_earnings`, `get_estimates` (one `methodology` for both), `get_upgrades_downgrades` |
+| `event_calendar` | `symbols` (comma-separated), `horizon` (empty: 90 days) | `get_calendar` for each, `get_earnings` for a report within 14 days, for its time of day. A past ex-dividend date stays out, no amount is named |
 | `etf_profile` | `symbol` | `get_fund_data`, `get_quote`, `get_history` 5y monthly when a return is missing |
 | `dividend_calendar` | `positions` (any form, symbol and share count each), `year` (empty: the current one), `currency` (empty: EUR) | `get_dividends` each, `get_calendar` for single stocks, `get_quote` for each listing's currency and each exchange rate |
 | `find_symbol` | `query`, `exchange` (empty: the home exchange) | `search` with limit 25, a WKN named as unresolvable |

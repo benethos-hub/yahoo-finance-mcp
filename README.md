@@ -83,9 +83,9 @@ Typical uses:
   or an industry, the holdings and weightings of an ETF.
 - **Calculations on raw data.** Six months of daily closes for an RSI, a MACD
   or a drawdown, which the model works out from the series.
-- **Recipes for recurring questions.** Six built-in prompts, among them an
-  asset analysis, an earnings preview and a dividend calendar for your
-  holdings, each a fixed order of tools with the traps of the data spelled
+- **Recipes for recurring questions.** Seven built-in prompts, among them an
+  asset analysis, an earnings preview, an event calendar and a dividend
+  calendar for your holdings, each a fixed order of tools with the traps of the data spelled
   out, see [Built-in prompts](#built-in-prompts).
 - **A shared service.** Run over HTTP, in Docker, for a team's web front end or
   an automation such as n8n, with an optional result cache in front of Yahoo.
@@ -190,7 +190,7 @@ the tools. Replace the bracketed placeholders with concrete values.
 
 ### Built-in prompts
 
-Six recipes come with the server. Pick one in the client and fill in its
+Seven recipes come with the server. Pick one in the client and fill in its
 arguments, and the model calls the right tools in the right order and minds the
 traps of the data on the way: currencies that are never converted, London
 prices in pence, an ETF that has no balance sheet. Each one gathers and
@@ -201,6 +201,7 @@ reports data and gives no recommendation.
 | Asset analysis | a symbol | price, market cap and range, the distance to every analyst target, a check of the share count behind the market cap, revenue, earnings and shares over several years, P/E with its basis or price to sales for a loss, the next report and the headlines. Facts and own calculations, no outlook and no case for or against. For an ETF the fund profile |
 | Compare instruments | symbols, a period (=1y) | one table: performance rebased to 100, drawdown, market cap, P/E and dividend yield, each on one basis |
 | Earnings preview | a symbol | the next report date and what is expected, beats and misses so far, how the estimates moved, recent rating changes |
+| Event calendar | symbols, a horizon (=90 days) | the coming report and dividend dates by date, with the time of day for a report close at hand and the entries without a date |
 | ETF profile | a symbol | holdings, sector and asset-class weights, costs against the category, size and returns, computed from the prices where Yahoo has none |
 | Dividend calendar | positions with share counts, a year, a currency (=EUR) | dividends per position and month, paid so far and forecast for the rest, converted and gross, with every estimated pay date and gap listed |
 | Find a symbol | a name or ISIN, an exchange | the listings as a table and the one to use, a WKN named as unresolvable |
