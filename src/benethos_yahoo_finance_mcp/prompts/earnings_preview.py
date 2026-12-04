@@ -22,7 +22,7 @@ revised.
 5. Call `get_upgrades_downgrades` and keep the rating changes of the last 30 \
 days.
 6. Call `get_history` with period 1y and interval 1d.
-7. Call `get_quote` for the last price.
+7. Call `get_quote` for the last price and its 50- and 200-day averages.
 8. Call `get_options` without an expiration. Yahoo has chains for US-listed \
 instruments only. For any other listing the error says so: write that there \
 is no option data for this listing and skip this step. Do not switch to \
@@ -73,7 +73,12 @@ revenue expected for that quarter, how often the company beat or missed the \
 estimate in the quarters returned and by how much, which way the estimates \
 were revised over the last 7, 30 and 90 days, each recent rating change with \
 the firm and the grades, a small table with a row per past report: its date, \
-the surprise and the reaction, and the move the options price in with its \
-expiration.
+the surprise and the reaction, the move the options price in with its \
+expiration, and where the price stands: `lastPrice` against \
+`fiftyDayAverage` and `twoHundredDayAverage`, and its change over the last \
+30 days from the history.
+
+Build no scenarios and no expectation of your own for the reaction, the \
+judgement is the person's.
 
 {RULES}"""

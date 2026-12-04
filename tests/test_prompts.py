@@ -28,6 +28,8 @@ PARAMETERS = {"methodology": ("get_earnings", "get_estimates")}
 RESULT_KEYS = {
     "quoteType": yahoo.get_quote,
     "lastPrice": yahoo.get_quote,
+    "fiftyDayAverage": yahoo.get_quote,
+    "twoHundredDayAverage": yahoo.get_quote,
     "expirations": yahoo.get_options,
     "calls": yahoo.get_options,
     "puts": yahoo.get_options,
@@ -197,6 +199,12 @@ def test_the_earnings_preview_prices_the_move_from_us_options_only():
     assert "US-listed instruments only" in text
     assert "Do not switch to another listing" in text
     assert "more than 7 days" in text
+
+
+def test_the_earnings_preview_leaves_the_expectation_to_the_person():
+    text = _placeholders("earnings_preview")
+    assert "`lastPrice` against `fiftyDayAverage` and `twoHundredDayAverage`" in text
+    assert "Build no scenarios and no expectation of your own" in text
 
 
 def test_a_missing_required_argument_is_refused():

@@ -41,6 +41,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   implied volatility outside trading hours, when Yahoo gives them as
   zero, and draws no conclusion. A listing outside the US has no chain,
   and the recipe says so instead of switching to another listing.
+- `earnings_preview` reports where the price stands before the report:
+  the last price against its 50- and 200-day averages from `get_quote`
+  and its change over the last 30 days. It ends by leaving scenarios and
+  any expectation for the reaction to the person.
 
 ### Fixed
 
