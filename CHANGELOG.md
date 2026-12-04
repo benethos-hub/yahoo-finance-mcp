@@ -59,6 +59,15 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   of 50, instead of one `get_quote` per listing and per rate. For twenty
   positions that is about 42 calls instead of more than 60, further from
   Yahoo's rate limit. Symbols Yahoo does not know are named.
+- `uv.lock` moves httpx2 and httpcore2 to 2.18.0 (was 2.17.1), under
+  mcp. httpx2 caps a line read through `iter_lines` at 1 MiB and strips
+  `Proxy-Authorization` on a redirect to another origin, and httpcore2
+  makes its default SSL context on Linux as strict as Python's own. The
+  server reaches Yahoo through curl_cffi, not through them, and both
+  HTTP transports answer an SDK client as before. They reach users of
+  the container image and of the pinned Claude Desktop extension, whose
+  versions come from the lock. An index installation resolves them
+  already.
 
 ### Fixed
 
