@@ -14,6 +14,14 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   version. They reach users of the container image and of the pinned
   Claude Desktop extension, whose versions come from the lock. An index
   installation resolves them already.
+- `uv.lock` moves cryptography to 51.0.1 (was 51.0.0) under mcp, which
+  repairs two regressions in Fernet that neither the SDK nor pyjwt uses,
+  and idna to 3.21 (was 3.20) under anyio, requests and yfinance, which
+  handles overlong input more carefully and needs Python 3.10 at least.
+  The `requestState` token, both HTTP transports and the live check
+  against Yahoo answer as before. They reach users of the container image
+  and of the pinned Claude Desktop extension. An index installation
+  resolves them already.
 - CI and the release use `astral-sh/setup-uv` 10.4.2 (was 10.4.1), which
   respects `download-from-astral-mirror: false` for the version manifest
   too and knows the checksums of uv 0.13.12. The workflows here leave the
