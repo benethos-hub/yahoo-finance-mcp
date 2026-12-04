@@ -18,6 +18,16 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   fund, an index or a cryptocurrency under the entries without events
   rather than treating the error as a wrong symbol.
 
+### Fixed
+
+- `earnings_preview` says which surprise to count and in which unit.
+  `get_earnings` gives a quarter's surprise twice: as a fraction in the
+  history, which follows the chosen `methodology`, and in percent in the
+  calendar, on Yahoo's own basis. A model could read 0.0359 as 0.04% or
+  mix both columns in one table. The recipe now counts beats and misses
+  from the history, takes the dates from the calendar and never mixes
+  the two.
+
 ## [0.13.12] - 2026-12-04
 
 A patch release that brings the container image and the pinned Claude

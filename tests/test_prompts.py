@@ -30,6 +30,7 @@ RESULT_KEYS = {
     "calendar": yahoo.get_calendar,
     "earnings_dates": yahoo.get_earnings,
     "earnings_date": yahoo.get_earnings,
+    "earnings_history": yahoo.get_earnings,
     "truncated": yahoo.get_history,
     "not_found": yahoo.get_quotes,
     "recommendation_trend": yahoo.get_recommendations,
@@ -160,6 +161,14 @@ def test_the_event_calendar_drops_a_past_ex_date_and_names_no_amount():
     text = _placeholders("event_calendar")
     assert "One before today is the last one, not the next" in text
     assert "The calendar carries no dividend amount. Name none." in text
+
+
+def test_the_earnings_preview_names_the_unit_of_each_surprise():
+    """`get_earnings` gives one quarter's surprise twice, as a fraction in
+    the history and in percent in the calendar."""
+    text = _placeholders("earnings_preview")
+    assert "0.0359 is 3.59%" in text
+    assert "never mix the two columns" in text
 
 
 def test_a_missing_required_argument_is_refused():

@@ -28,6 +28,12 @@ back empty, use gaap for both and say so. These tools cover equities only. If \
 the first one answers that {symbol} is an ETF, a fund or a cryptocurrency, \
 stop there and say so.
 
+Count beats and misses from `earnings_history`, which follows `methodology`. \
+Its surprise is a fraction, 0.0359 is 3.59%. `earnings_dates` shows the same \
+quarters on Yahoo's own basis with the surprise already in percent, 3.59 is \
+3.59%. Take the dates from `earnings_dates` and the surprise from \
+`earnings_history`, and never mix the two columns.
+
 Then report the date of the next report, the EPS and revenue expected for that \
 quarter, how often the company beat or missed the estimate in the quarters \
 returned and by how much, which way the estimates were revised over the last \
