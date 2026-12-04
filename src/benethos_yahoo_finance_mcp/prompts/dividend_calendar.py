@@ -1,4 +1,4 @@
-"""Dividends per position and month, the one recipe that calculates.
+"""Dividends per position and month, the one recipe that converts and forecasts.
 
 It is also the one that takes personal data. The share counts reach this
 server in the ``positions`` argument and go into the text only. No tool and

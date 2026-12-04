@@ -6,6 +6,19 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-04
+
+A minor release for the prompts. A seventh one, `event_calendar`, lists
+the coming report and dividend dates of several stocks. `earnings_preview`
+now also gives the time of day of the next report, the reaction of the
+share price to past reports, the move the options price in and where
+the price stands. Every older recipe was checked against live answers
+and fixed where it misread the data. No tool, parameter or schema
+changes, no dependency range moves, and the Python versions stay as
+they were. `uv.lock` moves httpx2 and httpcore2 to 2.18.0. The new
+prompt shows in the auto-update extension after a restart and in the
+pinned one with its new download.
+
 ### Added
 
 - A seventh prompt, `event_calendar`, lists the coming report and dividend
@@ -2653,7 +2666,8 @@ First public release.
   (~90%), wired into CI; Dependabot for pip and GitHub Actions updates.
 - Unit test suite (yfinance mocked, offline) and GitHub Actions CI.
 
-[Unreleased]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.13.12...HEAD
+[Unreleased]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.14.0...HEAD
+[0.14.0]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.13.12...v0.14.0
 [0.13.12]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.13.11...v0.13.12
 [0.13.11]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.13.10...v0.13.11
 [0.13.10]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.13.9...v0.13.10

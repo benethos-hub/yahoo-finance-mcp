@@ -200,7 +200,7 @@ reports data and gives no recommendation.
 |--------|----------|--------------|
 | Asset analysis | a symbol | price, market cap and range, the distance to every analyst target, a check of the share count behind the market cap, revenue, earnings and shares over several years, P/E with its basis or price to sales for a loss, the next report and the headlines. Facts and own calculations, no outlook and no case for or against. For an ETF the fund profile, for an index, a currency or a future the price alone |
 | Compare instruments | symbols, a period (=1y) | one table: performance rebased to 100, drawdown, market cap, P/E and dividend yield, each on one basis |
-| Earnings preview | a symbol | the next report date with its time of day and what is expected, beats and misses so far and how the share price reacted to each, the move the options price in for a US listing, how the estimates moved, recent rating changes, where the price stands against its averages. No scenarios and no expectation of its own |
+| Earnings preview | a symbol | the next report date with its time of day and what is expected, beats and misses over the last four reports and how the share price reacted to each, the move the options price in for a US listing, how the estimates moved, recent rating changes, where the price stands against its averages. No scenarios and no expectation of its own |
 | Event calendar | symbols, a horizon (=90 days) | the coming report and dividend dates by date, with the time of day for a report close at hand and the entries without a date |
 | ETF profile | a symbol | holdings, sector and asset-class weights, costs against the category, size and returns, computed from the prices where Yahoo has none, and whether it distributes and how much |
 | Dividend calendar | positions with share counts, a year, a currency (=EUR) | dividends per position and month, paid so far and forecast for the rest, converted and gross, with every estimated pay date and gap listed |
@@ -556,7 +556,7 @@ on demand from
    }
    ```
 
-   Pin a version for stability with `benethos-yahoo-finance-mcp==0.13.12`. To
+   Pin a version for stability with `benethos-yahoo-finance-mcp==0.14.0`. To
    enable the optional result cache, add an `env` block, e.g.
    `"env": { "YF_MCP_CACHE": "1" }` (see [Caching](#caching)).
 
@@ -802,7 +802,7 @@ The examples publish the port on the loopback address only. Drop the
 `127.0.0.1:` prefix only behind a reverse proxy that authenticates, or at the
 very least with `YF_MCP_BEARER_TOKEN` set.
 
-Pin a version for anything you depend on — `:0.13.12` for an exact release, `:0.13`
+Pin a version for anything you depend on — `:0.14.0` for an exact release, `:0.14`
 to follow its patch releases. `:latest` moves with every release, and `:edge` is
 built from `main` on demand and is not a release at all.
 
