@@ -27,6 +27,7 @@ TOOLS = {t.name: t for t in asyncio.run(SERVER.list_tools())}
 PARAMETERS = {"methodology": ("get_earnings", "get_estimates")}
 RESULT_KEYS = {
     "quoteType": yahoo.get_quote,
+    "dividendYield": yahoo.get_company_info,
     "lastPrice": yahoo.get_quote,
     "fiftyDayAverage": yahoo.get_quote,
     "twoHundredDayAverage": yahoo.get_quote,
@@ -237,6 +238,14 @@ def test_the_asset_analysis_has_a_branch_for_every_quote_type():
     text = _placeholders("asset_analysis")
     assert "`get_quote` leaves empty" in text
     assert "INDEX, CURRENCY or FUTURE" in text
+
+
+def test_compare_names_the_unit_of_the_dividend_yield():
+    """It comes in percent, while the fund figures of `get_fund_data` are
+    fractions, and a fund has neither a market cap nor a P/E of its own."""
+    text = _placeholders("compare")
+    assert "0.84 is 0.84%" in text
+    assert "An ETF or a fund has no market cap" in text
 
 
 def test_a_missing_required_argument_is_refused():

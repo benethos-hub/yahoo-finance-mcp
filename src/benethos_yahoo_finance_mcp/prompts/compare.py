@@ -44,7 +44,10 @@ Then report one table with a row per instrument: the last price and its \
 currency, the performance over the period rebased to 100 at the first date all \
 of them share, the deepest drawdown, the market cap, the trailing P/E and the \
 dividend yield. Use the trailing P/E in every row, never the forward one for \
-some, and leave a cell empty where an instrument has no such figure. The \
+some, and leave a cell empty where an instrument has no such figure. \
+`dividendYield` arrives in percent, 0.84 is 0.84%. An ETF or a fund has no \
+market cap, leave the cell empty, and its P/E is that of its holdings, say \
+so. A yield of 0 for a fund means it paid nothing or Yahoo has none. The \
 closes are adjusted for dividends and splits. Performance is measured in each \
 instrument's own currency, so when the currencies differ a move between them \
 is not in it. Say so.

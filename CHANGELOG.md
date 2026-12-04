@@ -76,6 +76,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   leaves the market cap empty that the report's top line asks for. An
   index, a currency or a future had no branch at all and now gets the
   history alone, reported without a market cap or a valuation.
+- `compare` names the unit of the dividend yield. `get_company_info`
+  gives it in percent, 0.84 is 0.84%, while the fund figures of
+  `get_fund_data` are fractions, so a model could report 84%. The recipe
+  also says that an ETF or a fund has no market cap and the P/E of its
+  holdings, and that a yield of 0 for a fund means no payment or none
+  in Yahoo's data.
 
 ## [0.13.12] - 2026-12-04
 
