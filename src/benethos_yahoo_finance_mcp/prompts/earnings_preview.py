@@ -22,6 +22,11 @@ revised.
 5. Call `get_upgrades_downgrades` and keep the rating changes of the last 30 \
 days.
 6. Call `get_history` with period 1y and interval 1d.
+7. Call `get_quote` for the last price.
+8. Call `get_options` without an expiration. Yahoo has chains for US-listed \
+instruments only. For any other listing the error says so: write that there \
+is no option data for this listing and skip this step. Do not switch to \
+another listing of the company on your own.
 
 Pass `methodology` normalized to both `get_earnings` and `get_estimates`, so \
 reported and expected EPS share one basis, and name the basis. When it comes \
@@ -50,11 +55,25 @@ so once. A year of daily bars meets the cap of 250 rows, so `truncated` is \
 set and a day or two at the start are missing. That is expected. A report \
 the history does not reach has no reaction, name it.
 
+From `expirations` take the first date after the report and call \
+`get_options` with it. In `calls` and `puts` take the contract at the strike \
+closest to `lastPrice` of `get_quote`. Add the last traded price of the call \
+and of the put and divide by the share price. That is the move in either \
+direction the market prices in until that expiration, in percent. Use the \
+last traded price and name the day of the older of the two trades. Outside \
+trading hours bid and ask come as zero and the implied volatility as a \
+meaningless small number, so quote neither then and build no mid from a zero \
+bid. Name the expiration and how many days after the report it lies. When \
+that is more than 7 days, say that the figure covers the whole time until \
+then and is not the move expected for the report alone. Put it beside the \
+past reactions and draw no conclusion.
+
 Then report the date of the next report and its time of day, the EPS and \
 revenue expected for that quarter, how often the company beat or missed the \
 estimate in the quarters returned and by how much, which way the estimates \
 were revised over the last 7, 30 and 90 days, each recent rating change with \
-the firm and the grades, and a small table with a row per past report: its \
-date, the surprise and the reaction.
+the firm and the grades, a small table with a row per past report: its date, \
+the surprise and the reaction, and the move the options price in with its \
+expiration.
 
 {RULES}"""

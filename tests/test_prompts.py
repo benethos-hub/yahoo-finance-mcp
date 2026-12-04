@@ -27,6 +27,10 @@ TOOLS = {t.name: t for t in asyncio.run(SERVER.list_tools())}
 PARAMETERS = {"methodology": ("get_earnings", "get_estimates")}
 RESULT_KEYS = {
     "quoteType": yahoo.get_quote,
+    "lastPrice": yahoo.get_quote,
+    "expirations": yahoo.get_options,
+    "calls": yahoo.get_options,
+    "puts": yahoo.get_options,
     "calendar": yahoo.get_calendar,
     "earnings_dates": yahoo.get_earnings,
     "earnings_date": yahoo.get_earnings,
@@ -184,6 +188,15 @@ def test_the_earnings_preview_measures_each_reaction_over_two_sessions():
     text = _placeholders("earnings_preview")
     assert "to the close of the session after it" in text
     assert "`truncated` is set" in text and "That is expected." in text
+
+
+def test_the_earnings_preview_prices_the_move_from_us_options_only():
+    """Yahoo has no chain outside the US, and the first expiration after a
+    report can lie weeks after it."""
+    text = _placeholders("earnings_preview")
+    assert "US-listed instruments only" in text
+    assert "Do not switch to another listing" in text
+    assert "more than 7 days" in text
 
 
 def test_a_missing_required_argument_is_refused():

@@ -33,6 +33,14 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   calls `get_history` for it, explains the `truncated` flag a year of
   daily bars always sets, and shows date, surprise and reaction per
   report in a small table.
+- `earnings_preview` shows the move the options price in for a US
+  listing: the last traded prices of the call and the put closest to the
+  money at the first expiration after the report, added and divided by
+  the share price. It calls `get_quote` and `get_options` for it, names
+  the expiration and its distance from the report, quotes no bid, ask or
+  implied volatility outside trading hours, when Yahoo gives them as
+  zero, and draws no conclusion. A listing outside the US has no chain,
+  and the recipe says so instead of switching to another listing.
 
 ### Fixed
 
