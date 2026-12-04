@@ -207,6 +207,14 @@ def test_the_earnings_preview_leaves_the_expectation_to_the_person():
     assert "Build no scenarios and no expectation of your own" in text
 
 
+def test_find_symbol_searches_an_isin_once_more_by_its_name():
+    """Yahoo answers an ISIN with one listing, not with all of them."""
+    text = _placeholders("find_symbol")
+    assert "returns one listing only" in text
+    assert "once more with the full name" in text
+    assert "often has a listing on many exchanges" not in text
+
+
 def test_a_missing_required_argument_is_refused():
     with pytest.raises(ValueError, match="symbol"):
         asyncio.run(SERVER.get_prompt("asset_analysis", {}))

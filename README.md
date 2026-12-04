@@ -204,7 +204,7 @@ reports data and gives no recommendation.
 | Event calendar | symbols, a horizon (=90 days) | the coming report and dividend dates by date, with the time of day for a report close at hand and the entries without a date |
 | ETF profile | a symbol | holdings, sector and asset-class weights, costs against the category, size and returns, computed from the prices where Yahoo has none |
 | Dividend calendar | positions with share counts, a year, a currency (=EUR) | dividends per position and month, paid so far and forecast for the rest, converted and gross, with every estimated pay date and gap listed |
-| Find a symbol | a name or ISIN, an exchange | the listings as a table and the one to use, a WKN named as unresolvable |
+| Find a symbol | a name or ISIN, an exchange | the listings as a table, for an ISIN found again by its name, and the one to use, a WKN named as unresolvable |
 
 **Starting one.** A prompt is picked by you, the model cannot start one on
 its own and does not see that they exist.

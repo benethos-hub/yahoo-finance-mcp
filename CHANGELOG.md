@@ -55,6 +55,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   mix both columns in one table. The recipe now counts beats and misses
   from the history, takes the dates from the calendar and never mixes
   the two.
+- `find_symbol` searches an ISIN a second time by name. Yahoo answers an
+  ISIN with one listing only, and not always the home one, so a person
+  who asked for Xetra could be told there is none. The recipe now
+  searches again with the full name of that match, keeps only the same
+  instrument from what a name search returns, and says where another
+  share class may carry another ISIN. The old reason for the limit of
+  25, that an ISIN often has many listings, is gone.
 
 ## [0.13.12] - 2026-12-04
 

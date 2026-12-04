@@ -31,8 +31,13 @@ class FindSymbol(Prompt):
         return f"""Find the Yahoo symbol for {query}.
 Preferred exchange: {exchange} (none when empty)
 
-1. Call `search` with {query} and limit 25, since an ISIN often has a listing \
-on many exchanges.
+1. Call `search` with {query} and limit 25. For an ISIN Yahoo returns one \
+listing only, and not always the home one. So when {query} is an ISIN, call \
+`search` once more with the full name of that match to get the other \
+listings. A search by name also returns other share classes and other \
+companies with a similar name. Keep only the matches that are the same \
+instrument, and where a name differs in its share class or currency, say \
+that it may carry another ISIN.
 2. List the matches as a table: symbol, name, exchange and type.
 3. With a preferred exchange, pick the listing there, and when it has none, \
 say so and name the others. Without one, recommend the listing on the \
