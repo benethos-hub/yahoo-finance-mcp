@@ -67,6 +67,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   instrument from what a name search returns, and says where another
   share class may carry another ISIN. The old reason for the limit of
   25, that an ISIN often has many listings, is gone.
+- `asset_analysis` explains the `truncated` flag. A year of daily bars
+  is 251 sessions against a cap of 250 rows, so every run set it and the
+  text did not say it was expected. It also names where the 50- and
+  200-day averages come from, `get_quote`.
 
 ## [0.13.12] - 2026-12-04
 

@@ -224,6 +224,13 @@ def test_find_symbol_shows_the_currency_of_each_listing():
     assert text.endswith("never build one by adding an exchange suffix.")
 
 
+def test_the_asset_analysis_explains_the_cut_year_and_where_the_averages_are():
+    text = _placeholders("asset_analysis")
+    assert "`truncated` is set" in text
+    assert "That is expected and no gap." in text
+    assert "`twoHundredDayAverage` of `get_quote`" in text
+
+
 def test_a_missing_required_argument_is_refused():
     with pytest.raises(ValueError, match="symbol"):
         asyncio.run(SERVER.get_prompt("asset_analysis", {}))

@@ -48,8 +48,9 @@ missing P/E means a loss: write loss-making, never quote it as a multiple, and \
 give price to sales instead, the market cap divided by the last annual \
 revenue. A foreign listing can report its statements in another currency than \
 its price, so check the scale before dividing and say so when in doubt.
-- Position. The last price against the 50- and 200-day averages, in one \
-sentence, and the deepest drawdown of the year from the daily closes.
+- Position. `lastPrice` against `fiftyDayAverage` and `twoHundredDayAverage` \
+of `get_quote`, in one sentence, and the deepest drawdown of the year from \
+the daily closes.
 
 Then report: a top line with price, market cap and 52-week range, two or three \
 sentences on what the figures show, the multi-year table, the valuation with \
@@ -59,7 +60,9 @@ list of gaps and contradictions in the data. Quote beta only when it is \
 plausible, a negative beta or one far above 3 is an artefact. An ex-dividend \
 date in the past in `get_calendar` is the last one, not the next. During \
 trading hours the last row of `get_history` is the running session, not a \
-close. The headlines can lag behind what moved the price.
+close. A year of daily bars meets the cap of 250 rows, so `truncated` is \
+set and a day or two at the start are missing. That is expected and no gap. \
+The headlines can lag behind what moved the price.
 
 Leave out an outlook by horizon and any case for or against, the judgement is \
 the person's.
