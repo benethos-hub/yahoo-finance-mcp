@@ -62,10 +62,10 @@ for European ones mostly not.
 Then report today's date and the last day of the horizon, and one table sorted \
 by date with every event between them: the date, the symbol, the event \
 (report, ex-dividend day, dividend payment) and a detail, for a report the \
-time of day where step 3 gave one and the average EPS estimate with its \
-currency. Below it, list the entries without an event in the horizon, each \
-with its next known date where one lies beyond it, and the entries with no \
-events in the data.
+time of day where step 3 gave one and the average EPS estimate. The calendar \
+names no currency for it, so add none. Below it, list the entries without an \
+event in the horizon, each with its next known date where one lies beyond it, \
+and the entries with no events in the data.
 
 Report dates move and a dividend is fixed only once it is declared. Say so in \
 one sentence. Macro dates, conferences and product events are not in this \

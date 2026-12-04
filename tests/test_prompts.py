@@ -168,6 +168,8 @@ def test_the_event_calendar_drops_a_past_ex_date_and_names_no_amount():
     text = _placeholders("event_calendar")
     assert "One before today is the last one, not the next" in text
     assert "The calendar carries no dividend amount. Name none." in text
+    assert "names no currency for it, so add none" in text
+    assert "estimate with its currency" not in text
 
 
 def test_the_earnings_preview_names_the_unit_of_each_surprise():
@@ -191,6 +193,7 @@ def test_the_earnings_preview_measures_each_reaction_over_two_sessions():
     text = _placeholders("earnings_preview")
     assert "to the close of the session after it" in text
     assert "`truncated` is set" in text and "That is expected." in text
+    assert "Call `get_earnings` with limit 5" in text
 
 
 def test_the_earnings_preview_prices_the_move_from_us_options_only():
