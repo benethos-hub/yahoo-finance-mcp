@@ -16,6 +16,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   reaches users of the container image and of the pinned Claude Desktop
   extension, whose versions come from the lock. An index installation
   resolves it already.
+- The `Dockerfile` builds with uv 0.13.13 (was 0.13.12), pinned by its
+  index digest. uv only installs the packages in the build stage and is
+  not in the image that runs, so the release reaches the build, not the
+  users of the image.
 
 ## [0.14.0] - 2026-12-04
 
