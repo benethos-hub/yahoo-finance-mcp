@@ -87,8 +87,9 @@ containers/
   mcp-registry/   # server.json (the entry, its bundle hash filled in at release)
   mcpb/            # Claude Desktop bundles: manifest.json, server.py, build.py (pinned, and --auto-update from it),
                    #   sync_manifest.py (writes the manifest's tools and prompts from the server)
-assets/           # render_icon.py, the architecture diagram it draws, old icon copies
+assets/           # render_icon.py, old copies of the icon
   brand/          # icon.svg, and icon.png (512x512) and social-preview.png (1280x640) exported from it
+  architecture/   # architecture.html, and architecture.png and architecture-dark.png rendered from it
 SECURITY.md       # how to report a vulnerability, and what the server guards
 glama.json        # names the maintainers who may claim the Glama listing
 .githooks/        # pre-commit: refuses staged tokens, keys and local state files
@@ -100,6 +101,15 @@ the `brand` job in CI fails when one is missing, has the wrong size or is older
 than the SVG. The icon files directly in `assets/` are the copies from before
 the brand folder. The MCP Registry entries up to 0.8.5 point at them on main,
 so they stay until those entries no longer matter.
+
+The architecture diagram of the README and of CONCEPT §3 is the page
+`assets/architecture/architecture.html`. Edit it, look at it in a browser
+(`#dark` in the address for the dark colours), and run
+`uv run assets/render_icon.py --diagram`, which needs Chrome, Edge or
+Chromium and writes both PNGs beside it. Each PNG names the hash of the page
+and of the icon it was rendered from, and `tests/test_assets.py` fails when
+one was not rendered again after a change, or when the page states another
+number of tools or prompts than the server has.
 
 Keep the layers separate: **tools stay thin** and hand their arguments to the
 yahoo function of the same name. Put any new yfinance call in `yahoo/`, never

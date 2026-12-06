@@ -2,7 +2,14 @@
 # requires-python = ">=3.11"
 # dependencies = ["resvg-py==0.5.0"]
 # ///
-"""Render the PNGs from brand/icon.svg.
+"""Render the PNGs of brand/ from brand/icon.svg, and those of architecture/
+from architecture/architecture.html.
+
+    uv run assets/render_icon.py            all of them
+    uv run assets/render_icon.py --icon     brand/icon.png, 512x512
+    uv run assets/render_icon.py --social   brand/social-preview.png
+    uv run assets/render_icon.py --diagram  architecture/architecture.png
+                                            and architecture-dark.png
 
 The brand assets follow the rules of the benethos-hub organisation (its
 .github repository): brand/icon.svg is the source, and both PNGs next to it
@@ -12,32 +19,43 @@ are exported from it.
 - brand/social-preview.png, 1280x640, the image GitHub shows when the
   repository link is shared. It is uploaded by hand under Settings > General
   > Social preview, there is no API for it.
-- architecture.png, how a question travels from you through an MCP client
-  and this server to Yahoo and back, for the README and CONCEPT §3.
+- architecture/architecture.png and architecture-dark.png, how a question
+  travels from you through a chat app, or from an agent directly, to this
+  server, on to Yahoo and back, for the README and CONCEPT §3. The page
+  beside them is the source: edit
+  it, open it in a browser to look at it (add #dark to the address for the
+  dark colours), and render it again.
 
 icon.svg and icon.png directly in this folder are the copies from before the
 brand folder. The MCP Registry entries up to 0.8.5 point at them, so they
 stay, and this script no longer writes them.
 
-Run it after every change to the SVG or to the text below and commit the
-results together, the organisation's brand check fails when a PNG is older
-than the SVG:
-
-    uv run assets/render_icon.py
+Run it after every change to the SVG, to the page or to the text below and
+commit the results together. The organisation's brand check fails when a PNG
+is older than the SVG, and tests/test_assets.py fails when a diagram was not
+rendered from the page and the icon as they are.
 
 uv reads the dependency above and runs the script in a throwaway environment,
 so the renderer never enters the project's own dependencies. resvg is pinned
 because another version may draw the same SVG a few pixels differently. The
 preview's text is set in the system's sans-serif font, so it was rendered on
-Windows (Segoe UI) and looks a little different elsewhere.
+Windows (Segoe UI) and looks a little different elsewhere. The diagram is
+drawn by a headless Chromium browser (Chrome, Edge or Chromium), which
+resvg cannot stand in for, as the page is HTML and CSS.
 """
 
 from __future__ import annotations
 
+import hashlib
 import re
+import shutil
+import struct
+import subprocess
+import sys
+import tempfile
+import zlib
+from collections.abc import Mapping
 from pathlib import Path
-
-import resvg_py
 
 HERE = Path(__file__).resolve().parent
 BRAND = HERE / "brand"
@@ -46,8 +64,15 @@ ICON_PNG = BRAND / "icon.png"
 ICON_SIZE = 512
 PREVIEW_PNG = BRAND / "social-preview.png"
 PREVIEW_WIDTH, PREVIEW_HEIGHT = 1280, 640
-ARCHITECTURE_PNG = HERE / "architecture.png"
-ARCHITECTURE_WIDTH, ARCHITECTURE_HEIGHT = 1280, 470
+DIAGRAM_SOURCE = HERE / "architecture" / "architecture.html"
+# The size of the page in CSS pixels, drawn at twice that.
+DIAGRAM_SIZE = (1430, 636)
+DIAGRAM_SCALE = 2
+# Each image and the fragment that picks its colours on the page.
+DIAGRAMS = {
+    HERE / "architecture" / "architecture.png": "",
+    HERE / "architecture" / "architecture-dark.png": "#dark",
+}
 
 # The preview's words. Unofficial is spelled out and nothing borrows Yahoo's
 # look: the icon and the colours are the project's own.
@@ -119,196 +144,146 @@ def _icon(x: int, y: int, size: int) -> str:
     )
 
 
-# Plain line symbols on a 24 unit grid, for the stations that are not this
-# project. No logo of anyone else: the project is unofficial, and neither
-# Yahoo's nor a client's look belongs in its picture.
-SYMBOLS = {
-    "person": (
-        '<circle cx="12" cy="8" r="4"/>'
-        '<path d="M4.5 21c0-4.2 3.3-7.5 7.5-7.5s7.5 3.3 7.5 7.5"/>'
-    ),
-    "chat": (
-        '<path d="M4 5.5h16a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H10'
-        'l-4.5 3.5v-3.5H4A1.5 1.5 0 0 1 2.5 16V7A1.5 1.5 0 0 1 4 5.5z"/>'
-        '<path d="M7.5 11.5h.01M12 11.5h.01M16.5 11.5h.01" stroke-width="2.6"/>'
-    ),
-    "market": ('<path d="M3 3.5V20.5H21"/><path d="M7 15.5l4-4.5 3.5 3 5.5-7"/>'),
-}
-
-# Where the stations sit, and the height of the arrows between them.
-CARD_Y, CARD_H = 170, 240
-GO_Y, BACK_Y = CARD_Y + 96, CARD_Y + 146
-
-
-def _badge(cx: float, symbol: str, colour: str) -> str:
-    """A symbol in a round plate at the top of a station."""
-    cy, size = CARD_Y + 58, 34
-    return (
-        f'<circle cx="{cx}" cy="{cy}" r="32" fill="{colour}" fill-opacity="0.14" '
-        f'stroke="{colour}" stroke-opacity="0.5" stroke-width="1.5"/>'
-        f'<svg x="{cx - size / 2}" y="{cy - size / 2}" width="{size}" '
-        f'height="{size}" viewBox="0 0 24 24" fill="none" stroke="{colour}" '
-        'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'
-        f"{SYMBOLS[symbol]}</svg>"
-    )
-
-
-def _step(x: int, w: int, title: str, *lines: str, kind: str, symbol: str) -> str:
-    """One station on the way: its symbol, a title and a line or two under it.
-
-    server is this project and carries its icon, outside is not its code,
-    plain is the rest.
-    """
-    server = kind == "server"
-    stroke = "#2DD4BF" if server else "#475569"
-    fill = "url(#card-server)" if server else "url(#card)"
-    dash = ' stroke-dasharray="7 6"' if kind == "outside" else ""
-    width = "2.5" if server else "1.5"
-    cx = x + w / 2
-    badge = (
-        _icon(round(cx - 36), CARD_Y + 22, 72)
-        if server
-        else _badge(cx, symbol, "#94A3B8" if kind == "outside" else "#5EEAD4")
-    )
-    parts = [
-        f'<rect x="{x}" y="{CARD_Y}" width="{w}" height="{CARD_H}" rx="20" '
-        f'fill="{fill}" stroke="{stroke}" stroke-width="{width}"{dash} '
-        'filter="url(#lift-card)"/>',
-        badge,
-        f'<text x="{cx}" y="{CARD_Y + 134}" font-size="26" font-weight="700" '
-        f'fill="#F8FAFC" text-anchor="middle">{title}</text>',
-    ]
-    for i, line in enumerate(lines):
-        mono = line.startswith("`")
-        family = ' font-family="Consolas, Menlo, monospace"' if mono else ""
-        parts.append(
-            f'<text x="{cx}" y="{CARD_Y + 170 + 26 * i}" font-size="17" '
-            f'fill="#CBD5E1" text-anchor="middle"{family}>{line.strip("`")}</text>'
-        )
-    return "".join(parts)
-
-
-def _hop(x1: int, x2: int, ask: str, reply: str) -> str:
-    """A request going right above, its reply coming back below."""
-    mid = (x1 + x2) / 2
-    return (
-        f'<path d="M{x1 + 6} {GO_Y} H{x2 - 6}" stroke="#2DD4BF" stroke-width="2.5" '
-        'marker-end="url(#go)"/>'
-        f'<path d="M{x2 - 6} {BACK_Y} H{x1 + 6}" stroke="#94A3B8" stroke-width="2.5" '
-        'marker-end="url(#back)"/>'
-        f'<text x="{mid}" y="{GO_Y - 12}" font-size="15" fill="#5EEAD4" '
-        f'text-anchor="middle">{ask}</text>'
-        f'<text x="{mid}" y="{BACK_Y + 24}" font-size="15" fill="#CBD5E1" '
-        f'text-anchor="middle">{reply}</text>'
-    )
-
-
-def _pills(cx: int, y: int, *labels: str) -> str:
-    """Rounded labels in one centred row. Widths are estimated from the text."""
-    widths = [round(len(label) * 8.6) + 36 for label in labels]
-    gap = 12
-    x = cx - (sum(widths) + gap * (len(labels) - 1)) / 2
-    parts = []
-    for label, width in zip(labels, widths, strict=True):
-        parts.append(
-            f'<rect x="{x}" y="{y}" width="{width}" height="32" rx="16" '
-            'fill="#2DD4BF" fill-opacity="0.12" '
-            'stroke="#2DD4BF" stroke-opacity="0.45"/>'
-            f'<text x="{x + width / 2}" y="{y + 22}" font-size="16" fill="#E2E8F0" '
-            f'text-anchor="middle">{label}</text>'
-        )
-        x += width + gap
-    return "".join(parts)
-
-
-def _architecture() -> str:
-    """How a question gets answered, for a person rather than for the code.
-
-    The modules and which may import which stay in CONCEPT §3 as a table.
-    """
-    defs = "".join(
-        f'<marker id="{name}" viewBox="0 0 10 10" refX="9" refY="5" '
-        'markerWidth="7" markerHeight="7" orient="auto">'
-        f'<path d="M0 0L10 5L0 10z" fill="{colour}"/></marker>'
-        for name, colour in (("go", "#2DD4BF"), ("back", "#94A3B8"))
-    )
-    defs += (
-        '<linearGradient id="arch-bg" x1="0" y1="0" x2="0.35" y2="1">'
-        '<stop offset="0%" stop-color="#26334A"/>'
-        '<stop offset="100%" stop-color="#121A2A"/></linearGradient>'
-        '<linearGradient id="arch-line" x1="0" y1="1" x2="1" y2="0">'
-        '<stop offset="0%" stop-color="#2DD4BF"/>'
-        '<stop offset="100%" stop-color="#4ADE80"/></linearGradient>'
-        '<linearGradient id="card" x1="0" y1="0" x2="0" y2="1">'
-        '<stop offset="0%" stop-color="#2A3750"/>'
-        '<stop offset="100%" stop-color="#1B2538"/></linearGradient>'
-        '<linearGradient id="card-server" x1="0" y1="0" x2="0" y2="1">'
-        '<stop offset="0%" stop-color="#1F4A52"/>'
-        '<stop offset="100%" stop-color="#17303C"/></linearGradient>'
-        '<filter id="lift-card" x="-10%" y="-10%" width="120%" height="125%">'
-        '<feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#0B1120" '
-        'flood-opacity="0.55"/></filter>'
-    )
-    body = [
-        (
-            '<polyline points="0,458 260,442 520,454 780,426 1020,436 1280,396" '
-            'fill="none" stroke="url(#arch-line)" stroke-width="3" opacity="0.16"/>'
-        ),
-        (
-            '<text x="640" y="66" font-size="32" font-weight="700" fill="#F8FAFC" '
-            'text-anchor="middle">How a question gets answered</text>'
-        ),
-        _pills(640, 92, "read-only", "no Yahoo account", "no API key"),
-        _step(
-            40, 200, "You", "ask in plain", "language", kind="plain", symbol="person"
-        ),
-        _step(
-            310, 230, "MCP client", "for example", "Claude", kind="plain", symbol="chat"
-        ),
-        _step(
-            630,
-            300,
-            "This server",
-            "`benethos-yahoo-finance-mcp`",
-            "fetches, keeps it compact",
-            kind="server",
-            symbol="",
-        ),
-        _step(
-            1020,
-            220,
-            "Yahoo Finance",
-            "unofficial endpoints,",
-            "via yfinance",
-            kind="outside",
-            symbol="market",
-        ),
-        _hop(240, 310, "question", "answer"),
-        _hop(540, 630, "tool call", "JSON"),
-        _hop(930, 1020, "request", "data"),
-    ]
-    return (
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{ARCHITECTURE_WIDTH}" '
-        f'height="{ARCHITECTURE_HEIGHT}" viewBox="0 0 {ARCHITECTURE_WIDTH} '
-        f'{ARCHITECTURE_HEIGHT}"><defs>{defs}</defs>'
-        '<rect width="100%" height="100%" fill="url(#arch-bg)"/>'
-        '<g font-family="Segoe UI, Inter, Helvetica, Arial, sans-serif">'
-        f"{''.join(body)}</g></svg>"
-    )
-
-
 def render(svg: str, width: int, height: int, target: Path) -> None:
+    # Imported here, so the tests can load this file without the renderer.
+    import resvg_py
+
     png = resvg_py.svg_to_bytes(svg_string=svg, width=width, height=height)
     target.write_bytes(png)
     print(f"{target.name}: {width}x{height}, {len(png)} bytes")
 
 
-def main() -> None:
+_BROWSERS = (
+    "chromium",
+    "chromium-browser",
+    "google-chrome",
+    "chrome",
+    "msedge",
+    r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+    r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+)
+
+
+def _browser() -> str:
+    for name in _BROWSERS:
+        found = shutil.which(name) or (name if Path(name).is_file() else None)
+        if found:
+            return found
+    raise RuntimeError("no Chromium browser found: Chrome, Edge or Chromium")
+
+
+def _capture(address: str, target: Path, size: tuple[int, int], scale: int) -> None:
+    """Render the page at an address as a PNG with a headless browser, of
+    ``scale`` pixels for each of its own. The browser writes into a folder of
+    its own first: a browser that ends well and writes nothing raises, and
+    the PNG there before stays untouched."""
+    width, height = size
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile:
+        shot = Path(profile) / "screenshot.png"
+        subprocess.run(
+            [
+                _browser(),
+                "--headless=new",
+                "--disable-gpu",
+                "--hide-scrollbars",
+                f"--force-device-scale-factor={scale}",
+                f"--user-data-dir={profile}",
+                f"--window-size={width},{height}",
+                f"--screenshot={shot}",
+                address,
+            ],
+            check=True,
+            capture_output=True,
+            timeout=120,
+        )
+        if not shot.is_file() or shot.stat().st_size == 0:
+            raise RuntimeError(f"the browser wrote no screenshot for {target.name}")
+        shutil.move(shot, target)
+
+
+def stamped(png: bytes, sources: Mapping[str, str]) -> bytes:
+    """``png`` with a text chunk after its header for each source it was
+    rendered from, by name, naming the hash of its text, any such chunk
+    before replaced. So a diagram says which page and which icon it shows,
+    and a test can tell one that was not rendered again after a change."""
+    signature, header_end = b"\x89PNG\r\n\x1a\n", 8 + 4 + 4 + 13 + 4
+    if not png.startswith(signature) or png[12:16] != b"IHDR":
+        raise ValueError("not a PNG file")
+    chunks = b"".join(_stamp(name, text) for name, text in sources.items())
+    rest, position = png[header_end:], 0
+    kept: list[bytes] = []
+    while position < len(rest):
+        end = position + 12
+        if end <= len(rest):
+            (length,) = struct.unpack(">I", rest[position : position + 4])
+            end += length
+        if end > len(rest):
+            raise ValueError("a chunk of the PNG is cut short")
+        piece = rest[position:end]
+        if not (piece[4:8] == b"tEXt" and piece[8:].startswith(b"Source\0")):
+            kept.append(piece)
+        position = end
+        if piece[4:8] == b"IEND":
+            break
+    if position != len(rest) or not kept or kept[-1][4:8] != b"IEND":
+        raise ValueError("the PNG does not end with its IEND chunk")
+    return png[:header_end] + chunks + b"".join(kept)
+
+
+def _stamp(name: str, text: str) -> bytes:
+    """The text chunk that names the hash of the source ``name``."""
+    digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
+    data = b"Source\0" + f"{name} sha256:{digest}".encode("ascii")
+    return (
+        struct.pack(">I", len(data))
+        + b"tEXt"
+        + data
+        + struct.pack(">I", zlib.crc32(b"tEXt" + data))
+    )
+
+
+def render_icon() -> None:
     render(ICON_SVG.read_text(encoding="utf-8"), ICON_SIZE, ICON_SIZE, ICON_PNG)
+
+
+def render_social() -> None:
     preview = PREVIEW.format(icon=_icon(80, 200, 240), chips=_chips(380, 478))
     render(preview, PREVIEW_WIDTH, PREVIEW_HEIGHT, PREVIEW_PNG)
-    render(_architecture(), ARCHITECTURE_WIDTH, ARCHITECTURE_HEIGHT, ARCHITECTURE_PNG)
+
+
+def render_diagram() -> None:
+    """The architecture diagram, light and dark. The page stays where it is,
+    as it takes the icon from the folder beside it, and both are its sources."""
+    sources = {
+        DIAGRAM_SOURCE.name: DIAGRAM_SOURCE.read_text(encoding="utf-8"),
+        ICON_SVG.name: ICON_SVG.read_text(encoding="utf-8"),
+    }
+    width, height = DIAGRAM_SIZE
+    for target, fragment in DIAGRAMS.items():
+        _capture(
+            DIAGRAM_SOURCE.as_uri() + fragment, target, DIAGRAM_SIZE, DIAGRAM_SCALE
+        )
+        png = stamped(target.read_bytes(), sources)
+        target.write_bytes(png)
+        print(
+            f"{target.name}: {width * DIAGRAM_SCALE}x{height * DIAGRAM_SCALE}, "
+            f"{len(png)} bytes"
+        )
+
+
+def main(arguments: list[str]) -> int:
+    if arguments not in ([], ["--icon"], ["--social"], ["--diagram"]):
+        print("usage: render_icon.py [--icon | --social | --diagram]", file=sys.stderr)
+        return 2
+    if arguments in ([], ["--icon"]):
+        render_icon()
+    if arguments in ([], ["--social"]):
+        render_social()
+    if arguments in ([], ["--diagram"]):
+        render_diagram()
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main(sys.argv[1:]))

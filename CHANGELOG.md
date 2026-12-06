@@ -8,6 +8,20 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- The architecture diagram of the README is drawn anew, in a light and a
+  dark version that GitHub picks by the reader's colour scheme. It keeps
+  its four stations, you, a chat app, this server and Yahoo Finance,
+  shows beside them an agent that calls the server directly, and now
+  names what the server offers today: the three transports, the
+  24 read-only tools, the seven prompts and what comes back, compact
+  JSON with row caps and an opt-in cache. Its source is the page
+  `assets/architecture/architecture.html`, which
+  `uv run assets/render_icon.py --diagram` renders with a headless
+  browser, so a change is an edit of HTML and CSS. A test holds the
+  numbers on the page to the server and each image to the page it was
+  rendered from. The picture from before, `assets/architecture.png`, is
+  removed. The README of a release up to 0.14.0 points at it, so its
+  page on PyPI shows no diagram any more.
 - `uv.lock` moves opentelemetry-api to 1.46.1 (was 1.45.3), under mcp.
   The minor stabilises the logs API and changes some of its signatures,
   while mcp uses only the trace API, through the no-op tracer since no
