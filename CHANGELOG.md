@@ -6,6 +6,15 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.14.1] - 2026-12-06
+
+A patch release that draws the architecture diagram anew, light and
+dark, and brings the container image and the pinned Claude Desktop
+extension up to opentelemetry-api 1.46.1, which an index installation
+already resolves. The image is built with uv 0.13.13. No tool, prompt,
+parameter or schema changes, no dependency range moves, and the Python
+versions stay as they were.
+
 ### Changed
 
 - The architecture diagram of the README is drawn anew, in a light and a
@@ -2695,7 +2704,8 @@ First public release.
   (~90%), wired into CI; Dependabot for pip and GitHub Actions updates.
 - Unit test suite (yfinance mocked, offline) and GitHub Actions CI.
 
-[Unreleased]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.14.0...HEAD
+[Unreleased]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.14.1...HEAD
+[0.14.1]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.14.0...v0.14.1
 [0.14.0]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.13.12...v0.14.0
 [0.13.12]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.13.11...v0.13.12
 [0.13.11]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.13.10...v0.13.11
