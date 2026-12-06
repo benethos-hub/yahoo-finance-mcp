@@ -1,0 +1,289 @@
+<!doctype html>
+<!--
+  The architecture diagram of the README and of CONCEPT §3: how a question
+  gets answered, from you through a chat app, or from an agent directly,
+  to this server, on to Yahoo Finance and back.
+  `uv run assets/render_icon.py --diagram` renders it to architecture.png,
+  and with #dark in the address to architecture-dark.png, the image GitHub
+  shows in dark mode.
+
+  You and the chat app stand in the upper row and the agent below them,
+  each 84 pixels from the next station, with a request arrow and a reply
+  arrow in every gap. Whoever moves a station moves its arrows.
+  The numbers of tools and prompts are held to the server by
+  tests/test_assets.py. No logo of anyone else is drawn: the project is
+  unofficial, and neither Yahoo's nor a client's look belongs in its picture.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How a question gets answered</title>
+<style>
+  :root {
+    --page:
+      radial-gradient(circle at 10% 8%, rgba(45,212,191,.20) 0, rgba(45,212,191,0) 38%),
+      radial-gradient(circle at 92% 96%, rgba(74,222,128,.14) 0, rgba(74,222,128,0) 44%),
+      linear-gradient(150deg, #FBFEFD 0%, #EFF8F6 55%, #E2F2EF 100%);
+    --grid: rgba(13,148,136,.08); --mark: .06;
+    --text: #0F172A; --muted: #55657D; --ink: #0B5F58; --accent: #0D9488;
+    --card: rgba(255,255,255,.76); --card-line: #CFE5E1;
+    --card-shadow: 0 10px 30px rgba(13,148,136,.09);
+    --tile: #E1F4F0;
+    --outside: rgba(240,246,247,.80); --outside-line: #A9BCC4;
+    --name: #0F2A3A;
+    --panel: rgba(255,255,255,.97); --panel-top: #E7F6F3;
+    --panel-shadow: 0 24px 60px rgba(15,42,58,.20), 0 4px 12px rgba(15,42,58,.10);
+    --chip: rgba(255,255,255,.88); --chip-line: #BBDDD7;
+    --arrow: #7E8CA3;
+  }
+  :root.dark {
+    --page:
+      radial-gradient(circle at 10% 8%, rgba(45,212,191,.16) 0, rgba(45,212,191,0) 40%),
+      radial-gradient(circle at 92% 96%, rgba(74,222,128,.10) 0, rgba(74,222,128,0) 45%),
+      linear-gradient(150deg, #26334A 0%, #1A2437 55%, #121A2A 100%);
+    --grid: rgba(148,163,184,.07); --mark: .035;
+    --text: #F8FAFC; --muted: #A9B6C9; --ink: #CFF6EF; --accent: #2DD4BF;
+    --card: rgba(255,255,255,.06); --card-line: #3A4A63;
+    --card-shadow: 0 10px 30px rgba(0,0,0,.30);
+    --tile: #23384A;
+    --outside: rgba(255,255,255,.035); --outside-line: #55657D;
+    --name: #F8FAFC;
+    --panel: rgba(24,34,52,.96); --panel-top: #1D3A45;
+    --panel-shadow: 0 24px 60px rgba(0,0,0,.50), 0 4px 12px rgba(0,0,0,.30);
+    --chip: rgba(255,255,255,.07); --chip-line: #3F5870;
+    --arrow: #94A3B8;
+  }
+  html, body { margin: 0; width: 1430px; height: 636px; overflow: hidden; }
+  body { background: var(--page); color: var(--text); position: relative;
+         font-family: "Segoe UI", "Inter", "Helvetica Neue", Arial, sans-serif; }
+  code { font-family: "Cascadia Code", Consolas, monospace; }
+
+  /* The ground: a faint grid, and the icon large and faint at the right. */
+  .grid { position: absolute; inset: 0;
+          background-image:
+            linear-gradient(var(--grid) 1px, transparent 1px),
+            linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+          background-size: 40px 40px;
+          -webkit-mask-image: radial-gradient(circle at 78% 50%, #000 0%, transparent 72%); }
+  .mark { position: absolute; right: -120px; top: 60px; width: 460px;
+          opacity: var(--mark); transform: rotate(-8deg); }
+  svg { position: absolute; left: 0; top: 0; }
+
+  .head { position: absolute; top: 26px; font-size: 14px; font-weight: 600;
+          letter-spacing: .09em; text-transform: uppercase; color: var(--muted);
+          white-space: nowrap; }
+
+  /* A sign in a tile. */
+  .sign { flex: none; width: 52px; height: 52px; border-radius: 15px;
+          background: var(--tile); color: var(--accent);
+          display: flex; align-items: center; justify-content: center; }
+  .sign svg { position: static; }
+
+  ul { margin: 0; padding: 0; list-style: none; }
+  li { font-size: 15px; font-weight: 600; color: var(--ink);
+       background: var(--chip); border: 1.5px solid var(--chip-line);
+       border-radius: 999px; box-sizing: border-box; padding: 0 15px;
+       display: flex; align-items: center; white-space: nowrap; }
+
+  /* A station on the way that is not this project: a frosted card with a
+     sign, a name and what it is, and below what it stands for. */
+  .station { position: absolute; top: 72px; box-sizing: border-box;
+             padding-top: 22px; display: flex; flex-direction: column;
+             align-items: center; text-align: center;
+             background: var(--card); border: 1.5px solid var(--card-line);
+             border-radius: 22px; box-shadow: var(--card-shadow); }
+  .station b { margin-top: 14px; font-size: 22px; font-weight: 700;
+               color: var(--name); white-space: nowrap; }
+  .station code { margin-top: 2px; font-size: 13.5px; font-weight: 600;
+                  color: var(--accent); white-space: nowrap; }
+  .station small { margin-top: 5px; font-size: 14.5px; color: var(--muted);
+                   white-space: nowrap; }
+  .station small + small { margin-top: 1px; }
+  .station li { position: absolute; left: 16px; right: 16px; height: 38px;
+                justify-content: center; }
+  /* Not this project's code, and not under its control. */
+  .outside { background: var(--outside); border: 1.5px dashed var(--outside-line); }
+
+  /* An agent: it needs no chat app in between, so it stands in a row of
+     its own and its arrows go to the server. */
+  .agent { position: absolute; left: 24px; top: 436px; width: 534px; height: 124px;
+           box-sizing: border-box; padding: 0 20px; display: flex;
+           align-items: center; gap: 16px;
+           background: var(--card); border: 1.5px solid var(--card-line);
+           border-radius: 22px; box-shadow: var(--card-shadow); }
+  .agent div { display: flex; flex-direction: column; min-width: 0; }
+  .agent b { font-size: 22px; font-weight: 700; color: var(--name); white-space: nowrap; }
+  .agent code { font-size: 13.5px; font-weight: 600; color: var(--accent);
+                white-space: nowrap; }
+  .agent small { font-size: 14.5px; color: var(--muted); margin-top: 5px;
+                 white-space: nowrap; }
+  .agent ul { margin-left: auto; display: flex; flex-direction: column; gap: 8px; }
+  .agent li { height: 36px; justify-content: center; }
+
+  /* The project, in front. */
+  .panel { position: absolute; left: 642px; top: 72px; width: 430px; height: 488px;
+           box-sizing: border-box; overflow: hidden; background: var(--panel);
+           border: 2px solid var(--accent); border-radius: 24px;
+           box-shadow: var(--panel-shadow); }
+  .panel .top { position: absolute; left: 0; right: 0; top: 0; height: 122px;
+                box-sizing: border-box; padding: 0 20px; display: flex;
+                align-items: center; gap: 16px; background: var(--panel-top);
+                border-bottom: 1.5px solid var(--chip-line); }
+  .panel .top img { width: 64px; height: auto; }
+  .top div { display: flex; flex-direction: column; min-width: 0; }
+  .top b { font-size: 25px; font-weight: 700; color: var(--name); white-space: nowrap; }
+  .top code { font-size: 14.5px; font-weight: 600; color: var(--accent);
+              white-space: nowrap; }
+  .top small { font-size: 15px; color: var(--muted); margin-top: 5px;
+               white-space: nowrap; }
+  .top small + small { font-size: 13.5px; opacity: .85; margin-top: 2px; }
+  .caption { position: absolute; left: 20px; font-size: 12.5px; font-weight: 700;
+             letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+  .row { position: absolute; left: 18px; right: 18px; display: flex; gap: 5px; }
+  .row li { height: 34px; padding: 0 9px; font-size: 14.5px; }
+  .state { position: absolute; left: 20px; right: 18px; top: 436px; height: 30px;
+           display: flex; align-items: center; gap: 9px; font-size: 14.5px;
+           color: var(--muted); white-space: nowrap; }
+  .state svg { position: static; flex: none; color: var(--accent); }
+  .state strong { color: var(--ink); font-weight: 600; }
+
+  .foot { position: absolute; left: 24px; top: 584px; font-size: 18px; color: var(--muted);
+          display: flex; align-items: center; gap: 10px; }
+  .foot svg { position: static; color: var(--accent); }
+  .foot strong { color: var(--ink); }
+  /* Where the project lives. */
+  .address { position: absolute; right: 24px; top: 584px; font-size: 18px;
+             color: var(--muted); letter-spacing: .2px; display: flex;
+             align-items: center; gap: 8px; }
+  .address svg { position: static; color: var(--accent); }
+
+  .arrows text { font: 600 13.5px "Segoe UI", system-ui, sans-serif;
+                 text-anchor: middle; }
+  .go { stroke: var(--accent); }
+  .back { stroke: var(--arrow); }
+  .tip-go { fill: var(--accent); }
+  .tip-back { fill: var(--arrow); }
+  .ask { fill: var(--accent); }
+  .reply { fill: var(--muted); }
+</style>
+<script>
+  if (location.hash === "#dark") document.documentElement.classList.add("dark");
+</script>
+</head>
+<body>
+  <div class="grid"></div>
+  <img class="mark" src="../brand/icon.svg" alt="">
+
+  <div class="head" style="left:24px">Who asks</div>
+  <div class="head" style="left:308px">Where the model works</div>
+  <div class="head" style="left:642px">This project</div>
+  <div class="head" style="left:1156px">Where the data is</div>
+
+  <svg class="arrows" width="1430" height="636" viewBox="0 0 1430 636">
+    <defs>
+      <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path class="tip-go" d="M0,0 L10,5 L0,10 z"/>
+      </marker>
+      <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path class="tip-back" d="M0,0 L10,5 L0,10 z"/>
+      </marker>
+    </defs>
+    <g stroke-width="2.5" fill="none" stroke-linecap="round">
+      <!-- a request goes right above, its reply comes back below -->
+      <!-- you and the chat app -->
+      <line class="go" x1="230" y1="220" x2="302" y2="220" marker-end="url(#g)"/>
+      <line class="back" x1="302" y1="262" x2="230" y2="262" marker-end="url(#b)"/>
+      <!-- the chat app and the server -->
+      <line class="go" x1="564" y1="220" x2="636" y2="220" marker-end="url(#g)"/>
+      <line class="back" x1="636" y1="262" x2="564" y2="262" marker-end="url(#b)"/>
+      <!-- the agent and the server, with nothing in between -->
+      <line class="go" x1="564" y1="482" x2="636" y2="482" marker-end="url(#g)"/>
+      <line class="back" x1="636" y1="518" x2="564" y2="518" marker-end="url(#b)"/>
+      <!-- the server and Yahoo -->
+      <line class="go" x1="1078" y1="296" x2="1150" y2="296" marker-end="url(#g)"/>
+      <line class="back" x1="1150" y1="338" x2="1078" y2="338" marker-end="url(#b)"/>
+    </g>
+    <text class="ask" x="266" y="207">question</text>
+    <text class="reply" x="266" y="285">answer</text>
+    <text class="ask" x="600" y="207">tool call</text>
+    <text class="reply" x="600" y="285">JSON</text>
+    <text class="ask" x="600" y="469">tool call</text>
+    <text class="reply" x="600" y="541">JSON</text>
+    <text class="ask" x="1114" y="283">request</text>
+    <text class="reply" x="1114" y="361">data</text>
+  </svg>
+
+  <div class="station" style="left:24px; width:200px; height:340px">
+    <span class="sign"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 21c0-4.2 3.3-7.5 7.5-7.5s7.5 3.3 7.5 7.5"/></svg></span>
+    <b>You</b><small>ask in plain language,</small><small>in a chat</small>
+    <ul>
+      <li style="top:192px">a price</li>
+      <li style="top:238px">a company</li>
+      <li style="top:284px">a comparison</li>
+    </ul>
+  </div>
+
+  <div class="station" style="left:308px; width:250px; height:340px">
+    <span class="sign"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3.5v-3.5H4A1.5 1.5 0 0 1 2.5 16V7A1.5 1.5 0 0 1 4 5.5z"/><path d="M7.5 11.5h.01M12 11.5h.01M16.5 11.5h.01" stroke-width="2.6"/></svg></span>
+    <b>Chat app</b><code>like Claude Desktop</code><small>a model and an MCP client</small>
+    <ul>
+      <li style="top:192px">picks the tools</li>
+      <li style="top:238px">fills in the arguments</li>
+      <li style="top:284px">writes the answer</li>
+    </ul>
+  </div>
+
+  <div class="agent">
+    <span class="sign"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 4v4M2 13v2M22 13v2"/><path d="M9 13.5h.01M15 13.5h.01" stroke-width="2.6"/></svg></span>
+    <div><b>An agent</b><code>calls the server directly</code><small>an MCP client of its own, no chat app</small></div>
+    <ul>
+      <li>a scheduled report</li>
+      <li>an automation</li>
+    </ul>
+  </div>
+
+  <div class="panel">
+    <div class="top">
+      <img src="../brand/icon.svg" alt="">
+      <div><b>This server</b><code>benethos-yahoo-finance-mcp</code><small>unofficial, read-only</small><small>PyPI, container image, Desktop extension</small></div>
+    </div>
+
+    <div class="caption" style="top:140px">How it is reached</div>
+    <ul class="row" style="top:162px"><li>stdio</li><li>streamable HTTP</li><li>SSE</li></ul>
+
+    <div class="caption" style="top:212px"><span id="tools">24</span> tools, all read-only</div>
+    <ul class="row" style="top:234px"><li>quotes</li><li>financials</li><li>analysts</li><li>options</li><li>screener</li></ul>
+
+    <div class="caption" style="top:284px"><span id="prompts">7</span> prompts, recipes you pick</div>
+    <ul class="row" style="top:306px"><li>asset analysis</li><li>earnings preview</li><li>event calendar</li></ul>
+
+    <div class="caption" style="top:356px">What comes back</div>
+    <ul class="row" style="top:378px"><li>compact JSON</li><li>row caps</li><li>opt-in cache</li></ul>
+
+    <div class="state">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg>
+      <span><strong>server_status:</strong> version, transport and uptime.</span>
+    </div>
+  </div>
+
+  <div class="station outside" style="left:1156px; width:250px; height:488px">
+    <span class="sign"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3.5V20.5H21"/><path d="M7 15.5l4-4.5 3.5 3 5.5-7"/></svg></span>
+    <b>Yahoo Finance</b><code>unofficial endpoints</code><small>reached through yfinance</small><small>not part of this project</small>
+    <ul>
+      <li style="top:236px">prices and history</li>
+      <li style="top:290px">statements, estimates</li>
+      <li style="top:344px">options, funds, news</li>
+      <li style="top:398px">sectors and markets</li>
+    </ul>
+  </div>
+
+  <div class="foot">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+    <span><strong>Read-only.</strong> No Yahoo account, no API key, and nothing is bought or sold.</span>
+  </div>
+  <div class="address">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>
+    github.com/benethos-hub/yahoo-finance-mcp
+  </div>
+</body>
+</html>

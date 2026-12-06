@@ -4,9 +4,14 @@ Part of the [concept](../CONCEPT.md): section 3.
 
 ## 3. Architecture
 
-![How a question gets answered: you ask an MCP client such as Claude, it calls a tool of this server, the server fetches from Yahoo Finance via yfinance, and the answer goes back the same way](../../assets/architecture.png)
+<picture>
+  <source srcset="../../assets/architecture/architecture-dark.png" media="(prefers-color-scheme: dark)">
+  <img src="../../assets/architecture/architecture.png" alt="How a question gets answered: you ask in plain language in a chat app such as Claude Desktop, whose model picks one of the 24 read-only tools of this server and calls it. An agent working on a schedule is an MCP client of its own and calls the server directly. The server is reached over stdio or HTTP, fetches from Yahoo Finance through yfinance and hands back compact JSON, from which the answer or a report is written. Seven prompts are recipes you pick. No Yahoo account and no API key are needed.">
+</picture>
 
-The same path in the code (`assets/render_icon.py` draws the picture above):
+The same path in the code (the picture above is the page
+`assets/architecture/architecture.html`, which `assets/render_icon.py`
+renders light and dark):
 
 ```
 MCP client (Claude)  --stdio / HTTP-->  transport/  -->  server.py (MCPServer)

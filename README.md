@@ -70,7 +70,10 @@ and how a sector or a market is doing. You ask in plain language, the client
 picks the tools, and the answer rests on what Yahoo returns rather than on
 what the model remembers.
 
-<img src="https://raw.githubusercontent.com/benethos-hub/yahoo-finance-mcp/main/assets/architecture.png" alt="How a question gets answered: you ask an MCP client such as Claude, it calls a tool of this server, the server fetches from Yahoo Finance via yfinance, and the answer goes back the same way" width="100%">
+<picture>
+  <source srcset="https://raw.githubusercontent.com/benethos-hub/yahoo-finance-mcp/main/assets/architecture/architecture-dark.png" media="(prefers-color-scheme: dark)">
+  <img src="https://raw.githubusercontent.com/benethos-hub/yahoo-finance-mcp/main/assets/architecture/architecture.png" alt="How a question gets answered: you ask in plain language in a chat app such as Claude Desktop, whose model picks one of the 24 read-only tools of this server and calls it. An agent working on a schedule is an MCP client of its own and calls the server directly. The server is reached over stdio or HTTP, fetches from Yahoo Finance through yfinance and hands back compact JSON, from which the answer or a report is written. Seven prompts are recipes you pick. No Yahoo account and no API key are needed." width="100%">
+</picture>
 
 Typical uses:
 
