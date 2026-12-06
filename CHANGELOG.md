@@ -6,6 +6,21 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- `uv.lock` moves opentelemetry-api to 1.46.1 (was 1.45.3), under mcp.
+  The minor stabilises the logs API and changes some of its signatures,
+  while mcp uses only the trace API, through the no-op tracer since no
+  OpenTelemetry SDK is installed. Tool calls, a prompt, an error and
+  both HTTP transports answer as before, with the same warnings. It
+  reaches users of the container image and of the pinned Claude Desktop
+  extension, whose versions come from the lock. An index installation
+  resolves it already.
+- The `Dockerfile` builds with uv 0.13.13 (was 0.13.12), pinned by its
+  index digest. uv only installs the packages in the build stage and is
+  not in the image that runs, so the release reaches the build, not the
+  users of the image.
+
 ## [0.14.0] - 2026-12-04
 
 A minor release for the prompts. A seventh one, `event_calendar`, lists
