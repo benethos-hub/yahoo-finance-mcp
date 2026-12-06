@@ -20,8 +20,8 @@ Part of the [concept](../CONCEPT.md): section 10.
   library is imported in its one home and that only `settings.py` reads the
   environment (`NO_COLOR` excepted), `test_logbook_catalog.py` that every
   line is a logbook function, and `test_cache.py` that every cached category
-  has a default TTL and a row in §8a. Six more guard what ships rather than
-  what runs: `test_packaging.py` on the PEP 561 marker, the version
+  has a default TTL and a row in §8a. Seven more guard what ships rather
+  than what runs: `test_packaging.py` on the PEP 561 marker, the version
   examples, the supported Pythons and the layout block in CLAUDE.md (every
   path in it exists, every module is named there or here),
   `test_readme.py` on link targets PyPI
@@ -32,11 +32,14 @@ Part of the [concept](../CONCEPT.md): section 10.
   `docs/` is named in capitals, each part of the concept names its document
   and leads back, and the overview lists every part with its sections, each
   number once), `test_server_json.py` on the MCP Registry
-  entry, `test_mcpb.py` on the Claude Desktop bundle, and
-  `test_publish_workflow.py` on the release workflow's wiring: which job
+  entry, `test_mcpb.py` on the Claude Desktop bundle,
+  `test_publish_workflow.py` on the release workflow's wiring (which job
   calls which of the organisation's actions, with what, on which event and
-  after what. `test_freshness.py` holds the daily check's wiring: its
-  triggers, the organisation's job and workflow it calls and with what.
+  after what), and `test_assets.py` on the architecture diagram: each image
+  rendered from the page and the icon as they are, and the page naming the
+  number of tools and prompts and the transports the server has.
+  `test_freshness.py` holds the daily check's wiring: its triggers, the
+  organisation's job and workflow it calls and with what.
   `test_codeql.py` holds the two CodeQL calls to one organisation's
   workflow, the languages, the weekly schedule and the one permission, and
   `test_dockerfile_lint.py` the Dockerfile lint's pattern and registries.
