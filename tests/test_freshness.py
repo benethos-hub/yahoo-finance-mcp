@@ -79,9 +79,9 @@ def test_the_two_issues_have_titles_of_their_own():
     assert len(set(titles)) == 2
 
 
-def test_a_rate_limit_is_the_exit_code_the_actions_read_as_no_verdict():
+def test_no_verdict_is_the_exit_code_the_actions_read_as_such():
     """Both actions default to 3, so the workflow names no other code."""
-    assert smoke.RATE_LIMITED == 3
+    assert smoke.NO_VERDICT == 3
     assert "rate-limit-exit-code" not in WORKFLOW
 
 

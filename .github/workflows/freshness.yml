@@ -45,8 +45,8 @@ concurrency:
 jobs:
   # A second after each call to Yahoo: a runner shares its address with
   # everyone else on GitHub, and a limit Yahoo sets for that address would
-  # read as a failure. The smoke run exits with 3 on a rate limit, the
-  # action's default for "no verdict".
+  # read as a failure. The smoke run exits with 3 on a rate limit or a
+  # timeout, the action's default for "no verdict".
   newest:
     name: Newest versions allowed
     runs-on: ubuntu-latest

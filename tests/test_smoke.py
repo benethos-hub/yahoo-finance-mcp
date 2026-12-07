@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import curl_cffi.requests.exceptions as curl_errors
 import pytest
+import requests.exceptions
 
 import smoke
-from benethos_yahoo_finance_mcp.errors import RateLimitError
+from benethos_yahoo_finance_mcp.errors import RateLimitError, ToolError
+from benethos_yahoo_finance_mcp.yahoo import tickers
 
 
 @pytest.mark.parametrize("value", [None, [], {}])
@@ -66,10 +69,57 @@ def test_a_run_with_an_empty_section_exits_with_1(monkeypatch):
 def test_a_rate_limit_has_a_code_of_its_own(monkeypatch):
     """It says nothing about the versions under test, so it must not read as a break."""
     monkeypatch.setattr(smoke, "_empty", [])
-    assert smoke.verdict(_limited) == smoke.RATE_LIMITED
-    assert smoke.RATE_LIMITED not in (0, 1, 2)  # 2 is argparse's own
+    assert smoke.verdict(_limited) == smoke.NO_VERDICT
+    assert smoke.NO_VERDICT not in (0, 1, 2)  # 2 is argparse's own
 
 
 def test_a_rate_limit_outweighs_what_came_back_empty_before_it(monkeypatch):
     monkeypatch.setattr(smoke, "_empty", ["get_quote: everything"])
-    assert smoke.verdict(_limited) == smoke.RATE_LIMITED
+    assert smoke.verdict(_limited) == smoke.NO_VERDICT
+
+
+def _unreachable(exc):
+    """A run whose call fails the way a tool's does, through ``upstream``."""
+
+    def calls():
+        with tickers.upstream("Screen failed"):
+            raise exc
+
+    return calls
+
+
+@pytest.mark.parametrize(
+    "exc",
+    [
+        curl_errors.Timeout("Operation timed out after 30001 milliseconds"),
+        curl_errors.ConnectTimeout("Connection timed out"),
+        curl_errors.ReadTimeout("Read timed out"),
+        requests.exceptions.ReadTimeout("Read timed out"),
+        TimeoutError("timed out"),
+    ],
+    ids=type,
+)
+def test_a_timeout_says_nothing_about_the_versions(monkeypatch, exc):
+    """Yahoo left the call unanswered, as on the day of #252."""
+    monkeypatch.setattr(smoke, "_empty", [])
+    assert smoke.verdict(_unreachable(exc)) == smoke.NO_VERDICT
+
+
+@pytest.mark.parametrize(
+    "exc",
+    [
+        curl_errors.SSLError("TLS handshake failed"),
+        curl_errors.ConnectionError("Could not connect"),
+        requests.exceptions.ConnectionError("Connection refused"),
+        ConnectionRefusedError("refused"),
+    ],
+    ids=type,
+)
+def test_any_other_failure_to_reach_yahoo_still_ends_the_run(monkeypatch, exc):
+    """A new curl_cffi or certifi can break the handshake for every user.
+
+    The error leaves ``verdict``, and Python ends the run with 1.
+    """
+    monkeypatch.setattr(smoke, "_empty", [])
+    with pytest.raises(ToolError, match="could not be reached"):
+        smoke.verdict(_unreachable(exc))

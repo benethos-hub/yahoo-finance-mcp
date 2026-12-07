@@ -6,6 +6,16 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- `tests/smoke.py` exits with 3, "no verdict", when Yahoo does not answer
+  in time, as it does on a rate limit. A timeout ended the run with 1
+  before, so the daily freshness check opened its alarm issue after the
+  0.14.1 release for one call to the screener that Yahoo left unanswered
+  for 30 seconds, and closed it again on the next run. A refused
+  connection or a broken TLS handshake still ends the run with 1, since a
+  new version can cause them. It reaches nobody who installs the server.
+
 ## [0.14.1] - 2026-12-06
 
 A patch release that draws the architecture diagram anew, light and

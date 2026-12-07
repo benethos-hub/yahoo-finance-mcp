@@ -71,14 +71,17 @@ Part of the [concept](../CONCEPT.md): section 10.
   shows there. Both say in one sentence what passed, which the pins issue lists
   under Checks. A run that proves nothing is `inconclusive` and leaves the alarm
   issue as it was: Yahoo refused the locked versions too, rate-limited the run
-  (exit code 3 of `smoke.py`), or a step failed while nothing moved. The report
-  then says so in the pins issue. It sits beside Dependabot, which writes the
-  pull requests. Neither issue is a required check, and a pull request runs
-  neither.
+  or did not answer in time (exit code 3 of `smoke.py`), or a step failed while
+  nothing moved. The report then says so in the pins issue. It sits beside
+  Dependabot, which writes the pull requests. Neither issue is a required check,
+  and a pull request runs neither.
 - `tests/smoke.py` is an ad-hoc **live** check against Yahoo, and it is not part of
   the pytest suite (no `test_*` functions, so it is not collected). It exits
   with 1 when a section or one of its lists comes back empty and with 3 when
-  Yahoo rate-limits the run, which `test_smoke.py` holds.
+  Yahoo rate-limits the run or does not answer in time, which `test_smoke.py`
+  holds. Any other failure to reach Yahoo, a refused connection or a broken TLS
+  handshake, can come from a new version of `curl_cffi` or `certifi` and still
+  ends the run with 1.
 - Quality gates: ruff (lint + format), mypy (type check), and a coverage floor
   of 80% (the badge in the README shows the current figure).
 - **What the gates cannot see.** The suite mocks yfinance and stops at
