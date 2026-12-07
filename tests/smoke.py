@@ -2,8 +2,11 @@
 
 Exits with 1 when a section came back empty, which a changed library or a changed
 Yahoo tends to do without raising anything, and with 3 when Yahoo rate-limits the
-run, which says nothing about the versions under test. ``--pause`` waits that many
-seconds after each call, for a runner that shares its address with many others.
+run or does not answer in time, which says nothing about the versions under test.
+Any other failure to reach Yahoo, a refused connection or a broken TLS handshake,
+can come from a new version and still ends the run with 1. ``--pause`` waits that
+many seconds after each call, for a runner that shares its address with many
+others.
 """
 
 import argparse
@@ -11,11 +14,23 @@ import json
 import sys
 import time
 
-from benethos_yahoo_finance_mcp import yahoo
-from benethos_yahoo_finance_mcp.errors import RateLimitError
+import curl_cffi.requests.exceptions
+import requests.exceptions
 
-# The exit code of a rate-limited run. .github/workflows/freshness.yml reads it.
-RATE_LIMITED = 3
+from benethos_yahoo_finance_mcp import yahoo
+from benethos_yahoo_finance_mcp.errors import RateLimitError, ToolError
+
+# The exit code of a run that says nothing about the versions, a rate limit or
+# a timeout. The organisation's freshness actions read 3 as "no verdict".
+NO_VERDICT = 3
+
+# The timeouts of yfinance's two HTTP backends. Neither derives from Python's
+# own TimeoutError, which a plain socket raises.
+TIMEOUTS = (
+    TimeoutError,
+    curl_cffi.requests.exceptions.Timeout,
+    requests.exceptions.Timeout,
+)
 
 _empty: list[str] = []
 _pause = 0.0
@@ -204,13 +219,27 @@ def run():
     show("screen(industry software-infrastructure, pe_ratio < 40, limit=3)", screened)
 
 
+def timed_out(exc):
+    """Whether a timeout stands anywhere in the causes of ``exc``."""
+    while exc is not None:
+        if isinstance(exc, TIMEOUTS):
+            return True
+        exc = exc.__cause__
+    return False
+
+
 def verdict(calls):
     """The run's exit code, once ``calls`` went through or Yahoo stopped it."""
     try:
         calls()
     except RateLimitError:
         print("\nRate-limited by Yahoo, so this says nothing about the versions.")
-        return RATE_LIMITED
+        return NO_VERDICT
+    except ToolError as exc:
+        if not timed_out(exc):
+            raise
+        print(f"\n{exc}\nA timeout says nothing about the versions.")
+        return NO_VERDICT
     if _empty:
         print("\nEmpty:", *_empty, sep="\n  ")
         return 1
