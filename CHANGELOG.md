@@ -15,6 +15,14 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   for 30 seconds, and closed it again on the next run. A refused
   connection or a broken TLS handshake still ends the run with 1, since a
   new version can cause them. It reaches nobody who installs the server.
+- Lock refresh of three transitive packages: `uvicorn` 0.56.0 (was
+  0.55.0), and `httpx2` and `httpcore2` 2.18.1 (were 2.18.0). The uvicorn
+  release adds a limit on the age of a connection, which is off by default
+  and which this server does not set. It reaches the container image and the
+  pinned Claude Desktop bundle, which take what the lock says. An index
+  installation resolves the same newest versions on its own. The HTTP
+  transports answer as before, the access log still drops the query string,
+  and a stop with an open SSE stream logs no traceback.
 
 ## [0.14.1] - 2026-12-06
 
