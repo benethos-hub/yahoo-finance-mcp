@@ -6,6 +6,15 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.14.2] - 2026-12-10
+
+A patch release that brings the container image onto Python 3.15.3, whose
+release fixes security issues, with OpenSSL 3.5.10 and Debian's current
+glibc. The image and the pinned Claude Desktop extension also take
+`curl_cffi` 0.17.1 and `uvicorn` 0.56.0, which an index installation
+already resolves. No tool, prompt, parameter or schema changes, no
+dependency range moves, and the Python versions stay as they were.
+
 ### Changed
 
 - `tests/smoke.py` exits with 3, "no verdict", when Yahoo does not answer
@@ -2739,7 +2748,8 @@ First public release.
   (~90%), wired into CI; Dependabot for pip and GitHub Actions updates.
 - Unit test suite (yfinance mocked, offline) and GitHub Actions CI.
 
-[Unreleased]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.14.1...HEAD
+[Unreleased]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.14.2...HEAD
+[0.14.2]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.14.1...v0.14.2
 [0.14.1]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.14.0...v0.14.1
 [0.14.0]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.13.12...v0.14.0
 [0.13.12]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.13.11...v0.13.12
