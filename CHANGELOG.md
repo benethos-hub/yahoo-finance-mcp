@@ -32,6 +32,14 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   the container image and the pinned Claude Desktop bundle. An index
   installation resolves the same versions on its own, since 0.17.1 lies
   inside the window on `curl_cffi`.
+- Security, for the image: it runs on Python 3.15.3 (was 3.15.2), the
+  current `python:3.15-slim`, with OpenSSL 3.5.10 (was 3.5.9), glibc
+  2.41-12+deb13u6 (was deb13u5) and Debian's update of libzstd on Debian
+  13.8. The Python release fixes security issues, among them the bundled
+  libexpat, unbounded memory in asyncio TLS connections, and null bytes in
+  `socket.getaddrinfo()`. Every platform of the index moved except riscv64.
+  It reaches users of the container image only. An index installation runs
+  on whatever Python its machine has.
 
 ## [0.14.1] - 2026-12-06
 
