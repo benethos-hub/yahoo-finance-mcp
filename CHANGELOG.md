@@ -6,6 +6,16 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- Lock refresh: `idna` 3.22 (was 3.21), under `anyio`, `httpx2` and
+  `requests`, which applies the Bidi rule to every label of a domain name
+  with a right-to-left label. It reaches the container image and the
+  pinned Claude Desktop bundle. An index installation resolves it on its
+  own.
+- For development only: `ruff` 0.17.7 (was 0.17.6), bug fixes in rules
+  this project does not trip. It reaches nobody who installs the package.
+
 ## [0.14.2] - 2026-12-10
 
 A patch release that brings the container image onto Python 3.15.3, whose
