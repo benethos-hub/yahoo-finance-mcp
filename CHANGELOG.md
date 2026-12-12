@@ -6,6 +6,14 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.14.3] - 2026-12-12
+
+A patch release that brings the container image and the pinned Claude
+Desktop extension up to `idna` 3.22, which an index installation already
+resolves, and builds the image with uv 0.13.14. No tool, prompt,
+parameter or schema changes, no dependency range moves, and the Python
+versions stay as they were.
+
 ### Changed
 
 - Lock refresh: `idna` 3.22 (was 3.21), under `anyio`, `httpx2` and
@@ -2763,7 +2771,8 @@ First public release.
   (~90%), wired into CI; Dependabot for pip and GitHub Actions updates.
 - Unit test suite (yfinance mocked, offline) and GitHub Actions CI.
 
-[Unreleased]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.14.2...HEAD
+[Unreleased]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.14.3...HEAD
+[0.14.3]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.14.2...v0.14.3
 [0.14.2]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.14.1...v0.14.2
 [0.14.1]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.14.0...v0.14.1
 [0.14.0]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.13.12...v0.14.0
