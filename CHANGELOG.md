@@ -15,6 +15,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   CSS selectors, which yfinance does not use. Both reach the container
   image and the pinned Claude Desktop bundle. An index installation
   resolves them on its own.
+- The container image is built with uv 0.13.15 (was 0.13.14), pinned by
+  its index digest. Its release adds Python builds and fixes download
+  caching and `uv publish`, none of which this build uses. uv only
+  installs the packages in the build stage and is not in the image that
+  runs, so it reaches the build, not the users of the image.
 
 ## [0.14.3] - 2026-12-12
 
