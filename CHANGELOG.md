@@ -6,6 +6,21 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- Lock refresh: `sse-starlette` 3.7.2 (was 3.7.1), under `mcp`, which
+  refuses an event ID that holds a NUL character. The server keeps no
+  event store, so it sends no event IDs, and both HTTP transports answer
+  as before. `soupsieve` 4.1.5 (was 4.1.4), under `beautifulsoup4`, fixes
+  CSS selectors, which yfinance does not use. Both reach the container
+  image and the pinned Claude Desktop bundle. An index installation
+  resolves them on its own.
+- The container image is built with uv 0.13.15 (was 0.13.14), pinned by
+  its index digest. Its release adds Python builds and fixes download
+  caching and `uv publish`, none of which this build uses. uv only
+  installs the packages in the build stage and is not in the image that
+  runs, so it reaches the build, not the users of the image.
+
 ## [0.14.3] - 2026-12-12
 
 A patch release that brings the container image and the pinned Claude
