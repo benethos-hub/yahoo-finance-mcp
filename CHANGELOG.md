@@ -6,6 +6,16 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- Lock refresh: `sse-starlette` 3.7.2 (was 3.7.1), under `mcp`, which
+  refuses an event ID that holds a NUL character. The server keeps no
+  event store, so it sends no event IDs, and both HTTP transports answer
+  as before. `soupsieve` 4.1.5 (was 4.1.4), under `beautifulsoup4`, fixes
+  CSS selectors, which yfinance does not use. Both reach the container
+  image and the pinned Claude Desktop bundle. An index installation
+  resolves them on its own.
+
 ## [0.14.3] - 2026-12-12
 
 A patch release that brings the container image and the pinned Claude
