@@ -8,10 +8,15 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
-- Lock refresh: `sse-starlette` 3.7.2 (was 3.7.1), under `mcp`, which
-  refuses an event ID that holds a NUL character. The server keeps no
-  event store, so it sends no event IDs, and both HTTP transports answer
-  as before. `soupsieve` 4.1.5 (was 4.1.4), under `beautifulsoup4`, fixes
+- Lock refresh: `sse-starlette` 3.8.0 (was 3.7.1), under `mcp`, which
+  both HTTP transports answer through. 3.7.2 refuses an event ID that
+  holds a NUL character, and the server keeps no event store, so it sends
+  no event IDs. 3.8.0 closes the stream a response reads from once that
+  response ends, on a normal end, a disconnect or a shutdown alike. The
+  SDK opens a new stream for every response, so nothing it shares is
+  closed: a whole session over SSE and over streamable HTTP answers as
+  before, and a stop with an open stream ends at once and logs no
+  traceback. `soupsieve` 4.1.5 (was 4.1.4), under `beautifulsoup4`, fixes
   CSS selectors, which yfinance does not use. Both reach the container
   image and the pinned Claude Desktop bundle. An index installation
   resolves them on its own.
