@@ -7,6 +7,13 @@ Part of the [concept](../CONCEPT.md): section 4.
 - **Transport:** selectable via `--transport`:
   - `stdio` (default) — local subprocess for Claude Desktop and similar.
   - `streamable-http` / `sse` — standalone, network-reachable HTTP service.
+  - `sse` is deprecated. The MCP specification replaced HTTP+SSE with
+    Streamable HTTP in its 2025-03-26 revision and lists it as Deprecated
+    in 2026-07-28 (SEP-2596), with at least twelve months before it may
+    be removed. It keeps working here, and every start on it writes
+    `lifecycle.sse_deprecated`, a warning that names streamable-http on
+    `/mcp` as the way off. A later release drops it, and with it
+    `transport.single_response` below.
 - **Logging:** always to stderr, one handler, installed by `cli.main` through
   `logbook.output.configure` and never at import, so under stdio stdout
   carries JSON-RPC only. `build_server` takes back the `RichHandler` the SDK's

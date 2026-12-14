@@ -43,6 +43,14 @@ def starting_http(
     )
 
 
+def sse_deprecated() -> None:
+    _log.warning(
+        "The sse transport is deprecated by the MCP specification and will be "
+        "removed in a later release. Serve streamable-http instead, which "
+        "clients reach on /mcp."
+    )
+
+
 def port_unguarded(variable: str, host: str, port: int) -> None:
     _log.warning(
         "No %s set: anything that can reach %s:%s can call every tool. That is "

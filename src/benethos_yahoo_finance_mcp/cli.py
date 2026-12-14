@@ -57,7 +57,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--transport",
         choices=TRANSPORTS,
-        help="Transport to serve on (default: stdio, set via YF_MCP_TRANSPORT).",
+        help="Transport to serve on (default: stdio, set via YF_MCP_TRANSPORT). "
+        "sse is deprecated, use streamable-http.",
     )
     parser.add_argument(
         "--host",
@@ -177,6 +178,8 @@ def _serve(settings: Settings, server: MCPServer) -> None:
         settings.port,
         settings.http_path,
     )
+    if settings.transport == "sse":
+        lifecycle.sse_deprecated()
     if settings.bearer_token is None:
         lifecycle.port_unguarded(TOKEN_VAR, settings.host, settings.port)
     else:
