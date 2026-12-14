@@ -411,8 +411,8 @@ SSE as deprecated itself, so point it at `/mcp`.
 > exposing either one.
 
 **Not listed?** Client support moves quickly. Check which transport yours
-speaks, then use the matching command above — the transports are stable even
-when the list of names is not.
+speaks, then use the matching command above. stdio and streamable-HTTP are
+stable even when the list of names is not, SSE is on its way out.
 
 ## Requirements
 
