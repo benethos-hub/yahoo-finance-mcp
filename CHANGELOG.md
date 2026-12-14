@@ -6,6 +6,18 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.14.4] - 2026-12-14
+
+A patch release that deprecates the `sse` transport. It still serves as
+before, and every start with it now warns that a later release removes
+it, so an image pinned to `:0.14` and a `~=0.14.0` install see the
+warning too. The container image and the pinned Claude Desktop
+extension catch up with `sse-starlette` 3.8.0, `uvicorn` 0.57.0 and
+`soupsieve` 4.1.5, which an index installation already resolves, and
+the image is built with uv 0.13.15. No tool, prompt,
+parameter or schema changes, no dependency range moves, and the Python
+versions stay as they were.
+
 ### Added
 
 - A test runs the server over HTTP behind the bearer guard and connects the
@@ -2819,7 +2831,8 @@ First public release.
   (~90%), wired into CI; Dependabot for pip and GitHub Actions updates.
 - Unit test suite (yfinance mocked, offline) and GitHub Actions CI.
 
-[Unreleased]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.14.3...HEAD
+[Unreleased]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.14.4...HEAD
+[0.14.4]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.14.3...v0.14.4
 [0.14.3]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.14.2...v0.14.3
 [0.14.2]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.14.1...v0.14.2
 [0.14.1]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.14.0...v0.14.1
