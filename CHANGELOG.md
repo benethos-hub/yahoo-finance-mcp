@@ -6,6 +6,18 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.14.4] - 2026-12-14
+
+A patch release that deprecates the `sse` transport. It still serves as
+before, and every start with it now warns that a later release removes
+it, so an image pinned to `:0.14` and a `~=0.14.0` install see the
+warning too. The container image and the pinned Claude Desktop
+extension catch up with `sse-starlette` 3.8.0, `uvicorn` 0.57.0 and
+`soupsieve` 4.1.5, which an index installation already resolves, and
+the image is built with uv 0.13.15. No tool, prompt,
+parameter or schema changes, no dependency range moves, and the Python
+versions stay as they were.
+
 ### Added
 
 - A test runs the server over HTTP behind the bearer guard and connects the
@@ -36,6 +48,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   caching and `uv publish`, none of which this build uses. uv only
   installs the packages in the build stage and is not in the image that
   runs, so it reaches the build, not the users of the image.
+- Lock refresh: `uvicorn` 0.57.0 (was 0.56.0), under `mcp`, which serves
+  both HTTP transports. It adds a lame duck phase before a graceful
+  shutdown, off unless `--timeout-lame-duck` is set, and the server does
+  not set it. A stop behaves as before, also with an SSE stream open. It
+  reaches the container image. An index installation resolves it on its
+  own, and the pinned Claude Desktop bundle speaks stdio, which does not
+  load uvicorn.
 
 ### Deprecated
 
@@ -2812,7 +2831,8 @@ First public release.
   (~90%), wired into CI; Dependabot for pip and GitHub Actions updates.
 - Unit test suite (yfinance mocked, offline) and GitHub Actions CI.
 
-[Unreleased]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.14.3...HEAD
+[Unreleased]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.14.4...HEAD
+[0.14.4]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.14.3...v0.14.4
 [0.14.3]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.14.2...v0.14.3
 [0.14.2]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.14.1...v0.14.2
 [0.14.1]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.14.0...v0.14.1
