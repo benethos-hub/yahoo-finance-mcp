@@ -36,6 +36,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   caching and `uv publish`, none of which this build uses. uv only
   installs the packages in the build stage and is not in the image that
   runs, so it reaches the build, not the users of the image.
+- Lock refresh: `uvicorn` 0.57.0 (was 0.56.0), under `mcp`, which serves
+  both HTTP transports. It adds a lame duck phase before a graceful
+  shutdown, off unless `--timeout-lame-duck` is set, and the server does
+  not set it. A stop behaves as before, also with an SSE stream open. It
+  reaches the container image. An index installation resolves it on its
+  own, and the pinned Claude Desktop bundle speaks stdio, which does not
+  load uvicorn.
 
 ### Deprecated
 
