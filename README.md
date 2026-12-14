@@ -396,9 +396,14 @@ streamable-HTTP and over no other transport, because a shared web front end
 cannot hold one stdio process per user. LibreChat and Windsurf accept it
 alongside stdio.
 
-**Over the network, SSE.** The older HTTP transport, still expected by some
-clients. Start it with `--transport sse` and point the client at
-`http://<host>:8000/sse`. The **MCP Client Tool** node in n8n connects this way.
+**Over the network, SSE (deprecated).** The older HTTP transport. The MCP
+specification replaced it with streamable-HTTP in 2025 and lists it as
+deprecated since its 2026-07-28 revision, and this server will drop it in a
+later release. It still works, and every start on it writes a warning to the
+log. Start it with `--transport sse` and point the client at
+`http://<host>:8000/sse`, but only for a client that knows nothing else. The
+**MCP Client Tool** node in n8n speaks streamable-HTTP by default and marks
+SSE as deprecated itself, so point it at `/mcp`.
 
 > Both HTTP transports are open by default, guarded by a `Host` allow-list and
 > an optional bearer token. Read the notes under
@@ -406,8 +411,8 @@ clients. Start it with `--transport sse` and point the client at
 > exposing either one.
 
 **Not listed?** Client support moves quickly. Check which transport yours
-speaks, then use the matching command above — the transports are stable even
-when the list of names is not.
+speaks, then use the matching command above. stdio and streamable-HTTP are
+stable even when the list of names is not, SSE is on its way out.
 
 ## Requirements
 
@@ -607,8 +612,8 @@ claude mcp add --transport http benethos-yahoo-finance-mcp https://<domain>/mcp 
 ```
 
 A local server with a token set takes the same `--header`. A server
-started with `--transport sse` takes `--transport sse` and its `/sse` URL
-instead.
+started with the deprecated `--transport sse` takes `--transport sse` and
+its `/sse` URL instead.
 
 `-s project` writes the entry to a `.mcp.json` in the current directory,
 which a team can commit to its repository. Claude Code asks each person once
@@ -720,7 +725,8 @@ Claude Desktop config uses the absolute path to the venv interpreter:
 ## Running as a standalone server
 
 For use outside Claude Desktop — a network-reachable HTTP service — run an HTTP
-transport (`streamable-http` or `sse`). **Docker is the simplest way.**
+transport (`streamable-http`, or the deprecated `sse`). **Docker is the
+simplest way.**
 
 Every option has both a CLI flag and an environment variable (handy for
 containers), with one deliberate exception noted below. Precedence is
@@ -729,7 +735,7 @@ containers), with one deliberate exception noted below. Precedence is
 | Flag | Env var | Default | Description |
 |------|---------|---------|-------------|
 | `--version` | — | — | Print the version and exit. The same value the server reports in the MCP handshake and `server_status` answers. |
-| `--transport` | `YF_MCP_TRANSPORT` | `stdio` | `stdio`, `streamable-http`, or `sse`. |
+| `--transport` | `YF_MCP_TRANSPORT` | `stdio` | `stdio`, `streamable-http`, or `sse` (deprecated, see [Compatible clients](#compatible-clients)). |
 | `--host` | `YF_MCP_HOST` | `127.0.0.1` | Bind host for HTTP transports (`0.0.0.0` for remote). |
 | `--port` | `YF_MCP_PORT` | `8000` | Port for HTTP transports, 1 to 65535. Anything else stops an HTTP start, from the flag and from the variable alike. |
 | `--path` | `YF_MCP_PATH` | `/mcp` (`/sse` for sse) | URL path for HTTP transports. |

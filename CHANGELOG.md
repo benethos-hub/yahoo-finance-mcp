@@ -26,6 +26,16 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   installs the packages in the build stage and is not in the image that
   runs, so it reaches the build, not the users of the image.
 
+### Deprecated
+
+- The `sse` transport. The MCP specification replaced HTTP+SSE with
+  Streamable HTTP in 2025 and lists it as deprecated since its 2026-07-28
+  revision. `--transport sse` keeps working, and every start on it
+  writes a warning to the log that names `streamable-http` on `/mcp` as the
+  way off. A later release removes it. Clients that speak streamable-HTTP,
+  n8n's MCP Client Tool node among them since it marks SSE as deprecated
+  itself, connect to `/mcp` instead of `/sse`.
+
 ## [0.14.3] - 2026-12-12
 
 A patch release that brings the container image and the pinned Claude

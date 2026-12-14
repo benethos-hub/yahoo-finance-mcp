@@ -336,6 +336,30 @@ def test_serving_http_unguarded_says_so(monkeypatch, caplog):
     )
 
 
+def _deprecation_lines(caplog):
+    return [record for record in caplog.records if "deprecated" in record.getMessage()]
+
+
+def test_serving_sse_says_it_is_deprecated(monkeypatch, caplog):
+    """The MCP specification deprecates it, so a start on it names the way off."""
+    _capture_http(monkeypatch)
+    with caplog.at_level("WARNING"):
+        cli.main(["--transport", "sse"])
+    (record,) = _deprecation_lines(caplog)
+    assert record.levelname == "WARNING"
+    assert "streamable-http" in record.getMessage()
+    assert "/mcp" in record.getMessage()
+
+
+@pytest.mark.parametrize("argv", [[], ["--transport", "streamable-http"]])
+def test_no_other_transport_is_called_deprecated(monkeypatch, caplog, argv):
+    _capture_http(monkeypatch)
+    _capture_run(monkeypatch)
+    with caplog.at_level("WARNING"):
+        cli.main(argv)
+    assert not _deprecation_lines(caplog)
+
+
 def test_a_token_under_stdio_is_ignored_and_reported(monkeypatch, caplog):
     """stdio has no port, so a token there is a misunderstanding worth naming."""
     called = _capture_run(monkeypatch)
