@@ -252,6 +252,8 @@ forwarding a tool's error text only for exceptions deriving from the SDK's own
 errors and schemas, and exercise a tool through `mcp.call_tool` rather than
 trusting the suite. `tests/test_tools_integration.py` is where that happens,
 and it now asserts the message text as well.
+`tests/test_protocol_revisions.py` does the same over HTTP, with the SDK's
+own client on each protocol revision it speaks, behind the bearer guard.
 
 ## Conventions
 
