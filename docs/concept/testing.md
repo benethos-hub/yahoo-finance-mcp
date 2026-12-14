@@ -9,11 +9,13 @@ Part of the [concept](../CONCEPT.md): section 10.
   module, `test_tickers.py` included, plus the cross-module
   `test_empty_answers.py`), formatting, the cache, settings, CLI/transport
   selection, the log lines and how they look, tool registration/schema,
-  end-to-end tool invocation via `mcp.call_tool`, and `server_status` as a
+  end-to-end tool invocation via `mcp.call_tool`, the server over HTTP as
+  a client of each protocol revision reaches it, and `server_status` as a
   client calls it, with Yahoo refused (`test_formatting.py`,
   `test_cache.py`, `test_settings.py`, `test_cli.py`, `test_logbook.py`,
   `test_logbook_formats.py`, `test_server.py`, `test_tools_integration.py`,
-  `test_status.py`, `test_transport.py`), and the prompts: every tool and
+  `test_protocol_revisions.py`, `test_status.py`, `test_transport.py`), and
+  the prompts: every tool and
   field a recipe names, their arguments, a pasted bank export, and no share
   count in any log record (`test_prompts.py`). Three guard the shape of
   the code: `test_layers.py` the import table in both directions, that every
@@ -90,6 +92,13 @@ Part of the [concept](../CONCEPT.md): section 10.
   baseline to compare against. For `mcp` it is `tests/test_tools_integration.py`,
   which travels through `mcp.call_tool` and asserts a `ToolError`'s message
   arrives, since 2.1.0 dropped exactly that while 246 tests stayed green.
+  `tests/test_protocol_revisions.py` runs the server behind uvicorn on a
+  loopback port with the bearer guard in front and connects the SDK's own
+  client three times: pinned to the 2026-07-28 revision, which has no
+  initialize handshake and no session header, through the older handshake,
+  and negotiating by itself. Each lists the same tools in the same order and
+  calls `server_status`, the new revision carries a `ToolError`'s text, and
+  without the token it gets a 401 and nothing else.
 - CI (GitHub Actions): a `lint` job (ruff + mypy), a `test` matrix running
   `pytest` on Python 3.11-3.15, where only 3.15, the newest, measures
   coverage and enforces the floor, a `docker` job that builds the

@@ -6,6 +6,17 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- A test runs the server over HTTP behind the bearer guard and connects the
+  SDK's own client on each protocol revision: pinned to 2026-07-28, which
+  drops the initialize handshake and the session header, through the older
+  handshake, and negotiating by itself. Each lists the same tools in the same
+  order and calls one, a tool error's text arrives on the new revision, and
+  without the token the guard answers 401. Every other test calls the server
+  in process, so a change in how the SDK speaks a revision over HTTP now
+  shows in the suite. It reaches nobody who installs the server.
+
 ### Changed
 
 - Lock refresh: `sse-starlette` 3.8.0 (was 3.7.1), under `mcp`, which
