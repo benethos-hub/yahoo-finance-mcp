@@ -14,6 +14,24 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   and the cache folder stays where it was, `/home/appuser/.cache` in the
   container image. It reaches the container image and the pinned Claude
   Desktop bundle. An index installation resolves it on its own.
+- Lock refresh: `urllib3` 2.8.1 (was 2.8.0), under `requests`, which
+  `yfinance` installs. The release fixes four security issues: proxy
+  headers disclosed through tunnels on a redirect, multi-member gzip and
+  negative chunk sizes exhausting memory, and an endless loop in chunked
+  Brotli. yfinance talks to Yahoo through `curl_cffi` and falls back to
+  requests only when `YF_DISABLE_CURL_CFFI` is set, so the server reaches
+  urllib3 in that case alone. It reaches the container image and the
+  pinned Claude Desktop bundle. An index installation resolves it on its
+  own.
+- Lock refresh: `sse-starlette` 4.0.0 (was 3.8.0), a major, under `mcp`,
+  which both HTTP transports answer through. The release runs a stream's
+  close handler only after the stream is cancelled, beside its cleanup,
+  with a time limit, and a shutdown no longer cancels it. The SDK passes
+  no close handler, so a whole session over SSE and over streamable HTTP
+  answers as before, and a stop with an open stream ends at once and logs
+  no traceback. `mcp` sets no upper bound on it, so no range moves. It
+  reaches the container image and the pinned Claude Desktop bundle. An
+  index installation resolves it on its own.
 
 ## [0.14.4] - 2026-12-14
 
