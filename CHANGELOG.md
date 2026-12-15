@@ -6,6 +6,15 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- Lock refresh: `platformdirs` 4.15.1 (was 4.14.10), under `yfinance`,
+  which asks it for the cache folder only. The release changes how files
+  are placed and found in a runtime folder, which yfinance does not use,
+  and the cache folder stays where it was, `/home/appuser/.cache` in the
+  container image. It reaches the container image and the pinned Claude
+  Desktop bundle. An index installation resolves it on its own.
+
 ## [0.14.4] - 2026-12-14
 
 A patch release that deprecates the `sse` transport. It still serves as
