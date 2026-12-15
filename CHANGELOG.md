@@ -6,6 +6,15 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.14.5] - 2026-12-15
+
+A patch release that brings the container image and the pinned Claude
+Desktop extension up to `urllib3` 2.8.1, which fixes four security
+issues, `sse-starlette` 4.0.1 and `platformdirs` 4.15.1. An index
+installation already resolves all three. No tool, prompt, parameter or
+schema changes, no dependency range moves, and the Python versions stay
+as they were.
+
 ### Changed
 
 - Lock refresh: `platformdirs` 4.15.1 (was 4.14.10), under `yfinance`,
@@ -23,15 +32,15 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   urllib3 in that case alone. It reaches the container image and the
   pinned Claude Desktop bundle. An index installation resolves it on its
   own.
-- Lock refresh: `sse-starlette` 4.0.0 (was 3.8.0), a major, under `mcp`,
-  which both HTTP transports answer through. The release runs a stream's
-  close handler only after the stream is cancelled, beside its cleanup,
-  with a time limit, and a shutdown no longer cancels it. The SDK passes
-  no close handler, so a whole session over SSE and over streamable HTTP
-  answers as before, and a stop with an open stream ends at once and logs
-  no traceback. `mcp` sets no upper bound on it, so no range moves. It
-  reaches the container image and the pinned Claude Desktop bundle. An
-  index installation resolves it on its own.
+- Lock refresh: `sse-starlette` 4.0.1 (was 3.8.0), a major, under `mcp`,
+  which both HTTP transports answer through. 4.0.0 runs a stream's close
+  handler only after the stream is cancelled, beside its cleanup, with a
+  time limit, and a shutdown no longer cancels it. 4.0.1 changes only its
+  own tests. The SDK passes no close handler, so a whole session over SSE
+  and over streamable HTTP answers as before, and a stop with an open
+  stream ends at once and logs no traceback. `mcp` sets no upper bound on
+  it, so no range moves. It reaches the container image and the pinned
+  Claude Desktop bundle. An index installation resolves it on its own.
 
 ## [0.14.4] - 2026-12-14
 
@@ -2858,7 +2867,8 @@ First public release.
   (~90%), wired into CI; Dependabot for pip and GitHub Actions updates.
 - Unit test suite (yfinance mocked, offline) and GitHub Actions CI.
 
-[Unreleased]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.14.4...HEAD
+[Unreleased]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.14.5...HEAD
+[0.14.5]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.14.4...v0.14.5
 [0.14.4]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.14.3...v0.14.4
 [0.14.3]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.14.2...v0.14.3
 [0.14.2]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.14.1...v0.14.2
