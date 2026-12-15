@@ -23,10 +23,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   urllib3 in that case alone. It reaches the container image and the
   pinned Claude Desktop bundle. An index installation resolves it on its
   own.
-- Lock refresh: `sse-starlette` 4.0.0 (was 3.8.0), a major, under `mcp`,
-  which both HTTP transports answer through. The release runs a stream's
+- Lock refresh: `sse-starlette` 4.0.1 (was 3.8.0), a major, under `mcp`,
+  which both HTTP transports answer through. 4.0.0 runs a stream's
   close handler only after the stream is cancelled, beside its cleanup,
-  with a time limit, and a shutdown no longer cancels it. The SDK passes
+  with a time limit, and a shutdown no longer cancels it. 4.0.1 changes
+  only its own tests. The SDK passes
   no close handler, so a whole session over SSE and over streamable HTTP
   answers as before, and a stop with an open stream ends at once and logs
   no traceback. `mcp` sets no upper bound on it, so no range moves. It
