@@ -14,6 +14,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   Neither is in the lock, so both stay on `h11` and `asyncio` as before.
   It reaches the container image and the pinned Claude Desktop bundle. An
   index installation resolves it on its own.
+- The container image is built with uv 0.13.16 (was 0.13.15), pinned by
+  its index digest. Its release adds the PEP 838 `python-version` field
+  and other build-stage improvements, none of which reach the image that
+  runs. uv only installs the packages in the build stage, so it reaches
+  the build, not the users of the image.
 
 ## [0.14.5] - 2026-12-15
 
