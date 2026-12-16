@@ -6,6 +6,21 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- Lock refresh: `uvicorn` 0.58.0 (was 0.57.0), under `mcp`, which both
+  HTTP transports answer through. The release makes `--http auto` and
+  `--loop auto` prefer `zttp` and `zuvloop` when those are installed.
+  Neither is in the lock, so both stay on `h11` and `asyncio` as before.
+  It reaches the container image and the pinned Claude Desktop bundle. An
+  index installation resolves it on its own.
+- The container image is built with uv 0.13.16 (was 0.13.15), pinned by
+  its index digest. Its release writes the PEP 838 `python-version` field
+  to `pyvenv.cfg`, which reaches the image's `/opt/venv` as one more line
+  that nothing in the server reads, and adds other build-stage
+  improvements. uv itself only installs the packages in the build stage
+  and is not in the image that runs.
+
 ## [0.14.5] - 2026-12-15
 
 A patch release that brings the container image and the pinned Claude
