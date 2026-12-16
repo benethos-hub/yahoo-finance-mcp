@@ -20,6 +20,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   that nothing in the server reads, and adds other build-stage
   improvements. uv itself only installs the packages in the build stage
   and is not in the image that runs.
+- `uv.lock` moves three packages of the development group only, so they
+  reach nobody who installs the project. mypy 2.5.0 (was 2.4.1) infers
+  generic types more precisely and still finds no issue in `src`.
+  `markdown-it-py` 4.4.0 (was 4.3.0), under `rich` and `typer`, fixes
+  exponential and quadratic parsing paths on crafted input. typer 0.29.4
+  (was 0.29.3), which only `mcp[cli]` pulls in, changes its documentation
+  and its own build, nothing the `mcp` command line uses.
 
 ## [0.14.5] - 2026-12-15
 
