@@ -6,6 +6,15 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- Lock refresh: `uvicorn` 0.58.0 (was 0.57.0), under `mcp`, which both
+  HTTP transports answer through. The release makes `--http auto` and
+  `--loop auto` prefer `zttp` and `zuvloop` when those are installed.
+  Neither is in the lock, so both stay on `h11` and `asyncio` as before.
+  It reaches the container image and the pinned Claude Desktop bundle. An
+  index installation resolves it on its own.
+
 ## [0.14.5] - 2026-12-15
 
 A patch release that brings the container image and the pinned Claude
