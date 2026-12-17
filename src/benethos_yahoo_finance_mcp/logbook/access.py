@@ -14,7 +14,12 @@ import logging
 from typing import Any
 
 from . import _describe
-from ._describe import ACCESS_ARGS, ACCESS_LOGGER, SERVER_LOGGER
+
+# uvicorn's request log and its server log, and the arguments of a request
+# line: client, method, path with query, HTTP version and status.
+ACCESS_LOGGER = "uvicorn.access"
+SERVER_LOGGER = "uvicorn.error"
+ACCESS_ARGS = 5
 
 
 def request_args(record: logging.LogRecord) -> tuple[Any, ...] | None:

@@ -23,8 +23,8 @@ import sys
 from datetime import datetime
 from http import HTTPStatus
 
-from ._describe import ACCESS_LOGGER, PACKAGE
-from .access import request_args
+from ._describe import PACKAGE
+from .access import ACCESS_LOGGER, request_args
 
 FORMAT = "%(asctime)s %(levelname)-8s %(source)s: %(message)s"
 

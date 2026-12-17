@@ -17,6 +17,7 @@ from __future__ import annotations
 import os
 import re
 import tomllib
+from collections import Counter
 from pathlib import Path
 
 import pytest
@@ -369,21 +370,55 @@ def test_every_path_in_the_layout_block_exists() -> None:
     assert not missing, f"CLAUDE.md names paths that do not exist: {missing}"
 
 
-def test_every_module_is_named_in_claude_md_or_the_concept() -> None:
-    """A module nobody names is one a contributor will not find the rules of.
+def _unnamed(package: Path, docs: str, layout: set[str]) -> list[str]:
+    """The modules of ``package`` that ``docs`` and ``layout`` do not name.
 
-    The eight subject modules of tools/ and yahoo/ are named once, as subjects.
+    A module is named by its path in the package (``logbook/cache.py``),
+    in the text or in the layout block. Its bare file name is enough only
+    while no other module of the package has it, so a second ``cache.py``
+    is not named by the first one's mention. A package's ``__init__.py``
+    is named with its folder. The eight subject modules of tools/ and
+    yahoo/ are named once, as subjects.
     """
+    [subjects] = re.findall(r"one per\s+subject \(([^)]+)\)", docs)
+    subject_files = {s.strip() + ".py" for s in subjects.split(",")}
+    modules = sorted(package.rglob("*.py"))
+    names = Counter(path.name for path in modules)
+
+    def named(path: Path) -> bool:
+        relative = path.relative_to(package).as_posix()
+        folder = relative.removesuffix(path.name)
+        if relative in layout or re.search(rf"(?<![\w/]){re.escape(relative)}", docs):
+            return True
+        if path.name == "__init__.py":
+            return folder == "" or folder in layout
+        if folder in ("tools/", "yahoo/") and path.name in subject_files:
+            return True
+        return names[path.name] == 1 and path.name in docs
+
+    return [path.relative_to(package).as_posix() for path in modules if not named(path)]
+
+
+def test_every_module_is_named_in_claude_md_or_the_concept() -> None:
+    """A module nobody names is one a contributor will not find the rules of."""
     files = [_ROOT / "CLAUDE.md", *sorted((_ROOT / "docs").rglob("*.md"))]
     docs = "".join(path.read_text(encoding="utf-8") for path in files)
-    [subjects] = re.findall(r"one per\s+subject \(([^)]+)\)", docs)
-    named = {s.strip() + ".py" for s in subjects.split(",")}
-    unnamed = sorted(
-        path.relative_to(PACKAGE_DIR).as_posix()
-        for path in PACKAGE_DIR.rglob("*.py")
-        if path.name not in docs and path.name not in named
-    )
+    prefix = PACKAGE_DIR.relative_to(_ROOT).as_posix() + "/"
+    layout = {p.removeprefix(prefix) for p in _layout_paths() if p.startswith(prefix)}
+    unnamed = _unnamed(PACKAGE_DIR, docs, layout)
     assert not unnamed, f"named in neither CLAUDE.md nor docs/: {unnamed}"
+
+
+def test_a_second_module_of_a_name_needs_its_folder(tmp_path: Path) -> None:
+    """The bare name of the first ``cache.py`` used to name both."""
+    for module in ("cache.py", "logbook/cache.py", "logbook/__init__.py"):
+        (tmp_path / module).parent.mkdir(exist_ok=True)
+        (tmp_path / module).write_text("", encoding="utf-8")
+    docs = "one per subject (quotes) ... `cache.py` holds the result cache."
+    assert _unnamed(tmp_path, docs, {"logbook/"}) == ["logbook/cache.py"]
+    assert _unnamed(tmp_path, docs + " and `logbook/cache.py` its lines", set()) == [
+        "logbook/__init__.py"
+    ]
 
 
 def test_the_build_backend_is_pinned_exactly() -> None:
