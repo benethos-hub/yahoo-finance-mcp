@@ -247,3 +247,16 @@ def test_every_library_imported_has_a_home():
         if name not in sys.stdlib_module_names and name != PACKAGE.name
     }
     assert outside <= set(LIBRARY_HOMES)
+
+
+def _subjects(folder: str) -> set[str]:
+    return {
+        p.stem for p in (PACKAGE / folder).glob("*.py") if not p.stem.startswith("_")
+    }
+
+
+def test_every_subject_of_tools_has_its_twin_in_yahoo():
+    """A tool hands its arguments to the yahoo function of the same name, in
+    the module of the same name. status.py asks Yahoo nothing, and tickers.py
+    serves every subject, so neither has a twin."""
+    assert _subjects("tools") - {"status"} == _subjects("yahoo") - {"tickers"}
