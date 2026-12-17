@@ -21,7 +21,8 @@ Part of the [concept](../CONCEPT.md): sections 8 and 8a.
   from the top keeps its head (holders, insider transactions, rating
   changes, top companies), and an option chain keeps the window around the
   money. A financial statement is a set of line items with no safe end to
-  drop, so it is not cut at all. `get_history`, `get_quotes` and
+  drop. Its cap of 250 rows (`MAX_ROWS`) is far above any statement Yahoo
+  returns, and a cut would keep the head. `get_history`, `get_quotes` and
   `get_options` report a `truncated` flag, `screen` the `total` number of
   matches with `offset` for the next page, the rest cap silently, and the
   server instructions say so.
