@@ -62,6 +62,9 @@ DEFAULT_TTLS: dict[str, float] = {
     "screen": 600,
 }
 
+# The start of the variable that overrides one category's TTL.
+_TTL_PREFIX = "YF_MCP_CACHE_TTL_"
+
 # How many entries the result cache keeps at most. The TTLs bound how long an
 # entry lives, not how many there are, and over HTTP a caller decides how many
 # distinct keys arrive within one TTL.
@@ -100,7 +103,8 @@ class Settings:
     # does not carry the secret with it.
     bearer_token: str | None = field(default=None, repr=False)
     # ``(variable, value)`` for every environment value that was unusable and
-    # replaced by its default.
+    # replaced by its default, and for a ``YF_MCP_CACHE_TTL_<NAME>`` whose name
+    # is no cached kind of data, which is not used at all.
     ignored: tuple[tuple[str, str], ...] = ()
 
     @property
@@ -179,7 +183,15 @@ def load_settings(
 
     ttls = dict(DEFAULT_TTLS)
     for name in DEFAULT_TTLS:
-        ttls[name] = from_env(f"YF_MCP_CACHE_TTL_{name.upper()}", _seconds, ttls[name])
+        ttls[name] = from_env(f"{_TTL_PREFIX}{name.upper()}", _seconds, ttls[name])
+    # A misspelt name would otherwise vanish without a trace, while the same
+    # name given to --cache-ttl stops the start.
+    known = {f"{_TTL_PREFIX}{name.upper()}" for name in DEFAULT_TTLS}
+    ignored.extend(
+        (var, env[var])
+        for var in sorted(env)
+        if var.startswith(_TTL_PREFIX) and var not in known
+    )
     ttls.update(parse_ttl_items(given("cache_ttl") or ()))
 
     settings = Settings(

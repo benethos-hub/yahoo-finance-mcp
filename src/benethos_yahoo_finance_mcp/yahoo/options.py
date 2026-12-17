@@ -58,8 +58,8 @@ def get_options(
     with tickers.upstream(f"Failed to load option chain for {symbol!r} {expiration}"):
         chain = ticker.option_chain(expiration)
 
-    calls, calls_cut = around_the_money(chain.calls, limit, itm_below=True)
-    puts, puts_cut = around_the_money(chain.puts, limit, itm_below=False)
+    calls, calls_cut = _around_the_money(chain.calls, limit, itm_below=True)
+    puts, puts_cut = _around_the_money(chain.puts, limit, itm_below=False)
     return {
         "symbol": tickers.normalize(symbol),
         "expiration": expiration,
@@ -69,7 +69,7 @@ def get_options(
     }
 
 
-def around_the_money(
+def _around_the_money(
     df: Any, limit: int, *, itm_below: bool
 ) -> tuple[list[dict[str, Any]], bool]:
     """The ``limit`` contracts nearest the money, and whether any were cut.

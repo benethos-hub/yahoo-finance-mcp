@@ -115,6 +115,16 @@ class TestTtls:
         assert resolved.cache_ttls["news"] == DEFAULT_TTLS["news"]
         assert resolved.ignored == (("YF_MCP_CACHE_TTL_NEWS", "not-a-number"),)
 
+    def test_a_misspelt_name_is_recorded_not_dropped(self):
+        resolved = load_settings({}, {"YF_MCP_CACHE_TTL_QUOT": "15"})
+        assert resolved.ignored == (("YF_MCP_CACHE_TTL_QUOT", "15"),)
+        assert resolved.cache_ttls == DEFAULT_TTLS
+
+    def test_a_known_name_is_not_recorded(self):
+        resolved = load_settings({}, {"YF_MCP_CACHE_TTL_QUOTE": "15"})
+        assert resolved.ignored == ()
+        assert resolved.cache_ttls["quote"] == 15
+
     def test_the_flag_wins_over_the_environment(self):
         flags = {"cache_ttl": ["quote=5"]}
         ttls = load_settings(flags, {"YF_MCP_CACHE_TTL_QUOTE": "15"}).cache_ttls

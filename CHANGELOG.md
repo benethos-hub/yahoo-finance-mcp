@@ -44,6 +44,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   cached files through links, none of which this build touches. uv only
   installs the packages in the build stage and is not in the image that
   runs.
+- A `YF_MCP_CACHE_TTL_<NAME>` whose name is no cached kind of data, such
+  as `YF_MCP_CACHE_TTL_QUOT`, is named in a warning at the start. It was
+  dropped without a trace, while the same name given to `--cache-ttl`
+  stops the start, as it still does.
+- `--help` names the port's range and says that any other value stops an
+  HTTP start, as the README already did.
 
 ### Fixed
 
