@@ -286,7 +286,9 @@ def serve(app: ASGIApp, *, host: str, port: int) -> None:
     on the default bind is every peer. This server trusts no forwarded header,
     so that is off.
     """
-    import uvicorn  # imported here so stdio never pays for it
+    # Imported where it is used. It saves stdio nothing: the SDK imports
+    # sse_starlette, which imports uvicorn, so it is loaded either way.
+    import uvicorn
 
     uvicorn.Server(
         uvicorn.Config(
