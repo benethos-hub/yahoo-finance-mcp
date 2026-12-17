@@ -87,6 +87,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - The result cache names its entries with sha1 marked as not used for
   security, which it never was, so a Python built for FIPS mode does not
   refuse it. The names stay the same, a cache already on disk stays warm.
+- Every checkout in CI and in the publish workflow leaves the job's token
+  out of the repository's git configuration, as the bundle job and the
+  freshness check already did. None of these jobs pushes, and a later step
+  could otherwise read the token there. It reaches nobody who installs the
+  project.
 
 ## [0.14.5] - 2026-12-15
 
