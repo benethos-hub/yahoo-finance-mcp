@@ -8,6 +8,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- `uv.lock` moves ruff to 0.17.8 (was 0.17.7), a development tool that
+  reaches nobody who installs the project. Its release changes rule
+  categories in preview mode, which this project does not use, and the
+  lint and format checks find nothing new.
 - Lock refresh: `uvicorn` 0.58.0 (was 0.57.0), under `mcp`, which both
   HTTP transports answer through. The release makes `--http auto` and
   `--loop auto` prefer `zttp` and `zuvloop` when those are installed.
