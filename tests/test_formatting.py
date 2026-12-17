@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import datetime
 
 import pandas as pd
+import pytest
 
 from benethos_yahoo_finance_mcp import formatting
 
@@ -33,6 +34,32 @@ def test_to_jsonable_timestamps_become_iso():
 def test_to_jsonable_recurses_into_containers():
     out = formatting.to_jsonable({"a": [1, float("nan")], "b": (2, 3)})
     assert out == {"a": [1, None], "b": [2, 3]}
+
+
+@pytest.mark.parametrize(
+    "value,expected",
+    [
+        ([None], [None]),
+        ([float("nan")], [None]),
+        ((pd.NaT,), [None]),
+        ({"Earnings Date": [None]}, {"Earnings Date": [None]}),
+        ({None}, [None]),
+    ],
+)
+def test_to_jsonable_keeps_a_container_of_one(value, expected):
+    """pd.isna of a one-element list is truthy when its element is missing."""
+    assert formatting.to_jsonable(value) == expected
+
+
+def test_to_jsonable_numpy_arrays_and_datetimes():
+    import numpy as np
+
+    assert formatting.to_jsonable(np.array([1])) == [1]
+    assert formatting.to_jsonable(np.array([1.5, np.nan])) == [1.5, None]
+    assert formatting.to_jsonable(np.array([])) == []
+    moment = np.datetime64("2024-01-01T00:00:00.000000000")
+    assert formatting.to_jsonable(moment) == "2024-01-01T00:00:00"
+    assert formatting.to_jsonable(np.datetime64("NaT", "ns")) is None
 
 
 def test_to_jsonable_numpy_scalar():

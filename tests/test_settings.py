@@ -234,6 +234,25 @@ def test_unusable_environment_values_fall_back_and_are_recorded():
     assert {variable for variable, _ in resolved.ignored} == set(env)
 
 
+@pytest.mark.parametrize("transport", ["streamable-http", "sse"])
+def test_an_unreadable_port_stops_an_http_start(transport):
+    """It moved the server to 8000 in silence, and the image's healthcheck,
+    which reads the same variable, stayed unhealthy for good."""
+    env = {"YF_MCP_TRANSPORT": transport, "YF_MCP_PORT": "90O0"}
+    with pytest.raises(SettingsError, match="YF_MCP_PORT must be a whole number"):
+        load_settings({}, env)
+
+
+def test_an_unreadable_port_is_only_recorded_under_stdio():
+    resolved = load_settings({}, {"YF_MCP_PORT": "90O0"})
+    assert resolved.ignored == (("YF_MCP_PORT", "90O0"),)
+
+
+def test_a_port_flag_wins_over_an_unreadable_variable():
+    env = {"YF_MCP_TRANSPORT": "streamable-http", "YF_MCP_PORT": "90O0"}
+    assert load_settings({"port": 9000}, env).port == 9000
+
+
 def test_log_level_and_transport_are_case_insensitive():
     env = {"YF_MCP_LOG_LEVEL": "debug", "YF_MCP_TRANSPORT": " SSE "}
     resolved = load_settings({}, env)

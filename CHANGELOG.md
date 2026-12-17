@@ -59,6 +59,25 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - The same goes for `get_shares`, whose outage read as an unknown symbol,
   and `get_financials`, whose outage read as a fund or ETF without
   statements.
+- **A `YF_MCP_PORT` that is no number stops an HTTP start,** as one
+  outside 1 to 65535 already did, with a message naming the variable. It
+  fell back to 8000 with a warning, while the container image's
+  healthcheck, which reads the same variable, failed for good. Under stdio
+  it is still only recorded.
+- **`asset_analysis` asks for a coin's year in weekly bars.** A
+  cryptocurrency trades every day, so a year of daily bars is about 366
+  rows, and the cap of 250 cut about four months, which the text called "a
+  day or two" and the drawdown of the year then missed. The sentence on the
+  cut speaks of stocks and funds only now. A changed prompt text, no
+  changed argument. The Claude Desktop bundles carry the new text.
+- A list of one missing value, as a calendar's `[None]`, stays a list of
+  one `null` instead of collapsing into `null`, a one-element array stays a
+  list rather than its element, and a numpy `datetime64` becomes an ISO
+  date rather than a count of nanoseconds. The live smoke run answers in
+  the same shape as before.
+- The warning a start on the deprecated `sse` transport writes names the
+  path clients reach streamable-http on: the one set with `--path` or
+  `YF_MCP_PATH`, which carries over, and `/mcp` only without one.
 
 ### Security
 

@@ -117,10 +117,11 @@ def load_settings(
     ``flags`` maps a setting to the value given on the command line, with
     ``None`` (or a missing key) for a flag that was not given. ``cache_ttl``
     takes the raw ``<NAME>=<SECONDS>`` items. Raises :class:`SettingsError`
-    for a flag value that cannot be used, and for a port outside 1 to 65535
-    under an HTTP transport, from either source. An unusable environment value falls
-    back to the default and is recorded in :attr:`Settings.ignored`, because a
-    variable set somewhere out of sight should not stop the server.
+    for a flag value that cannot be used, and for a port that is no whole
+    number from 1 to 65535 under an HTTP transport, from either source. Any
+    other unusable environment value falls back to the default and is
+    recorded in :attr:`Settings.ignored`, because a variable set somewhere out
+    of sight should not stop the server.
     """
     flags = flags or {}
     env = os.environ if environ is None else environ
@@ -198,8 +199,17 @@ def load_settings(
         ignored=tuple(ignored),
     )
     # The port is the one environment value that does not fall back: a
-    # server that silently moved to 8000 would listen on the wrong port. Only
-    # an HTTP transport binds it, so stdio does not trip over a stray value.
+    # server that silently moved to 8000 would listen on the wrong port, and
+    # the image's healthcheck, which reads the same variable, would fail for
+    # good. Only an HTTP transport binds it, so stdio does not trip over a
+    # stray value and only records it.
+    if settings.transport != "stdio":
+        for variable, raw in ignored:
+            if variable == "YF_MCP_PORT":
+                raise SettingsError(
+                    "YF_MCP_PORT must be a whole number between 1 and 65535, "
+                    f"got {raw!r}"
+                )
     if settings.transport != "stdio" and not 1 <= settings.port <= 65535:
         raise SettingsError(f"--port must be between 1 and 65535, got {settings.port}")
     # Starlette asserts on a route path without a leading slash, which ended

@@ -354,3 +354,13 @@ def test_a_pasted_bank_export_arrives_as_it_was_pasted():
     text = _render("dividend_calendar", {"positions": rows})
     assert rows in text
     assert "an account number above all" in text
+
+
+def test_asset_analysis_asks_weekly_bars_for_a_coin():
+    """A coin trades every day: a year of daily bars is about 366 rows, and the
+    cap of 250 cut four months, which the text called a day or two."""
+    text = _placeholders("asset_analysis")
+    crypto = text[text.index("For CRYPTOCURRENCY") : text.index("For any other")]
+    assert "`get_history` with period 1y and interval 1wk" in crypto
+    assert "a day or two at the start are missing" in text
+    assert "For a stock or a fund a year of daily bars meets the cap" in text
