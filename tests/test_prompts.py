@@ -18,7 +18,7 @@ from mcp import MCPError
 from mcp.client.client import Client
 from mcp.types import INVALID_PARAMS
 
-from benethos_yahoo_finance_mcp import prompts, yahoo
+from benethos_yahoo_finance_mcp import formatting, prompts, yahoo
 from benethos_yahoo_finance_mcp.server import build_server
 
 SERVER = build_server()
@@ -58,6 +58,22 @@ def _placeholders(name: str) -> str:
     """The text with every argument given, as the bundle manifest shows it."""
     prompt = next(p for p in PROMPTS if p.name == name)
     return _render(name, {a.name: f"${{arguments.{a.name}}}" for a in prompt.arguments})
+
+
+# A number a recipe states, against the constant the tool holds it in. A
+# prompt's text cannot take the number from the constant, so this ties them,
+# as BOUNDS in test_server.py does for the tool descriptions.
+PROMPT_BOUNDS = [
+    ("asset_analysis", "the cap of {} rows", formatting.MAX_ROWS),
+    ("earnings_preview", "the cap of {} rows", formatting.MAX_ROWS),
+    ("find_symbol", "limit {}.", yahoo.SEARCH_MAX),
+    ("dividend_calendar", "several calls of {} when", yahoo.QUOTES_MAX),
+]
+
+
+@pytest.mark.parametrize(("name", "text", "value"), PROMPT_BOUNDS)
+def test_a_bound_in_a_recipe_is_the_one_the_tool_holds(name, text, value):
+    assert text.format(value) in _placeholders(name)
 
 
 def test_the_client_lists_seven_prompts_in_this_order():
