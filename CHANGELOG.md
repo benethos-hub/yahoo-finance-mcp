@@ -75,6 +75,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   list rather than its element, and a numpy `datetime64` becomes an ISO
   date rather than a count of nanoseconds. The live smoke run answers in
   the same shape as before.
+- The warning a start on the deprecated `sse` transport writes names the
+  path clients reach streamable-http on: the one set with `--path` or
+  `YF_MCP_PATH`, which carries over, and `/mcp` only without one.
 
 ### Security
 

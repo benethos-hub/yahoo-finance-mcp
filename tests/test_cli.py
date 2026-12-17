@@ -351,6 +351,16 @@ def test_serving_sse_says_it_is_deprecated(monkeypatch, caplog):
     assert "/mcp" in record.getMessage()
 
 
+def test_the_sse_warning_names_the_path_it_carries_over(monkeypatch, caplog):
+    """A set path holds for streamable-http too, so /mcp would send clients wrong."""
+    _capture_http(monkeypatch)
+    with caplog.at_level("WARNING"):
+        cli.main(["--transport", "sse", "--path", "/yf"])
+    (record,) = _deprecation_lines(caplog)
+    assert "clients reach on /yf." in record.getMessage()
+    assert "/mcp" not in record.getMessage()
+
+
 @pytest.mark.parametrize("argv", [[], ["--transport", "streamable-http"]])
 def test_no_other_transport_is_called_deprecated(monkeypatch, caplog, argv):
     _capture_http(monkeypatch)

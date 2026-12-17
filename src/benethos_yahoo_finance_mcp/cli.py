@@ -179,7 +179,9 @@ def _serve(settings: Settings, server: MCPServer) -> None:
         settings.http_path,
     )
     if settings.transport == "sse":
-        lifecycle.sse_deprecated()
+        # A path that was set carries over to streamable-http, the default
+        # does not: /sse becomes /mcp.
+        lifecycle.sse_deprecated(settings.path or "/mcp")
     if settings.bearer_token is None:
         lifecycle.port_unguarded(TOKEN_VAR, settings.host, settings.port)
     else:
