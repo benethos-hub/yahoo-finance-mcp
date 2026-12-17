@@ -53,11 +53,16 @@ SECTOR_KEYS: tuple[str, ...] = tuple(_SECTOR_INDUSTRY_MAP)
 INDUSTRY_KEYS: frozenset[str] = frozenset(
     ind for inds in _SECTOR_INDUSTRY_MAP.values() for ind in inds
 )
+# The longest a sector, industry or market key may be, in the tools' schema
+# and in the check below. The longest key yfinance lists has 37 characters,
+# the longest market key 16.
+KEY_MAX = 64
+
 # What every key in that list looks like: lower-case letters, digits, hyphens,
 # "&" as in oil-gas-e&p and the em dash (U+2014) of software-application and
 # 31 others. Without the list it is the only check, and the key goes into the
 # path of Yahoo's URL.
-_KEY_SHAPE = re.compile("[a-z0-9&\u2014-]{1,64}")
+_KEY_SHAPE = re.compile(f"[a-z0-9&\u2014-]{{1,{KEY_MAX}}}")
 
 
 def _no_data(kind: str, key: str) -> ToolError:

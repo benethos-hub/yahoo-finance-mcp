@@ -21,6 +21,7 @@ from .analysts import (
 )
 from .browse import (
     COMPANIES_MAX,
+    KEY_MAX,
     MARKET_KEYS,
     SECTOR_KEYS,
     get_industry,
@@ -77,6 +78,7 @@ __all__ = [
     "HOLDINGS_MAX",
     "INSIDER_MAX",
     "INTERVALS",
+    "KEY_MAX",
     "LastAnswer",
     "MARKET_KEYS",
     "NEWS_MAX",
