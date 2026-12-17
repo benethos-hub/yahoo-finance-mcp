@@ -110,17 +110,19 @@ def _fast_fields(fast: Any, fields: tuple[str, ...], message: str) -> dict[str, 
     So is Yahoo out of reach. Every field then came back ``None`` and the
     quote read as an unknown symbol. Measured with an unreachable proxy: an
     unknown symbol raises ``KeyError`` for some fields, an unreachable Yahoo
-    a ``ConnectionError``, which is an ``OSError``. When no field came and
-    one of them failed that way, the error says so, under ``message``.
+    a ``ConnectionError``, which is an ``OSError``. A Yahoo that is down
+    answers with a page instead of data, and some fields raise the
+    ``JSONDecodeError`` of reading it. When no field came and one of them
+    failed either way, the error says so, under ``message``.
     """
     out: dict[str, Any] = {}
-    network: OSError | None = None
+    network: Exception | None = None
     for field in fields:
         try:
             value = fast.get(field)
         except YFRateLimitError as exc:
             raise tickers.wrap_upstream(exc, message) from exc
-        except OSError as exc:
+        except tickers.OUTAGE_ERRORS as exc:
             network, value = exc, None
         except Exception:  # noqa: BLE001 - some fields raise when unavailable
             value = None

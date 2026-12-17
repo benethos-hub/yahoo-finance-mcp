@@ -240,7 +240,8 @@ names or response shapes, and the `fresh-install` CI job only catches import
 errors. Bump it on its own, run `tests/smoke.py` **before** the bump as a
 baseline and again afterwards, and compare the sections. It exits with 1 when a
 section or one of its lists comes back empty, but a wrong value still passes, and
-with 3 when Yahoo rate-limits the run or does not answer in time.
+with 3 when Yahoo rate-limits the run, does not answer in time or serves its
+outage page.
 Without the baseline a green run afterwards cannot be told apart from Yahoo
 simply having a good day.
 

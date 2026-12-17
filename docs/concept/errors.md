@@ -54,6 +54,18 @@ Part of the [concept](../CONCEPT.md): section 9.
   `previousClose` of `fast_info`, the one field that reaches Yahoo and raises
   a network error rather than the `KeyError` of an unknown symbol. A network
   error or a rate limit then goes through `wrap_upstream` like any other.
+- Yahoo's own outage is no network error. Its endpoints answer HTTP 200 with
+  an HTML page ("Will be right back"), and yfinance either answers with
+  nothing or raises the `json.JSONDecodeError` of reading the page as data.
+  `tickers.OUTAGE_ERRORS` names both kinds, `reachable` and the quote's
+  fields take either as an outage, and `wrap_upstream` turns the decode
+  error into "Yahoo answered with a page instead of data and may be down",
+  without the page's text. Before, eleven tools reported an unexpected
+  `JSONDecodeError` with a traceback in the log, and the rest an unknown
+  symbol or a stock that never paid. `server_status` reads the request as
+  not reached. `search`, `get_news` and `get_market` pass on yfinance's own
+  text for the page, `*** YAHOO! FINANCE IS CURRENTLY DOWN! ***`, which says
+  the same.
   yfinance's own switch, `raise_errors`, is deprecated, and its replacement
   `hide_exceptions` holds for every call at once.
 - `ToolError` derives from the SDK's own `ToolError`, and that is what carries

@@ -20,8 +20,9 @@ import requests.exceptions
 from benethos_yahoo_finance_mcp import yahoo
 from benethos_yahoo_finance_mcp.errors import RateLimitError, ToolError
 
-# The exit code of a run that says nothing about the versions, a rate limit or
-# a timeout. The organisation's freshness actions read 3 as "no verdict".
+# The exit code of a run that says nothing about the versions, a rate limit,
+# a timeout or Yahoo's outage page. The organisation's freshness actions read 3
+# as "no verdict".
 NO_VERDICT = 3
 
 # The timeouts of yfinance's two HTTP backends. Neither derives from Python's
@@ -31,6 +32,11 @@ TIMEOUTS = (
     curl_cffi.requests.exceptions.Timeout,
     requests.exceptions.Timeout,
 )
+
+# What Yahoo's outage page says, the HTML it answers with HTTP 200 while it is
+# down. yfinance raises the JSONDecodeError of reading it as data, and the
+# exception keeps the page as its ``doc``.
+OUTAGE_PAGE = "Will be right back"
 
 _empty: list[str] = []
 _pause = 0.0
@@ -228,6 +234,19 @@ def timed_out(exc):
     return False
 
 
+def yahoo_down(exc):
+    """Whether Yahoo's outage page stands anywhere in the causes of ``exc``.
+
+    Only that page. Any other answer that is no JSON can come from a new
+    version of ``curl_cffi`` and ends the run like any other failure.
+    """
+    while exc is not None:
+        if isinstance(exc, json.JSONDecodeError) and OUTAGE_PAGE in exc.doc:
+            return True
+        exc = exc.__cause__
+    return False
+
+
 def verdict(calls):
     """The run's exit code, once ``calls`` went through or Yahoo stopped it."""
     try:
@@ -236,10 +255,13 @@ def verdict(calls):
         print("\nRate-limited by Yahoo, so this says nothing about the versions.")
         return NO_VERDICT
     except ToolError as exc:
-        if not timed_out(exc):
-            raise
-        print(f"\n{exc}\nA timeout says nothing about the versions.")
-        return NO_VERDICT
+        if timed_out(exc):
+            print(f"\n{exc}\nA timeout says nothing about the versions.")
+            return NO_VERDICT
+        if yahoo_down(exc):
+            print(f"\n{exc}\nYahoo is down, which says nothing about the versions.")
+            return NO_VERDICT
+        raise
     if _empty:
         print("\nEmpty:", *_empty, sep="\n  ")
         return 1
