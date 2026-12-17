@@ -6,6 +6,22 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-17
+
+A minor release, because a tool schema changes: the `key` of
+`get_sector`, `get_industry` and `get_market` carries `maxLength: 64`. A
+longer key was refused before as well, by the server, now the schema says
+so first. The rest comes from two reviews of the code. An outage, a
+network error or the page Yahoo serves while it is down, is reported as
+one rather than as an unknown symbol or a stock that never paid. Every
+tool call asks Yahoo anew instead of answering from what yfinance
+remembered, and a refused prompt request no longer writes its input to
+the log. The `sse` transport stays, deprecated, for as long as the MCP
+SDK serves it. The container image and the pinned Claude Desktop
+extension catch up with `uvicorn` 0.58.0, `opentelemetry-api` 1.46.2 and
+`python-multipart` 0.0.36. No dependency range moves, and the Python
+versions stay as they were.
+
 ### Changed
 
 - `uv.lock` moves ruff to 0.17.8 (was 0.17.7), a development tool that
@@ -18,12 +34,6 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   Neither is in the lock, so both stay on `h11` and `asyncio` as before.
   It reaches the container image and the pinned Claude Desktop bundle. An
   index installation resolves it on its own.
-- The container image is built with uv 0.13.16 (was 0.13.15), pinned by
-  its index digest. Its release writes the PEP 838 `python-version` field
-  to `pyvenv.cfg`, which reaches the image's `/opt/venv` as one more line
-  that nothing in the server reads, and adds other build-stage
-  improvements. uv itself only installs the packages in the build stage
-  and is not in the image that runs.
 - `uv.lock` moves three packages of the development group only, so they
   reach nobody who installs the project. mypy 2.5.0 (was 2.4.1) infers
   generic types more precisely and still finds no issue in `src`.
@@ -42,12 +52,14 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   the SDK's OAuth handlers parse forms, and this server runs none, so no
   request reaches it. Both reach the container image and the pinned
   Claude Desktop bundle. An index installation resolves them on its own.
-- The container image is built with uv 0.13.17 (was 0.13.16), pinned by
-  its index digest. Its release adds a choice of TLS root stores, follows
-  PEP 832 `.venv` redirect files and stops installations from changing
-  cached files through links, none of which this build touches. uv only
-  installs the packages in the build stage and is not in the image that
-  runs.
+- The container image is built with uv 0.13.17 (was 0.13.15), pinned by
+  its index digest. 0.13.16 writes the PEP 838 `python-version` field to
+  `pyvenv.cfg`, which reaches the image's `/opt/venv` as one more line that
+  nothing in the server reads. 0.13.17 adds a choice of TLS root stores,
+  follows PEP 832 `.venv` redirect files and stops installations from
+  changing cached files through links, none of which this build touches.
+  uv only installs the packages in the build stage and is not in the image
+  that runs.
 - A `YF_MCP_CACHE_TTL_<NAME>` whose name is no cached kind of data, such
   as `YF_MCP_CACHE_TTL_QUOT`, is named in a warning at the start. It was
   dropped without a trace, while the same name given to `--cache-ttl`
@@ -139,7 +151,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **`get_industry` checks the shape of its key.** When yfinance lists no
   industry keys, the key went into the path of Yahoo's URL as it came, any
   length and any character. It is held to the characters Yahoo's keys use
-  and 64 of them now. The schema is unchanged.
+  and 64 of them now, which the schema says as well (see Changed).
 - The result cache names its entries with sha1 marked as not used for
   security, which it never was, so a Python built for FIPS mode does not
   refuse it. The names stay the same, a cache already on disk stays warm.
@@ -3010,7 +3022,8 @@ First public release.
   (~90%), wired into CI; Dependabot for pip and GitHub Actions updates.
 - Unit test suite (yfinance mocked, offline) and GitHub Actions CI.
 
-[Unreleased]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.14.5...HEAD
+[Unreleased]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.15.0...HEAD
+[0.15.0]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.14.5...v0.15.0
 [0.14.5]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.14.4...v0.14.5
 [0.14.4]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.14.3...v0.14.4
 [0.14.3]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.14.2...v0.14.3
