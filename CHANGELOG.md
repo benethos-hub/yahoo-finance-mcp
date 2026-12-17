@@ -69,6 +69,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   a page instead of data and may be down", without the page's text, and
   `server_status` says Yahoo was not reached. The smoke run ends with 3 on
   that page, as on a timeout.
+- A financial statement with a missing period among its column dates no
+  longer ends `get_financials` in "Error executing tool" without a reason.
+  The period becomes the key `"None"`, as any other column that is no
+  date. Not seen in Yahoo's data so far, found by reading the code.
 - **A `YF_MCP_PORT` that is no number stops an HTTP start,** as one
   outside 1 to 65535 already did, with a message naming the variable. It
   fell back to 8000 with a warning, while the container image's

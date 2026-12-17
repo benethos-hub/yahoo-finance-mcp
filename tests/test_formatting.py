@@ -152,6 +152,15 @@ def test_dataframe_to_records_date_columns_become_iso_dates():
     assert list(record) == ["item", "2025-09-30", "2025-09-30T16:00:00"]
 
 
+def test_a_missing_period_is_a_key_and_no_crash():
+    """A NaN among a statement's timestamps becomes NaT, which has no time."""
+    df = pd.DataFrame(
+        {pd.NaT: [1.0], pd.Timestamp("2024-01-01"): [2.0]}, index=["Total Debt"]
+    )
+    record = formatting.dataframe_to_records(df, index_name="item")[0]
+    assert record == {"item": "Total Debt", "None": 1.0, "2024-01-01": 2.0}
+
+
 def test_dataframe_to_records_non_string_columns_are_strings():
     df = pd.DataFrame({0: [1], 1: [2]})
     assert list(formatting.dataframe_to_records(df)[0]) == ["index", "0", "1"]
