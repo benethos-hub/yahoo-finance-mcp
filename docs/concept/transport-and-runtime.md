@@ -6,15 +6,14 @@ Part of the [concept](../CONCEPT.md): section 4.
 
 - **Transport:** selectable via `--transport`:
   - `stdio` (default) — local subprocess for Claude Desktop and similar.
-  - `streamable-http` — standalone, network-reachable HTTP service.
-  - `sse` is removed. The MCP specification replaced HTTP+SSE with
+  - `streamable-http` / `sse` — standalone, network-reachable HTTP service.
+  - `sse` is deprecated. The MCP specification replaced HTTP+SSE with
     Streamable HTTP in its 2025-03-26 revision and lists it as Deprecated
-    in 2026-07-28 (SEP-2596). Here it warned at every start for one release
-    and is gone since. `--transport sse` is a usage error, and
-    `YF_MCP_TRANSPORT=sse` stops the start with a `SettingsError` that names
-    streamable-http on `/mcp`, unlike any other unusable value, which falls
-    back to stdio: a container would otherwise run on without a port, its
-    healthcheck failing for good.
+    in 2026-07-28 (SEP-2596), with at least twelve months before it may
+    be removed. It keeps working here, and every start on it writes
+    `lifecycle.sse_deprecated`, a warning that names streamable-http on
+    `/mcp` as the way off. A later release drops it, and with it
+    `transport.single_response` below.
 - **Logging:** always to stderr, one handler, installed by `cli.main` through
   `logbook.output.configure` and never at import, so under stdio stdout
   carries JSON-RPC only. `build_server` takes back the `RichHandler` the SDK's
@@ -89,10 +88,10 @@ Part of the [concept](../CONCEPT.md): section 4.
     line format.
 - **CLI flags:** `--version`, `--transport`, `--host` (default 127.0.0.1), `--port`
   (default 8000, 1-65535, checked once an HTTP transport binds it), `--path`
-  (default `/mcp`), `--allowed-hosts`, `--allowed-origins`,
+  (default `/mcp`, `/sse` for sse), `--allowed-hosts`, `--allowed-origins`,
   `--log-level`, and the cache flags `--cache`/`--no-cache`, `--cache-dir`,
   `--cache-max-entries <N>`, `--cache-ttl <NAME>=<SECONDS>` (see §8a).
-  Host/port/path/allow-list apply to the HTTP transport only. For stdio they
+  Host/port/path/allow-list apply to the HTTP transports only. For stdio they
   are ignored.
 - **Environment:** every CLI flag has an env-var equivalent (CLI > env >
   default): `YF_MCP_TRANSPORT`, `YF_MCP_HOST`, `YF_MCP_PORT`, `YF_MCP_PATH`,
@@ -127,7 +126,7 @@ Part of the [concept](../CONCEPT.md): section 4.
   open by default.
   The MCP HTTP transport also runs a DNS-rebinding `Host`/`Origin` guard. It is
   derived from the actual bind host and passed to the SDK's app builder
-  (`streamable_http_app`, via `transport.http_app`) as an
+  (`streamable_http_app` / `sse_app`, via `transport.http_app`) as an
   explicit argument: a localhost bind keeps the protective localhost allow-list
   (decided by address, so `LOCALHOST`, `localhost.`, `127.0.0.2` and
   `[::1]` count, a name is not resolved, and `YF_MCP_HOST` is trimmed
@@ -146,6 +145,15 @@ Part of the [concept](../CONCEPT.md): section 4.
   Production appends `YAHOO_FINANCE_MCP_DOMAIN` when it is set, the name
   clients use through Caddy (see Deployment), which would otherwise get 421.
   `tests/test_cli.py` holds it to that.
+  The SSE app answers each request once. The SDK's SSE endpoint returns an
+  empty response after its stream ends, and when the server stops with a
+  stream still open, uvicorn refused that second answer with a traceback
+  in the log, the client unaffected. `transport.single_response` wraps the
+  `sse_app` inside the bearer guard and drops a second response start and
+  anything sent after the closing body, every other scope passed through.
+  Streamable HTTP answers once and is not wrapped. The wrapper can go once
+  the SDK's endpoint stops answering twice (modelcontextprotocol/python-sdk
+  issue 883).
 - **Deployment:** everything for containers sits in `containers/`. The
   `Dockerfile` in `containers/images/yahoo-finance-mcp/` (multi-stage,
   non-root, healthcheck, dependencies installed reproducibly from `uv.lock`
