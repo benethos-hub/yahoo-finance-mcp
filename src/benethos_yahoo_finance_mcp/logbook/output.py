@@ -17,7 +17,8 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 
 from . import access, formats
-from ._describe import ACCESS_LOGGER, PACKAGE, one_line
+from ._describe import PACKAGE, one_line
+from .access import ACCESS_LOGGER
 
 # The chosen level applies to this package (PACKAGE) and to uvicorn's request
 # log. Everything else inherits the root logger's WARNING, so a library nobody
