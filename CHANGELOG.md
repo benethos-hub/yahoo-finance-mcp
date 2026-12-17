@@ -56,6 +56,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   made the smoke run raise a false alarm. An empty answer now asks Yahoo
   once more before it stands, and an outage is reported as one, "Yahoo
   could not be reached". It costs a request on an empty answer only.
+- The same goes for `get_shares`, whose outage read as an unknown symbol,
+  and `get_financials`, whose outage read as a fund or ETF without
+  statements.
 
 ## [0.14.5] - 2026-12-15
 

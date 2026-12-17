@@ -47,8 +47,9 @@ Part of the [concept](../CONCEPT.md): section 9.
   `start` an empty answer is still an unknown symbol.
 - An outage can come back empty as well. yfinance answers a failed request
   with nothing in its price history and the dividends and splits drawn from
-  it, so a network error read as an unknown symbol, or as a stock that never
-  paid, which the result cache then kept. An empty answer there asks Yahoo
+  it, the share counts and the financial statements, so a network error read
+  as an unknown symbol, as a stock that never paid, which the result cache
+  then kept, or as a fund without statements. An empty answer there asks Yahoo
   once more before it stands, through `tickers.reachable`: it reads
   `previousClose` of `fast_info`, the one field that reaches Yahoo and raises
   a network error rather than the `KeyError` of an unknown symbol. A network

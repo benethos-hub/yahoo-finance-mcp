@@ -58,7 +58,9 @@ def yahoo_down(tmp_path, monkeypatch):
 
 @pytest.mark.parametrize("warm", [True, False], ids=["warm", "cold"])
 @pytest.mark.parametrize("exc", OUTAGES, ids=type)
-@pytest.mark.parametrize("call", ["get_history", "get_dividends"])
+@pytest.mark.parametrize(
+    "call", ["get_history", "get_dividends", "get_shares", "get_financials"]
+)
 def test_an_outage_is_reported_as_one(yahoo_down, call, exc, warm):
     yahoo_down(exc, warm=warm)
     with warnings.catch_warnings():

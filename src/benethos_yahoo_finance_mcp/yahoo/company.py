@@ -135,6 +135,9 @@ def get_financials(
         df = getattr(ticker, attr)
 
     if df is None or df.empty:
+        tickers.reachable(
+            ticker, f"Failed to load {statement} statement for {symbol!r}"
+        )
         raise SymbolNotFoundError(symbol, reason=tickers.EQUITY_ONLY_REASON)
 
     # A statement is a set of line items, not a series, so no end of it is
@@ -323,6 +326,7 @@ def get_shares(
         series = ticker.get_shares_full(start=start, end=end)
 
     if series is None or len(series) == 0:
+        tickers.reachable(ticker, f"Failed to load shares for {symbol!r}")
         if start:
             raise tickers.empty_range(symbol, start, end)
         raise SymbolNotFoundError(symbol)
