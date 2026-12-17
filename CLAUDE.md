@@ -66,7 +66,7 @@ src/benethos_yahoo_finance_mcp/
   py.typed        # PEP 561 marker, without it the annotations reach nobody
 tests/            # mocked, offline unit tests (+ live smoke.py, not collected), FakeTicker in fakes.py
   yahoo/          #   one test file per yahoo module, test_tickers.py included,
-                  #   plus the cross-module test_empty_answers.py
+                  #   plus the cross-module test_empty_answers.py and test_outage.py
 docs/
   CONCEPT.md      # what the server is for and its scope, and where each section is
   concept/        #   one file per topic, the sections under their numbers
@@ -266,7 +266,7 @@ own client on each protocol revision it speaks, behind the bearer guard.
 - Default tool output is compact JSON; keep responses small (row caps) to
   respect the client's token budget.
 - ruff's `BLE` rule is on: a bare `except Exception` carries
-  `# noqa: BLE001` with its reason in the comment, and there are seven such
+  `# noqa: BLE001` with its reason in the comment, and there are eight such
   places, each a deliberate fallback.
 - **The concept moves with the code.** `docs/CONCEPT.md` is the overview,
   and `docs/concept/` holds one file per topic. A change that departs from

@@ -7,11 +7,12 @@ Part of the [concept](../CONCEPT.md): section 10.
 - Unit tests mock `yfinance` and run **offline**, covering the yahoo
   functions and error normalization (`tests/yahoo/`, one file per yahoo
   module, `test_tickers.py` included, plus the cross-module
-  `test_empty_answers.py`), formatting, the cache, settings, CLI/transport
-  selection, the log lines and how they look, tool registration/schema,
-  end-to-end tool invocation via `mcp.call_tool`, the server over HTTP as
-  a client of each protocol revision reaches it, and `server_status` as a
-  client calls it, with Yahoo refused (`test_formatting.py`,
+  `test_empty_answers.py` and `test_outage.py`, which runs the real
+  yfinance with its transport made to fail), formatting, the cache,
+  settings, CLI/transport selection, the log lines and how they look, tool
+  registration/schema, end-to-end tool invocation via `mcp.call_tool`, the
+  server over HTTP as a client of each protocol revision reaches it, and
+  `server_status` as a client calls it, with Yahoo refused (`test_formatting.py`,
   `test_cache.py`, `test_settings.py`, `test_cli.py`, `test_logbook.py`,
   `test_logbook_formats.py`, `test_server.py`, `test_tools_integration.py`,
   `test_protocol_revisions.py`, `test_status.py`, `test_transport.py`), and

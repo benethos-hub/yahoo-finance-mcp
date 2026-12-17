@@ -135,6 +135,9 @@ def get_financials(
         df = getattr(ticker, attr)
 
     if df is None or df.empty:
+        tickers.reachable(
+            ticker, f"Failed to load {statement} statement for {symbol!r}"
+        )
         raise SymbolNotFoundError(symbol, reason=tickers.EQUITY_ONLY_REASON)
 
     # A statement is a set of line items, not a series, so no end of it is
@@ -166,6 +169,9 @@ def get_dividends(symbol: str, *, limit: int = MAX_ROWS) -> dict[str, Any]:
     # series. Only the first is an error. Probed live 2026-09-25.
     if dividends is None and splits is None:
         raise SymbolNotFoundError(symbol)
+    # Two empty series are also what an outage leaves, see tickers.reachable.
+    if (dividends is None or dividends.empty) and (splits is None or splits.empty):
+        tickers.reachable(ticker, f"Failed to load dividends for {symbol!r}")
 
     return {
         "symbol": tickers.normalize(symbol),
@@ -320,6 +326,7 @@ def get_shares(
         series = ticker.get_shares_full(start=start, end=end)
 
     if series is None or len(series) == 0:
+        tickers.reachable(ticker, f"Failed to load shares for {symbol!r}")
         if start:
             raise tickers.empty_range(symbol, start, end)
         raise SymbolNotFoundError(symbol)

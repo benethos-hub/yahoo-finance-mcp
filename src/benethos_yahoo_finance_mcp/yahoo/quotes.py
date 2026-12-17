@@ -301,6 +301,7 @@ def get_history(
         df = ticker.history(**kwargs)
 
     if df is None or df.empty:
+        tickers.reachable(ticker, f"Failed to load history for {symbol!r}")
         if interval in _INTRADAY_DAYS:
             raise ToolError(
                 f"No {interval} bars for {tickers.normalize(symbol)!r} in that "
