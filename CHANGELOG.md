@@ -60,6 +60,18 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   and `get_financials`, whose outage read as a fund or ETF without
   statements.
 
+### Security
+
+- **A refused prompt request no longer writes its input to the log.** For
+  an unknown prompt, or a misnamed or undeclared argument, the SDK logged
+  its error with a traceback, the name as the client sent it and the values
+  of every argument included, so the share counts given to
+  `dividend_calendar` could reach the log after all, and a name with a line
+  break could forge a log line. The server answers such a request with a
+  fixed `INVALID_PARAMS` error now, which carries none of the input and
+  reaches no log. A client that relied on the SDK's text for a missing
+  argument reads "Unknown prompt or invalid arguments" instead.
+
 ## [0.14.5] - 2026-12-15
 
 A patch release that brings the container image and the pinned Claude
