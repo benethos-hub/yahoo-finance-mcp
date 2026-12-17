@@ -15,7 +15,7 @@ class FakeTicker:
 
     def __getattr__(self, name):
         # Fallback for statement attrs (income_stmt, balance_sheet, ...) that
-        # the client reads via getattr; defined properties take precedence.
+        # the yahoo functions read via getattr; defined properties take precedence.
         attrs = self.__dict__.get("_attrs", {})
         if name in attrs:
             return attrs[name]

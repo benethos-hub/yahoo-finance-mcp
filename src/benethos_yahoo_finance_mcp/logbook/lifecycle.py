@@ -12,8 +12,9 @@ _log = logging.getLogger(PACKAGE)
 def setting_ignored(variable: str, value: str) -> None:
     """An environment value that could not be used and was replaced by its default.
 
-    The value is quoted: these are transports, ports, levels and TTLs, and the
-    token is never among them, since any value is a valid token.
+    The value is quoted: these are transports, ports, levels, cache switches,
+    sizes and TTLs, and the token is never among them, since any value is a
+    valid token.
     """
     _log.warning("Ignoring invalid %s: %r", variable, value)
 

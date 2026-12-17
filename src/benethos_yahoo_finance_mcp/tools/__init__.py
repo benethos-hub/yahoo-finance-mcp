@@ -3,7 +3,9 @@
 ``tools/options.py`` exposes what ``yahoo/options.py`` fetches, and so on for
 every subject. A tool is thin: it declares its parameters for the schema, and
 its docstring is the description the model reads. It hands the arguments to
-the yahoo function of the same name and returns what comes back.
+the yahoo function of the same name and returns what comes back. The one
+exception is ``tools/status.py``: ``server_status`` asks Yahoo nothing and
+has no twin.
 """
 
 from __future__ import annotations
