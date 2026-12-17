@@ -59,6 +59,28 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - The same goes for `get_shares`, whose outage read as an unknown symbol,
   and `get_financials`, whose outage read as a fund or ETF without
   statements.
+- **Yahoo's own outage is reported as one.** While Yahoo is down its
+  servers answer with an HTML page ("Will be right back") instead of data.
+  `get_history`, `get_shares`, `get_financials` and `get_quote` read it as
+  an unknown symbol, `get_dividends` as a stock that never paid, which the
+  result cache kept for six hours, `get_quotes` listed every symbol as not
+  found, and eleven other tools answered "unexpected JSONDecodeError" and
+  wrote a traceback to the log. All of them now answer "Yahoo answered with
+  a page instead of data and may be down", without the page's text, and
+  `server_status` says Yahoo was not reached. The smoke run ends with 3 on
+  that page, as on a timeout.
+- **Every tool call asks Yahoo anew.** yfinance remembers up to 64 of
+  Yahoo's answers for as long as the process runs, with no expiry, so a
+  second `get_market` answered with the prices and the trading status of
+  the first, and a repeated `search`, `get_financials`, `get_shares` or
+  `get_earnings` did not ask Yahoo either. Under stdio the process lives as
+  long as the client. That memory is now cleared before every tool call.
+  The result cache (`--cache`), with its lifetime per kind of data, is the
+  way to save the repeat.
+- A financial statement with a missing period among its column dates no
+  longer ends `get_financials` in "Error executing tool" without a reason.
+  The period becomes the key `"None"`, as any other column that is no
+  date. Not seen in Yahoo's data so far, found by reading the code.
 - **A `YF_MCP_PORT` that is no number stops an HTTP start,** as one
   outside 1 to 65535 already did, with a message naming the variable. It
   fell back to 8000 with a warning, while the container image's

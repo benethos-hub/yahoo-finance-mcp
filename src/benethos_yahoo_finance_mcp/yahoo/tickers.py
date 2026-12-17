@@ -9,9 +9,10 @@ never as a name imported from it, so a test that patches
 
 from __future__ import annotations
 
+import json
 import re
 import time
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager, suppress
 from datetime import date
 from typing import NamedTuple
@@ -50,6 +51,23 @@ try:
 except (ImportError, AttributeError):  # pragma: no cover - see above
     _HTTP_ERRORS = ()
 
+# What a request raises when Yahoo is down. A network error is one. The other
+# is Yahoo's own outage: its endpoints answer HTTP 200 with an HTML page
+# ("Will be right back"), and yfinance raises the JSONDecodeError of reading
+# it as data, or swallows it and answers with nothing.
+OUTAGE_ERRORS: tuple[type[Exception], ...] = (OSError, json.JSONDecodeError)
+
+# What clears yfinance's memory of the answers it fetched, see forget_requests.
+# The place is internal to yfinance, and a release that moves it must not stop
+# the server: forgetting then does nothing, as before it existed.
+_forget: Callable[[], None] | None
+try:
+    from yfinance import data as _yf_data
+
+    _forget = _yf_data.YfData.cache_get.cache_clear
+except (ImportError, AttributeError):  # pragma: no cover - see above
+    _forget = None
+
 # How the last request to Yahoo ended, for the server's status: whether Yahoo
 # answered, whether the answer was a rate limit, and when by the monotonic
 # clock. None until the first request. A cached result asks nobody and leaves
@@ -86,13 +104,33 @@ def last_answer() -> LastAnswer | None:
     and only slowed the server down, and is the one answer with
     ``rate_limited``. An error yfinance raised about the data counts as
     reached, Yahoo answered with it, and so does an HTTP status. A network
-    error counts as not reached.
+    error counts as not reached, and so does an answer without data, the
+    page Yahoo serves while it is down.
     """
     last = _last_answer
     if last is None:
         return None
     reachable, rate_limited, at = last
     return LastAnswer(reachable, int(time.monotonic() - at), rate_limited)
+
+
+def forget_requests() -> None:
+    """Make yfinance forget the answers it remembered, so the next call asks.
+
+    yfinance keeps up to 64 answers of Yahoo for as long as the process runs,
+    with no expiry: a second ``get_market`` returned the prices and the
+    trading status of the first, measured 2026-12-17 with yfinance 1.8.0, and
+    so did a repeated search or statement. Under stdio the process lives as
+    long as the client. This server has its own cache for that, opt-in and
+    with a lifetime per kind of data, so the tool layer calls this once
+    before every tool call. Within one call what yfinance remembered stays.
+
+    yfinance keeps the answers in an ``lru_cache``, which is thread-safe, so
+    a call running in parallel asks Yahoo once more at worst. Where a later
+    yfinance keeps them elsewhere, this does nothing.
+    """
+    if _forget is not None:
+        _forget()
 
 
 def _http_status(exc: Exception) -> int | None:
@@ -115,9 +153,10 @@ def wrap_upstream(exc: Exception, message: str) -> ToolError:
     only, and the unexpected kind goes to the log with its traceback. The
     HTTP clients yfinance uses derive their errors from ``OSError``. An HTTP
     status among them is an answer, not a failure to reach Yahoo, so it is
-    named by its number.
+    named by its number. An answer that is no data, the page Yahoo serves
+    while it is down, reads as an outage and is named so, without its text.
 
-    The first four also say how the request ended, see :func:`answered`.
+    The first five also say how the request ended, see :func:`answered`.
     A fault in code says nothing about Yahoo and leaves that alone.
     """
     if isinstance(exc, YFRateLimitError):
@@ -138,6 +177,11 @@ def wrap_upstream(exc: Exception, message: str) -> ToolError:
         answered(False)
         return ToolError(
             f"{message}: Yahoo could not be reached ({type(exc).__name__})."
+        )
+    if isinstance(exc, json.JSONDecodeError):
+        answered(False)
+        return ToolError(
+            f"{message}: Yahoo answered with a page instead of data and may be down."
         )
     logbook.upstream.unexpected(exc)
     return ToolError(f"{message}: unexpected {type(exc).__name__}.")
@@ -195,12 +239,16 @@ def reachable(ticker: yf.Ticker, message: str) -> None:
     ``previousClose``. Most other fields raise the ``KeyError`` of an
     unknown symbol either way. Measured with yfinance 1.8.0, 2026-12-17.
 
-    It costs a request on an empty result only. Anything but a network
-    error or a rate limit leaves the empty result standing.
+    While Yahoo is down it answers with a page instead of data, and the same
+    field then raises the ``JSONDecodeError`` of reading it, an outage too,
+    see :data:`OUTAGE_ERRORS`.
+
+    It costs a request on an empty result only. Anything but an outage or a
+    rate limit leaves the empty result standing.
     """
     try:
         ticker.fast_info.get("previousClose")
-    except (YFRateLimitError, OSError) as exc:
+    except (YFRateLimitError, *OUTAGE_ERRORS) as exc:
         raise wrap_upstream(exc, message) from exc
     except Exception:  # noqa: BLE001 - an unknown symbol raises, and is no outage
         return

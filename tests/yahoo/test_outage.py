@@ -11,6 +11,7 @@ caches live in ``tmp_path``.
 
 from __future__ import annotations
 
+import json
 import warnings
 
 import curl_cffi.requests.exceptions as curl_errors
@@ -127,3 +128,110 @@ def test_reachable_keeps_a_rate_limit_apart():
 def test_reachable_lets_an_unknown_symbol_stand():
     """An unknown symbol raises KeyError there, and the empty answer stands."""
     assert tickers.reachable(_Ticker(KeyError("currentTradingPeriod")), "x") is None
+
+
+class _OutagePage:
+    """What Yahoo answers every request with while it is down: HTML, HTTP 200."""
+
+    status_code = 200
+    text = "<html><body>Will be right back...</body></html>"
+    content = text.encode()
+    headers: dict[str, str] = {}
+
+    def __init__(self, url):
+        self.url = url
+
+    def json(self):
+        return json.loads(self.text)  # raises json.JSONDecodeError
+
+    def raise_for_status(self):
+        return None
+
+
+@pytest.fixture
+def yahoo_page(tmp_path, monkeypatch):
+    """``serve(warm=...)``: every request answers with the outage page."""
+    old = yf_cache._TzDBManager.get_location()
+    yf_cache.set_cache_location(str(tmp_path / "yfinance"))
+
+    def install(*, warm):
+        monkeypatch.setattr(
+            yf_data.YfData,
+            "_make_request",
+            lambda self, url, *args, **kwargs: _OutagePage(url),
+        )
+        monkeypatch.setattr(
+            yf_data.YfData,
+            "_get_cookie_and_crumb",
+            lambda self, *a, **k: (None, "basic"),
+        )
+        if warm:
+            yf_cache.get_tz_cache().store("AAPL", "America/New_York")
+
+    yf_data.YfData.cache_get.cache_clear()
+    yield install
+    yf_data.YfData.cache_get.cache_clear()
+    yf_cache.set_cache_location(old)
+
+
+# Every tool that asks Yahoo for one symbol's data, and get_quotes for several.
+# Measured 2026-12-17 with yfinance 1.8.0: the first five read the page as an
+# unknown symbol or a stock that never paid, the rest as an unexpected
+# JSONDecodeError, and get_quotes listed every symbol under not_found.
+PAGE_CALLS = [
+    ("get_history", ("AAPL",)),
+    ("get_dividends", ("AAPL",)),
+    ("get_shares", ("AAPL",)),
+    ("get_financials", ("AAPL",)),
+    ("get_quote", ("AAPL",)),
+    ("get_quotes", (["AAPL", "MSFT"],)),
+    ("get_company_info", ("AAPL",)),
+    ("get_calendar", ("AAPL",)),
+    ("get_recommendations", ("AAPL",)),
+    ("get_earnings", ("AAPL",)),
+    ("get_estimates", ("AAPL",)),
+    ("get_upgrades_downgrades", ("AAPL",)),
+    ("get_holders", ("AAPL",)),
+    ("get_insider_activity", ("AAPL",)),
+    ("get_sec_filings", ("AAPL",)),
+    ("get_options", ("AAPL",)),
+    ("get_fund_data", ("AAPL",)),
+]
+
+
+@pytest.mark.parametrize("warm", [True, False], ids=["warm", "cold"])
+@pytest.mark.parametrize(("call", "args"), PAGE_CALLS, ids=[c for c, _ in PAGE_CALLS])
+def test_the_outage_page_is_reported_as_an_outage(yahoo_page, call, args, warm):
+    yahoo_page(warm=warm)
+    tickers.answered(True)
+    with pytest.raises(ToolError, match="instead of data") as caught:
+        getattr(yahoo, call)(*args)
+    assert "Will be right back" not in str(caught.value)
+    answer = tickers.last_answer()
+    assert answer is not None and answer.reachable is False
+
+
+def test_the_outage_page_is_not_kept_as_a_stock_that_never_paid(yahoo_page, tmp_path):
+    cache.configure(Settings(cache_enabled=True, cache_dir=tmp_path / "results"))
+    try:
+        yahoo_page(warm=True)
+        with pytest.raises(ToolError, match="instead of data"):
+            yahoo.get_dividends("AAPL")
+        with pytest.raises(ToolError, match="instead of data"):
+            yahoo.get_dividends("AAPL")
+    finally:
+        cache.configure(Settings())
+
+
+def test_the_outage_page_in_the_smoke_run_says_nothing_about_the_versions(
+    yahoo_page, monkeypatch
+):
+    yahoo_page(warm=True)
+    monkeypatch.setattr(smoke, "_empty", [])
+    assert smoke.verdict(lambda: yahoo.get_history("AAPL")) == smoke.NO_VERDICT
+
+
+def test_reachable_names_the_outage_page():
+    ticker = _Ticker(json.JSONDecodeError("Expecting value", "<html>", 0))
+    with pytest.raises(ToolError, match="instead of data"):
+        tickers.reachable(ticker, "Failed to load x")

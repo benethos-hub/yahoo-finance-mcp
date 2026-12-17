@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+
 import curl_cffi.requests.exceptions as curl_errors
 import pytest
 import requests.exceptions
@@ -123,3 +125,26 @@ def test_any_other_failure_to_reach_yahoo_still_ends_the_run(monkeypatch, exc):
     monkeypatch.setattr(smoke, "_empty", [])
     with pytest.raises(ToolError, match="could not be reached"):
         smoke.verdict(_unreachable(exc))
+
+
+def _page(html):
+    """A run that fails as a tool does when Yahoo answers with ``html``."""
+
+    def calls():
+        with tickers.upstream("Failed to load quote"):
+            json.loads(html)
+
+    return calls
+
+
+def test_the_outage_page_says_nothing_about_the_versions(monkeypatch):
+    monkeypatch.setattr(smoke, "_empty", [])
+    page = "<html><body>Will be right back...</body></html>"
+    assert smoke.verdict(_page(page)) == smoke.NO_VERDICT
+
+
+def test_any_other_page_still_ends_the_run(monkeypatch):
+    """A new curl_cffi can answer with something no JSON, as in #253."""
+    monkeypatch.setattr(smoke, "_empty", [])
+    with pytest.raises(ToolError, match="instead of data"):
+        smoke.verdict(_page("<html><body>Captcha</body></html>"))

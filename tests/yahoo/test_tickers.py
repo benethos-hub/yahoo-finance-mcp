@@ -395,3 +395,18 @@ def test_a_network_error_is_still_one(fresh):
     error = tickers.wrap_upstream(ConnectionError("down"), "Failed")
     assert str(error) == "Failed: Yahoo could not be reached (ConnectionError)."
     assert tickers.last_answer() == (False, 0, False)
+
+
+def test_forget_requests_empties_what_yfinance_remembered(monkeypatch):
+    from yfinance import data as yf_data
+
+    monkeypatch.setattr(
+        yf_data.YfData,
+        "_make_request",
+        lambda self, url, *a, **k: SimpleNamespace(url=url),
+    )
+    yf_data.YfData.cache_get.cache_clear()
+    yf_data.YfData().cache_get("https://example.invalid/answer")
+    assert yf_data.YfData.cache_get.cache_info().currsize == 1
+    tickers.forget_requests()
+    assert yf_data.YfData.cache_get.cache_info().currsize == 0

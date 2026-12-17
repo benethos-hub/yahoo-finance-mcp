@@ -79,6 +79,9 @@ def _logged(tool: Callable[..., Any]) -> Callable[..., Any]:
         started = time.perf_counter()
         with logbook.calls.watching_cache():
             try:
+                # What yfinance remembered from an earlier call would be
+                # answered again, without asking, for the rest of the process.
+                yahoo.forget_requests()
                 result = tool(**arguments)
             except RateLimitError:
                 logbook.upstream.rate_limited(name, arguments)

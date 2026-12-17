@@ -79,8 +79,10 @@ def _column_key(col: Any) -> str:
     every key. Anything else goes through :func:`to_jsonable` first, so a
     timestamp with a time or a zone keeps its ISO form.
     """
+    # NaT is a datetime too, without a time to ask for, and goes the other way.
     if (
         isinstance(col, datetime)
+        and col is not pd.NaT
         and col.tzinfo is None
         and col.time() == datetime.min.time()
     ):
