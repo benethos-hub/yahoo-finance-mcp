@@ -64,6 +64,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   fell back to 8000 with a warning, while the container image's
   healthcheck, which reads the same variable, failed for good. Under stdio
   it is still only recorded.
+- **`asset_analysis` asks for a coin's year in weekly bars.** A
+  cryptocurrency trades every day, so a year of daily bars is about 366
+  rows, and the cap of 250 cut about four months, which the text called "a
+  day or two" and the drawdown of the year then missed. The sentence on the
+  cut speaks of stocks and funds only now. A changed prompt text, no
+  changed argument. The Claude Desktop bundles carry the new text.
 
 ### Security
 
