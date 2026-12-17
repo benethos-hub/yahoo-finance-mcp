@@ -23,7 +23,8 @@ import sys
 from datetime import datetime
 from http import HTTPStatus
 
-from ._describe import ACCESS_ARGS, ACCESS_LOGGER, PACKAGE
+from ._describe import ACCESS_LOGGER, PACKAGE
+from .access import request_args
 
 FORMAT = "%(asctime)s %(levelname)-8s %(source)s: %(message)s"
 
@@ -102,11 +103,10 @@ def short_source(name: str) -> str:
 
 def _request(record: logging.LogRecord) -> str | None:
     """``POST /mcp 401 Unauthorized 10.0.0.7:5555`` for a request line."""
-    if record.name != ACCESS_LOGGER or not isinstance(record.args, tuple):
+    args = request_args(record)
+    if args is None:
         return None
-    if len(record.args) != ACCESS_ARGS:
-        return None
-    client, method, path, _, status = record.args
+    client, method, path, _, status = args
     if not isinstance(status, int):
         return None
     try:
