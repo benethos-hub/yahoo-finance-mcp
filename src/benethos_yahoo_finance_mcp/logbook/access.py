@@ -17,17 +17,29 @@ from . import _describe
 from ._describe import ACCESS_ARGS, ACCESS_LOGGER, SERVER_LOGGER
 
 
+def request_args(record: logging.LogRecord) -> tuple[Any, ...] | None:
+    """The arguments of a uvicorn request line, or ``None`` for any other record.
+
+    uvicorn logs ``'%s - "%s %s HTTP/%s" %d'`` on ``uvicorn.access`` with the
+    client address, method, path with query, HTTP version and status as
+    arguments. The filter here and the formatters read the line by them.
+    """
+    args = record.args
+    if record.name != ACCESS_LOGGER or not isinstance(args, tuple):
+        return None
+    return args if len(args) == ACCESS_ARGS else None
+
+
 class AccessFilter(logging.Filter):
     """Drops the query string and demotes a served request to DEBUG.
 
-    uvicorn logs ``'%s - "%s %s HTTP/%s" %d'`` with the client address, method,
-    path with query, HTTP version and status as arguments. A record in any
-    other shape passes untouched.
+    A record that is no request line (see :func:`request_args`) passes
+    untouched.
     """
 
     def filter(self, record: logging.LogRecord) -> bool:
-        args = record.args
-        if not isinstance(args, tuple) or len(args) != ACCESS_ARGS:
+        args = request_args(record)
+        if args is None:
             return True
         client, method, path, version, status = args
         record.args = (

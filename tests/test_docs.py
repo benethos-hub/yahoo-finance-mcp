@@ -15,6 +15,10 @@ moved file goes unnoticed. Checked here, without the network:
   file or folder that is there.
 - The README PyPI shows has no relative link, since PyPI renders it without
   the repository around it.
+
+The cache's defaults are written out twice, in the README and in CONCEPT
+§8a, and nothing in the code reads them back. Their TTL tables and the most
+entries the cache keeps are held to settings.py here.
 """
 
 from __future__ import annotations
@@ -23,6 +27,8 @@ import re
 from pathlib import Path
 
 import pytest
+
+from benethos_yahoo_finance_mcp.settings import CACHE_MAX_ENTRIES, DEFAULT_TTLS
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
@@ -207,3 +213,42 @@ def test_the_check_sees_what_is_broken(tmp_path: Path) -> None:
     assert _broken(ROOT / "README.md", "docs/CONCEPT.md") == (
         "relative, which PyPI cannot follow"
     )
+
+
+_TTL_ROW = re.compile(r"^ *\| `([a-z_]+)` \| `([a-z_]+)` \| (\d+) (s|min|h) \|$", re.M)
+_UNIT = {"s": 1, "min": 60, "h": 3600}
+_CACHED = re.compile(r'@cache\.cached\(\s*"([a-z_]+)".*\n(?:@.*\n)*def ([a-z_]+)\(')
+_CACHE_DOCS = [ROOT / "README.md", DOCS / "concept" / "output-and-cache.md"]
+
+
+def _cached_functions() -> dict[str, str]:
+    """Each cache category and the yahoo function it is decorated on."""
+    yahoo = ROOT / "src" / "benethos_yahoo_finance_mcp" / "yahoo"
+    return {
+        category: function
+        for path in yahoo.glob("*.py")
+        for category, function in _CACHED.findall(path.read_text("utf-8"))
+    }
+
+
+@pytest.mark.parametrize("document", _CACHE_DOCS, ids=lambda p: p.name)
+def test_the_ttl_table_is_the_one_in_settings(document: Path) -> None:
+    rows = _TTL_ROW.findall(document.read_text("utf-8"))
+    assert {name: int(n) * _UNIT[unit] for name, _, n, unit in rows} == DEFAULT_TTLS
+    assert len(rows) == len(DEFAULT_TTLS)
+    assert {name: tool for name, tool, _, _ in rows} == _cached_functions()
+
+
+# Where a document states the most entries the cache keeps.
+_MOST_ENTRIES = [
+    ("README.md", r"`YF_MCP_CACHE_MAX_ENTRIES` \| `([\d ]+)` \|"),
+    ("README.md", r"at most ([\d ]+) entries"),
+    ("output-and-cache.md", r"`YF_MCP_CACHE_MAX_ENTRIES`, default ([\d ]+),"),
+]
+
+
+@pytest.mark.parametrize(("name", "pattern"), _MOST_ENTRIES)
+def test_the_most_entries_is_the_one_in_settings(name: str, pattern: str) -> None:
+    [document] = [p for p in _CACHE_DOCS if p.name == name]
+    [stated] = re.findall(pattern, document.read_text("utf-8"))
+    assert int(stated.replace(" ", "")) == CACHE_MAX_ENTRIES

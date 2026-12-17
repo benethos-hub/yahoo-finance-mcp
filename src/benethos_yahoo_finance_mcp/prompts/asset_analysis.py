@@ -24,8 +24,8 @@ mistaken for a better-known company, say so at the very top.
 call `get_fund_data` and `get_history` with period 1y and interval 1d, and skip \
 step 3. For CRYPTOCURRENCY call `get_company_info` for the market cap, which \
 `get_quote` leaves empty, and `get_history` with period 1y and interval 1wk: a \
-coin trades every day, so a year of daily bars runs a third past the cap of 250 \
-rows. For any other \
+coin trades every day, so a year of daily bars, some 365 rows, runs well past \
+the cap of 250 rows. For any other \
 type, such as INDEX, CURRENCY or FUTURE, only `get_history` follows, and the \
 report is the price, the range, the averages and the drawdown, with no \
 market cap and no valuation.

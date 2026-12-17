@@ -16,7 +16,7 @@ from benethos_yahoo_finance_mcp.errors import (
     ToolError,
 )
 from benethos_yahoo_finance_mcp.yahoo import tickers
-from fakes import FakeTicker
+from fakes import FakeSearch, FakeTicker
 
 # --- search ---------------------------------------------------------------
 
@@ -27,20 +27,15 @@ def test_search_requires_query():
 
 
 def test_search_maps_quote_fields(monkeypatch):
-    class FakeSearch:
-        def __init__(self, *a, **k):
-            self.quotes = [
-                {
-                    "symbol": "AAPL",
-                    "longname": "Apple Inc.",
-                    "exchDisp": "NASDAQ",
-                    "typeDisp": "Equity",
-                    "sector": "Technology",
-                    "industry": "Consumer Electronics",
-                }
-            ]
-
-    monkeypatch.setattr(tickers.yf, "Search", FakeSearch)
+    apple = {
+        "symbol": "AAPL",
+        "longname": "Apple Inc.",
+        "exchDisp": "NASDAQ",
+        "typeDisp": "Equity",
+        "sector": "Technology",
+        "industry": "Consumer Electronics",
+    }
+    monkeypatch.setattr(tickers.yf, "Search", FakeSearch(quotes=[apple]))
     out = yahoo.search("apple", limit=5)
     assert out == [
         {
@@ -364,21 +359,12 @@ def test_get_history_echoes_no_end_it_did_not_use(patch_ticker):
 # --- search limit clamping ------------------------------------------------
 
 
-def test_search_clamps_limit(monkeypatch):
-    captured = {}
-
-    class FakeSearch:
-        def __init__(self, query, max_results=8, **kwargs):
-            captured["max_results"] = max_results
-            self.quotes = []
-
-    monkeypatch.setattr(tickers.yf, "Search", FakeSearch)
-
+def test_search_clamps_limit(patch_search):
     yahoo.search("x", limit=999)
-    assert captured["max_results"] == 25
+    assert patch_search.calls[-1][1]["max_results"] == 25
 
     yahoo.search("x", limit=0)
-    assert captured["max_results"] == 1
+    assert patch_search.calls[-1][1]["max_results"] == 1
 
 
 # --- get_history truncation -----------------------------------------------

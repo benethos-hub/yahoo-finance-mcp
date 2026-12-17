@@ -22,6 +22,7 @@ from pathlib import Path
 import pytest
 
 import benethos_yahoo_finance_mcp
+from repo_helpers import workflow_job
 
 PACKAGE_DIR = Path(benethos_yahoo_finance_mcp.__file__).resolve().parent
 MARKER = PACKAGE_DIR / "py.typed"
@@ -299,7 +300,7 @@ def test_the_coverage_badge_is_written_and_published_from_main_only():
     """The README shows the badge from the badges branch. A pull request must
     not publish it, so it never waits on a check a pull request lacks."""
     assert _job_input("python-tests.yml", "badge") == "true"
-    job = CI.split("\n  coverage-badge:\n", 1)[1].split("\n\n", 1)[0]
+    job = workflow_job(CI, "coverage-badge")
     assert "if: github.event_name == 'push'" in job
     assert "needs: test" in job
     assert "contents: write" in job

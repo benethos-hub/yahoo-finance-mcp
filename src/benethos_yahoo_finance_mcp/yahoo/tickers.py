@@ -162,7 +162,12 @@ def upstream(
     answers an unknown symbol with it. Every other status stays an error.
 
     A block that ran through, or ended in ``not_found``, reached Yahoo.
+
+    Either ``not_found`` form needs the ``symbol``, which the error names,
+    and without it the block is refused before it runs.
     """
+    if (not_found or not_found_status is not None) and not symbol:
+        raise TypeError("upstream() needs the symbol for not_found")
     try:
         yield
     except Exception as exc:  # noqa: BLE001 - normalize upstream errors

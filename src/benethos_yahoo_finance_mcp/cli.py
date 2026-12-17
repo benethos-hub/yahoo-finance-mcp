@@ -57,18 +57,20 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--transport",
         choices=TRANSPORTS,
-        help="Transport to serve on (default: stdio, set via YF_MCP_TRANSPORT). "
+        help=f"Transport to serve on (default: {Settings.transport}, set via "
+        "YF_MCP_TRANSPORT). "
         "sse is deprecated, use streamable-http.",
     )
     parser.add_argument(
         "--host",
-        help="Host to bind for HTTP transports (default: 127.0.0.1, set via "
+        help=f"Host to bind for HTTP transports (default: {Settings.host}, set via "
         "YF_MCP_HOST). Use 0.0.0.0 to accept remote connections.",
     )
     parser.add_argument(
         "--port",
         type=int,
-        help="Port for HTTP transports (default: 8000, set via YF_MCP_PORT).",
+        help=f"Port for HTTP transports (default: {Settings.port}, set via "
+        "YF_MCP_PORT).",
     )
     parser.add_argument(
         "--path",
@@ -94,7 +96,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--log-level",
         choices=LOG_LEVELS,
         help="Logging verbosity. Defaults to the YF_MCP_LOG_LEVEL env var, "
-        "or INFO if unset.",
+        f"or {Settings.log_level} if unset.",
     )
     parser.add_argument(
         "--cache",

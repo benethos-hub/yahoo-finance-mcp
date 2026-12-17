@@ -106,12 +106,14 @@ class FakeTicker:
 
 class FakeSearch:
     """Stand-in for the ``yf.Search`` class: called like it, answers with
-    ``news`` and no quotes, and keeps the arguments of every call."""
+    ``news`` and ``quotes``, none of either by default, and keeps the
+    arguments of every call."""
 
-    def __init__(self, news=()):
+    def __init__(self, news=(), quotes=()):
         self.news = list(news)
+        self.quotes = list(quotes)
         self.calls = []
 
     def __call__(self, query, **kwargs):
         self.calls.append((query, kwargs))
-        return SimpleNamespace(news=self.news, quotes=[])
+        return SimpleNamespace(news=self.news, quotes=self.quotes)

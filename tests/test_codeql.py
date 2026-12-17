@@ -13,6 +13,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from repo_helpers import workflow_job
+
 ROOT = Path(__file__).resolve().parent.parent
 CI = (ROOT / ".github" / "workflows" / "ci.yml").read_text("utf-8")
 WEEKLY = (ROOT / ".github" / "workflows" / "codeql.yml").read_text("utf-8")
@@ -20,19 +22,15 @@ CALL = "uses: benethos-hub/.github/.github/workflows/codeql.yml@main"
 ORG = "benethos-hub/.github/"
 
 
-def _job(workflow: str, name: str) -> str:
-    return workflow.split(f"\n  {name}:\n", 1)[1].split("\n\n  ", 1)[0].rstrip()
-
-
 def test_the_ci_job_calls_the_organisations_workflow_for_the_code_and_the_workflows():
-    job = _job(CI, "codeql")
+    job = workflow_job(CI, "codeql")
     assert CALL in job
     assert "languages: python,actions" in job
 
 
 def test_the_weekly_workflow_makes_the_same_call():
     """One analysis in two places, so a change to one is a change to both."""
-    assert _job(WEEKLY, "codeql") == _job(CI, "codeql")
+    assert workflow_job(WEEKLY, "codeql") == workflow_job(CI, "codeql")
 
 
 def test_the_weekly_run_is_weekly_and_by_hand_only():
@@ -45,7 +43,7 @@ def test_the_weekly_run_is_weekly_and_by_hand_only():
 
 def test_the_upload_permission_is_granted_to_the_scanner_jobs_and_nowhere_else():
     """codeql here and dockerfile-lint, whose test is test_dockerfile_lint.py."""
-    assert "security-events: write" in _job(CI, "codeql")
+    assert "security-events: write" in workflow_job(CI, "codeql")
     assert CI.count("security-events: write") == 2
     assert WEEKLY.count("security-events: write") == 1
     assert "contents: write" not in WEEKLY
@@ -53,7 +51,7 @@ def test_the_upload_permission_is_granted_to_the_scanner_jobs_and_nowhere_else()
 
 def test_the_two_runs_share_the_default_category():
     """A category of their own would file the same findings twice."""
-    assert "category:" not in _job(CI, "codeql")
+    assert "category:" not in workflow_job(CI, "codeql")
     assert "category:" not in WEEKLY
 
 
