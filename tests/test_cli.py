@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+
 import pytest
 from mcp.server.mcpserver import MCPServer
 
@@ -22,6 +24,24 @@ def test_defaults_to_stdio():
     assert args.port == 8000
     assert args.path is None
     assert args.log_level == "INFO"
+
+
+# Each flag whose help states a default, and how it states it.
+HELP_DEFAULTS = [
+    ("--transport", "transport", "(default: {},"),
+    ("--host", "host", "(default: {},"),
+    ("--port", "port", "(default: {},"),
+    ("--log-level", "log_level", "or {} if unset"),
+    ("--cache-max-entries", "cache_max_entries", "(default: {},"),
+]
+
+
+@pytest.mark.parametrize(("flag", "name", "text"), HELP_DEFAULTS)
+def test_the_help_states_the_default_a_bare_start_gets(monkeypatch, flag, name, text):
+    for variable in [v for v in os.environ if v.startswith("YF_MCP_")]:
+        monkeypatch.delenv(variable)
+    [action] = [a for a in cli.build_parser()._actions if flag in a.option_strings]
+    assert text.format(getattr(_settings([]), name)) in action.help
 
 
 def test_default_log_level_from_env(monkeypatch):
