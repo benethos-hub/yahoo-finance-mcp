@@ -181,7 +181,7 @@ def single_response(app: ASGIApp) -> ASGIApp:
     HTTP answers once and is not wrapped.
     """
 
-    async def guarded(scope: Scope, receive: Receive, send: Send) -> None:
+    async def once(scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
             await app(scope, receive, send)
             return
@@ -203,7 +203,7 @@ def single_response(app: ASGIApp) -> ASGIApp:
 
         await app(scope, receive, send_once)
 
-    return guarded
+    return once
 
 
 async def _unauthorized(send: Send) -> None:
@@ -236,9 +236,10 @@ def http_app(
 ) -> ASGIApp:
     """The ASGI app to serve, with the bearer guard in front when there is one.
 
-    Both transports are built the same way and the wrapper is the only
-    difference, so the guarded path is not a second, less-travelled variant of
-    the unguarded one.
+    The sse app is wrapped in :func:`single_response`, so each request gets
+    one answer. The bearer guard goes around either app the same way and is
+    the only difference a token makes, so the guarded path is not a second,
+    less-travelled variant of the unguarded one.
     """
     if transport == "sse":
         app: ASGIApp = single_response(
@@ -285,7 +286,9 @@ def serve(app: ASGIApp, *, host: str, port: int) -> None:
     on the default bind is every peer. This server trusts no forwarded header,
     so that is off.
     """
-    import uvicorn  # imported here so stdio never pays for it
+    # Imported where it is used. It saves stdio nothing: the SDK imports
+    # sse_starlette, which imports uvicorn, so it is loaded either way.
+    import uvicorn
 
     uvicorn.Server(
         uvicorn.Config(

@@ -1,8 +1,9 @@
 """The MCP server: its identity and the instructions it sends a client.
 
-:func:`build_server` makes a server with every tool from :mod:`.tools`
-registered. Nothing runs at import beyond definitions, the command line in
-:mod:`.cli` decides when a server is built and which transport it is handed to.
+:func:`build_server` makes a server with every tool from :mod:`.tools` and
+every prompt from :mod:`.prompts` registered. Nothing runs at import beyond
+definitions, the command line in :mod:`.cli` decides when a server is built and
+which transport it is handed to.
 """
 
 from __future__ import annotations

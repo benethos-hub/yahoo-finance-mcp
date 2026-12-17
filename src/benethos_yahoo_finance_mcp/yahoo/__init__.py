@@ -1,7 +1,8 @@
 """Everything this server asks Yahoo, through yfinance, grouped by subject.
 
-Each module here has a twin of the same name in ``tools``, which exposes its
-functions to the client. Only this package imports yfinance. The functions
+Each subject module here has a twin of the same name in ``tools``, which
+exposes its functions to the client. ``tickers`` has none, it is what every
+subject shares. Only this package imports yfinance. The functions
 return plain, JSON-safe values and raise ``ToolError`` subclasses, so a tool
 has nothing left to do but hand the result on.
 """
