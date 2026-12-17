@@ -59,6 +59,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - The same goes for `get_shares`, whose outage read as an unknown symbol,
   and `get_financials`, whose outage read as a fund or ETF without
   statements.
+- **A `YF_MCP_PORT` that is no number stops an HTTP start,** as one
+  outside 1 to 65535 already did, with a message naming the variable. It
+  fell back to 8000 with a warning, while the container image's
+  healthcheck, which reads the same variable, failed for good. Under stdio
+  it is still only recorded.
 
 ### Security
 
