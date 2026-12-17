@@ -80,6 +80,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   request to the address the server listens on got 421. So did every
   request to port 80, whose clients send the `Host` without a port. The
   guard allows the bound address and each name without a port now.
+- **`get_industry` checks the shape of its key.** When yfinance lists no
+  industry keys, the key went into the path of Yahoo's URL as it came, any
+  length and any character. It is held to the characters Yahoo's keys use
+  and 64 of them now. The schema is unchanged.
 
 ## [0.14.5] - 2026-12-15
 
