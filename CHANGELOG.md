@@ -74,6 +74,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **`--host localhost.` keeps the DNS-rebinding guard on.** The fully
   qualified spelling, with its trailing dot, counted as an exposed bind and
   turned the guard off, though it binds this machine only.
+- **A loopback bind answers on its own address.** Bound to `127.0.0.2`
+  or to `::1` written in full, the HTTP transports kept the rebinding
+  guard on but allowed only `127.0.0.1`, `localhost` and `[::1]`, so every
+  request to the address the server listens on got 421. So did every
+  request to port 80, whose clients send the `Host` without a port. The
+  guard allows the bound address and each name without a port now.
 
 ## [0.14.5] - 2026-12-15
 
