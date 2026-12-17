@@ -323,7 +323,17 @@ def test_transport_security_localhost_keeps_protection():
 
 
 @pytest.mark.parametrize(
-    "host", ["LOCALHOST", "127.0.0.2", " 127.0.0.1", "[::1]", "::1", "localhost"]
+    "host",
+    [
+        "LOCALHOST",
+        "127.0.0.2",
+        " 127.0.0.1",
+        "[::1]",
+        "::1",
+        "localhost",
+        "localhost.",
+        "LOCALHOST.",
+    ],
 )
 def test_every_loopback_spelling_keeps_the_guard_on(host):
     """Decided by address, not by the exact string."""

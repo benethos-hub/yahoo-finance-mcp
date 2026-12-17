@@ -44,10 +44,13 @@ def _is_loopback(host: str) -> bool:
 
     Decided by address, not by spelling: ``LOCALHOST``, ``127.0.0.2`` and
     ``[::1]`` are loopback as much as ``127.0.0.1``, and each used to count
-    as an exposed bind, which turned the DNS-rebinding guard off. An empty
-    host counts too, so it errs towards keeping the guard on.
+    as an exposed bind, which turned the DNS-rebinding guard off. So did
+    ``localhost.``, the fully qualified spelling, whose trailing dot is
+    dropped. An empty host counts too, so it errs towards keeping the guard
+    on. A name is not resolved: one the hosts file points at this machine
+    stays an exposed bind.
     """
-    name = host.strip().strip("[]").lower()
+    name = host.strip().strip("[]").lower().removesuffix(".")
     if name in ("", "localhost"):
         return True
     try:

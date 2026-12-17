@@ -71,6 +71,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   fixed `INVALID_PARAMS` error now, which carries none of the input and
   reaches no log. A client that relied on the SDK's text for a missing
   argument reads "Unknown prompt or invalid arguments" instead.
+- **`--host localhost.` keeps the DNS-rebinding guard on.** The fully
+  qualified spelling, with its trailing dot, counted as an exposed bind and
+  turned the guard off, though it binds this machine only.
 
 ## [0.14.5] - 2026-12-15
 
