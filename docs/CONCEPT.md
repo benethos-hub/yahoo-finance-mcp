@@ -10,7 +10,7 @@ another document names section 4, and the table below leads to it.
 | Topic | Sections | In short |
 |---|---|---|
 | [Architecture](concept/architecture.md) | 3 | The path from a client to Yahoo, the packages and the layer table `tests/test_layers.py` enforces. |
-| [Transport and runtime](concept/transport-and-runtime.md) | 4 | stdio and the HTTP transports, the log and what a line may carry, flags and settings, the bearer guard, containers. |
+| [Transport and runtime](concept/transport-and-runtime.md) | 4 | stdio and the HTTP transport, the log and what a line may carry, flags and settings, the bearer guard, containers. |
 | [Data source and symbols](concept/data-and-symbols.md) | 5, 6 | How Yahoo is asked through yfinance, and how a ticker, an ISIN or a name becomes a symbol. |
 | [Tools](concept/tools.md) | 7 | Every tool, its parameters and how their descriptions are written. |
 | [Prompts](concept/prompts.md) | 7a | The seven prompts, plain templates, and what Claude Desktop checks of them. |

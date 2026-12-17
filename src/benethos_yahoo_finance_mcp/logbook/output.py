@@ -58,10 +58,10 @@ class _Handler(logging.StreamHandler):
 class _ForeignLines(logging.Filter):
     """Reduces a line another library wrote to printable characters.
 
-    Such a line may quote what a caller sent, the SDK's SSE transport names a
-    rejected ``session_id`` from the query string say, and a line break in it
-    would forge a second line. This package's lines and uvicorn's request log
-    are shaped already and pass untouched. A traceback keeps its lines.
+    Such a line may quote what a caller sent, a value from a request's query
+    string say, and a line break in it would forge a second line. This
+    package's lines and uvicorn's request log are shaped already and pass
+    untouched. A traceback keeps its lines.
     """
 
     def filter(self, record: logging.LogRecord) -> bool:

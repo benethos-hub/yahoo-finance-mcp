@@ -11,12 +11,10 @@ import io
 import logging
 
 import pytest
-from starlette.testclient import TestClient
 
 from benethos_yahoo_finance_mcp import cache, cli, transport, yahoo
 from benethos_yahoo_finance_mcp.errors import RateLimitError, SymbolNotFoundError
 from benethos_yahoo_finance_mcp.logbook import access, formats, output
-from benethos_yahoo_finance_mcp.server import build_server
 from benethos_yahoo_finance_mcp.settings import Settings
 from benethos_yahoo_finance_mcp.yahoo import tickers
 from fakes import FakeTicker
@@ -256,22 +254,17 @@ def stderr_lines():
 
 
 def test_a_library_line_cannot_forge_a_second_one(stderr_lines):
-    """The SDK's SSE transport logs a rejected session_id from the query string."""
-    app = transport.http_app(
-        build_server(),
-        transport="sse",
-        path="/sse",
-        host="127.0.0.1",
-        transport_security=transport.transport_security_for("127.0.0.1", (), ()),
-        token=None,
-    )
+    """Another library's line may quote what a caller sent, a query value say.
+
+    The SDK's SSE transport did that with a rejected session_id.
+    """
     forged = "x\n2026-10-28T00:00:00.000+00:00 ERROR    server: forged \x1b[31m"
-    client = TestClient(app, base_url="http://127.0.0.1:8000")
-    response = client.post("/messages/", params={"session_id": forged}, json={})
-    assert response.status_code == 400
+    logging.getLogger("mcp.server.streamable_http").warning(
+        "Rejected session %s", forged
+    )
     lines = stderr_lines.getvalue().splitlines()
     assert len(lines) == 1, lines
-    assert "mcp.server.sse" in lines[0]
+    assert "mcp.server.streamable_http" in lines[0]
     assert "\x1b" not in lines[0]
 
 
