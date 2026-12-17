@@ -38,6 +38,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   the SDK's OAuth handlers parse forms, and this server runs none, so no
   request reaches it. Both reach the container image and the pinned
   Claude Desktop bundle. An index installation resolves them on its own.
+- The container image is built with uv 0.13.17 (was 0.13.16), pinned by
+  its index digest. Its release adds a choice of TLS root stores, follows
+  PEP 832 `.venv` redirect files and stops installations from changing
+  cached files through links, none of which this build touches. uv only
+  installs the packages in the build stage and is not in the image that
+  runs.
 
 ## [0.14.5] - 2026-12-15
 
