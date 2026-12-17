@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import inspect
 import subprocess
 import sys
 
@@ -242,3 +243,19 @@ def test_the_search_query_has_a_length_bound(server):
 def test_the_server_names_its_website(server):
     """The initialize handshake points a client at the repository."""
     assert server.website_url == "https://github.com/benethos-hub/yahoo-finance-mcp"
+
+
+def test_a_tool_defaults_each_argument_as_its_yahoo_function_does(server):
+    """A tool hands its arguments on, and a library caller of the yahoo
+    function gets what a client gets when both leave one out."""
+    differ = []
+    for tool in _list_tools(server):
+        if tool.name == "server_status":
+            continue
+        parameters = inspect.signature(getattr(yahoo, tool.name)).parameters
+        for name, spec in tool.input_schema["properties"].items():
+            assert name in parameters, f"{tool.name} has no yahoo argument {name}"
+            default = parameters[name].default
+            if spec.get("default", inspect.Parameter.empty) != default:
+                differ.append((tool.name, name, spec.get("default"), default))
+    assert differ == []
