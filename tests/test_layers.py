@@ -260,3 +260,11 @@ def test_every_subject_of_tools_has_its_twin_in_yahoo():
     the module of the same name. status.py asks Yahoo nothing, and tickers.py
     serves every subject, so neither has a twin."""
     assert _subjects("tools") - {"status"} == _subjects("yahoo") - {"tickers"}
+
+
+def test_every_yahoo_module_has_its_test_file():
+    """The yahoo package is where yfinance is mocked and every branch is
+    tested, one file per module, tickers.py included."""
+    tests = Path(__file__).parent / "yahoo"
+    tested = {p.stem.removeprefix("test_") for p in tests.glob("test_*.py")}
+    assert _subjects("yahoo") - tested == set()
