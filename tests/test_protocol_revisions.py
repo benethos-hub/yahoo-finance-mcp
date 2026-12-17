@@ -43,6 +43,7 @@ def served() -> Iterator[tuple[str, list[str]]]:
     names = [tool.name for tool in asyncio.run(server.list_tools())]
     app = transport.http_app(
         server,
+        transport="streamable-http",
         path="/mcp",
         host=HOST,
         transport_security=transport.transport_security_for(HOST, (), ()),

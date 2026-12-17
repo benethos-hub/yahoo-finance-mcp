@@ -3,8 +3,8 @@
 Run directly (``python -m benethos_yahoo_finance_mcp``) or via the installed
 ``benethos-yahoo-finance-mcp`` console script. The transport is selectable on
 the command line (``--transport``): ``stdio`` (default, for Claude Desktop and
-other local clients) or ``streamable-http`` for running the server as a
-standalone, network-reachable service.
+other local clients) or an HTTP transport (``streamable-http`` / ``sse``) for
+running the server as a standalone, network-reachable service.
 
 Logging always goes to stderr so that, under stdio, stdout stays reserved for
 the JSON-RPC stream.
@@ -58,36 +58,37 @@ def build_parser() -> argparse.ArgumentParser:
         "--transport",
         choices=TRANSPORTS,
         help=f"Transport to serve on (default: {Settings.transport}, set via "
-        "YF_MCP_TRANSPORT).",
+        "YF_MCP_TRANSPORT). "
+        "sse is deprecated, use streamable-http.",
     )
     parser.add_argument(
         "--host",
-        help=f"Host to bind for the HTTP transport (default: {Settings.host}, set via "
+        help=f"Host to bind for HTTP transports (default: {Settings.host}, set via "
         "YF_MCP_HOST). Use 0.0.0.0 to accept remote connections.",
     )
     parser.add_argument(
         "--port",
         type=int,
-        help=f"Port for the HTTP transport, 1 to 65535 (default: {Settings.port}, "
+        help=f"Port for HTTP transports, 1 to 65535 (default: {Settings.port}, "
         "set via YF_MCP_PORT). Anything else stops an HTTP start.",
     )
     parser.add_argument(
         "--path",
-        help=f"URL path to serve MCP on for the HTTP transport (default: "
-        f"{Settings().http_path}, set via YF_MCP_PATH).",
+        help="URL path to serve MCP on for HTTP transports (default: /mcp for "
+        "streamable-http, /sse for sse, set via YF_MCP_PATH).",
     )
     parser.add_argument(
         "--allowed-hosts",
         metavar="HOST[,HOST...]",
         help="Comma-separated Host header allow-list for the DNS-rebinding "
-        "guard on the HTTP transport (e.g. benethos-yahoo-finance-mcp:8000). Set via "
+        "guard on HTTP transports (e.g. benethos-yahoo-finance-mcp:8000). Set via "
         "YF_MCP_ALLOWED_HOSTS. A localhost bind keeps its protective default. "
         "An exposed bind (e.g. 0.0.0.0) with no list accepts any Host.",
     )
     parser.add_argument(
         "--allowed-origins",
         metavar="ORIGIN[,ORIGIN...]",
-        help="Comma-separated Origin header allow-list for the HTTP transport. "
+        help="Comma-separated Origin header allow-list for HTTP transports. "
         "Set via YF_MCP_ALLOWED_ORIGINS. Defaults to http(s) origins derived "
         "from --allowed-hosts.",
     )
@@ -179,6 +180,10 @@ def _serve(settings: Settings, server: MCPServer) -> None:
         settings.port,
         settings.http_path,
     )
+    if settings.transport == "sse":
+        # A path that was set carries over to streamable-http, the default
+        # does not: /sse becomes /mcp.
+        lifecycle.sse_deprecated(settings.path or "/mcp")
     if settings.bearer_token is None:
         lifecycle.port_unguarded(TOKEN_VAR, settings.host, settings.port)
     else:

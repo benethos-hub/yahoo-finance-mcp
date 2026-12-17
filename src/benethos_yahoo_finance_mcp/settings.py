@@ -23,8 +23,7 @@ from typing import Any, TypeVar
 from urllib.parse import urlsplit
 
 LOG_LEVELS = ("DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL")
-TRANSPORTS = ("stdio", "streamable-http")
-_TRANSPORT_VAR = "YF_MCP_TRANSPORT"
+TRANSPORTS = ("stdio", "streamable-http", "sse")
 
 # There is deliberately no command-line flag for the token. An argument is
 # visible in the process list to every other user on the machine and lands in
@@ -88,7 +87,7 @@ class Settings:
     transport: str = "stdio"
     host: str = "127.0.0.1"
     port: int = 8000
-    # ``None`` means the default, see :attr:`http_path`.
+    # ``None`` means the transport's own default, see :attr:`http_path`.
     path: str | None = None
     allowed_hosts: tuple[str, ...] = ()
     allowed_origins: tuple[str, ...] = ()
@@ -110,8 +109,10 @@ class Settings:
 
     @property
     def http_path(self) -> str:
-        """The URL path an HTTP transport serves on, ``/mcp`` unless one is set."""
-        return self.path or "/mcp"
+        """The URL path an HTTP transport serves on, defaulted per transport."""
+        if self.path:
+            return self.path
+        return "/sse" if self.transport == "sse" else "/mcp"
 
 
 def load_settings(
@@ -124,8 +125,7 @@ def load_settings(
     ``None`` (or a missing key) for a flag that was not given. ``cache_ttl``
     takes the raw ``<NAME>=<SECONDS>`` items. Raises :class:`SettingsError`
     for a flag value that cannot be used, and for a port that is no whole
-    number from 1 to 65535 under an HTTP transport, from either source, and
-    for ``YF_MCP_TRANSPORT=sse``, the transport that was removed. Any
+    number from 1 to 65535 under an HTTP transport, from either source. Any
     other unusable environment value falls back to the default and is
     recorded in :attr:`Settings.ignored`, because a variable set somewhere out
     of sight should not stop the server.
@@ -147,17 +147,8 @@ def load_settings(
             ignored.append((var, raw))
             return default
 
-    # The sse transport was removed. Asked for through the environment it stops
-    # the start, as a bad port does: falling back to stdio would leave a
-    # container running without a port, its healthcheck failing for good. The
-    # flag needs nothing of the kind, argparse refuses what it does not list.
-    if not given("transport") and env.get(_TRANSPORT_VAR, "").strip().lower() == "sse":
-        raise SettingsError(
-            f"{_TRANSPORT_VAR}=sse is no longer supported, the sse transport was "
-            "removed: use streamable-http, which clients reach on /mcp"
-        )
     transport = given("transport") or from_env(
-        _TRANSPORT_VAR, _choice(TRANSPORTS, str.lower), "stdio"
+        "YF_MCP_TRANSPORT", _choice(TRANSPORTS, str.lower), "stdio"
     )
     log_level = given("log_level") or from_env(
         "YF_MCP_LOG_LEVEL", _choice(LOG_LEVELS, str.upper), "INFO"

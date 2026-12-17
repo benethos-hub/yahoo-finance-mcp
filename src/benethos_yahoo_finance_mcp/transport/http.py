@@ -34,7 +34,7 @@ from ..logbook import access
 
 if TYPE_CHECKING:  # pragma: no cover - imported for typing only
     from mcp.server.mcpserver import MCPServer
-    from starlette.types import ASGIApp, Receive, Scope, Send
+    from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
     from ..settings import Settings
 
@@ -164,6 +164,48 @@ def bearer_middleware(app: ASGIApp, token: str) -> ASGIApp:
     return guarded
 
 
+def single_response(app: ASGIApp) -> ASGIApp:
+    """Wrap the SSE app so a request is answered once, however often it tries.
+
+    The SDK's SSE endpoint returns an empty response after its stream has
+    ended, and Starlette sends it as a second answer to the same request.
+    When the server stops with a stream still open, on Ctrl+C or a container
+    stop, uvicorn refuses that second answer and logs a traceback as an
+    "Exception in ASGI application". The client has its stream closed
+    cleanly either way. This drops a second ``http.response.start`` and
+    everything sent after the closing body. Other scopes, the lifespan
+    included, pass through untouched.
+
+    https://github.com/modelcontextprotocol/python-sdk/issues/883 tracks it.
+    Once the SDK's endpoint stops answering twice, this can go. Streamable
+    HTTP answers once and is not wrapped.
+    """
+
+    async def once(scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await app(scope, receive, send)
+            return
+        started = finished = False
+
+        async def send_once(message: Message) -> None:
+            nonlocal started, finished
+            if finished:
+                return
+            if message["type"] == "http.response.start":
+                if started:
+                    return
+                started = True
+            elif message["type"] == "http.response.body" and not message.get(
+                "more_body", False
+            ):
+                finished = True
+            await send(message)
+
+        await app(scope, receive, send_once)
+
+    return once
+
+
 async def _unauthorized(send: Send) -> None:
     """A 401 that says how to authenticate and nothing else.
 
@@ -186,6 +228,7 @@ async def _unauthorized(send: Send) -> None:
 def http_app(
     server: MCPServer,
     *,
+    transport: str,
     path: str,
     host: str,
     transport_security: TransportSecuritySettings,
@@ -193,14 +236,25 @@ def http_app(
 ) -> ASGIApp:
     """The ASGI app to serve, with the bearer guard in front when there is one.
 
-    The bearer guard is the only difference a token makes, so the guarded
-    path is not a second, less-travelled variant of the unguarded one.
+    The sse app is wrapped in :func:`single_response`, so each request gets
+    one answer. The bearer guard goes around either app the same way and is
+    the only difference a token makes, so the guarded path is not a second,
+    less-travelled variant of the unguarded one.
     """
-    app = server.streamable_http_app(
-        streamable_http_path=path,
-        transport_security=transport_security,
-        host=host,
-    )
+    if transport == "sse":
+        app: ASGIApp = single_response(
+            server.sse_app(
+                sse_path=path,
+                transport_security=transport_security,
+                host=host,
+            )
+        )
+    else:
+        app = server.streamable_http_app(
+            streamable_http_path=path,
+            transport_security=transport_security,
+            host=host,
+        )
     if token is None:
         return app
     return bearer_middleware(app, token)
@@ -210,6 +264,7 @@ def run_http(server: MCPServer, settings: Settings) -> None:
     """Build the app the settings describe and serve it until interrupted."""
     app = http_app(
         server,
+        transport=settings.transport,
         path=settings.http_path,
         host=settings.host,
         transport_security=transport_security_for(

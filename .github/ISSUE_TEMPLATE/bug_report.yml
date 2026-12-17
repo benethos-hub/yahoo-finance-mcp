@@ -65,6 +65,7 @@ body:
       options:
         - stdio
         - streamable-http
+        - sse (deprecated)
     validations:
       required: true
 
