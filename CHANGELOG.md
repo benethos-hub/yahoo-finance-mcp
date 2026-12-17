@@ -56,6 +56,19 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   refused by the schema instead of by the server. No real key comes near
   it: the longest has 37 characters.
 
+### Removed
+
+- **The `sse` transport.** The MCP specification lists HTTP+SSE as
+  deprecated since its 2026-07-28 revision, and every start on it has
+  warned since 0.14.4. `--transport sse` is now a usage error, and
+  `YF_MCP_TRANSPORT=sse` stops the start with a message naming the way off,
+  where any other unusable value falls back to stdio: a container would
+  otherwise run on without a port. To move, set `--transport
+  streamable-http` or `YF_MCP_TRANSPORT=streamable-http` and point the
+  client from `/sse` to `/mcp`. A path set with `--path` or `YF_MCP_PATH`
+  still holds. stdio and streamable-http answer exactly as before, and
+  `sse-starlette` stays a dependency of the MCP SDK.
+
 ### Fixed
 
 - **An outage no longer reads as an unknown symbol in `get_history`, or as

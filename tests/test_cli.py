@@ -31,6 +31,7 @@ HELP_DEFAULTS = [
     ("--transport", "transport", "(default: {},"),
     ("--host", "host", "(default: {},"),
     ("--port", "port", "(default: {},"),
+    ("--path", "http_path", "(default: {},"),
     ("--log-level", "log_level", "or {} if unset"),
     ("--cache-max-entries", "cache_max_entries", "(default: {},"),
 ]
@@ -84,7 +85,7 @@ def test_invalid_env_transport_and_port_fall_back(monkeypatch):
 
 
 def test_explicit_flags_override_env(monkeypatch):
-    monkeypatch.setenv("YF_MCP_TRANSPORT", "sse")
+    monkeypatch.setenv("YF_MCP_TRANSPORT", "stdio")
     monkeypatch.setenv("YF_MCP_PORT", "9000")
     args = _settings(["--transport", "streamable-http", "--port", "8123"])
     assert args.transport == "streamable-http"
@@ -136,8 +137,8 @@ def test_rejects_unknown_transport():
 def _capture_run(monkeypatch):
     """Replace ``server.run`` with a spy and return the dict it records into.
 
-    Only stdio still goes through ``run``. The HTTP transports are built and
-    served here so that the bearer guard has somewhere to sit, and are captured
+    Only stdio still goes through ``run``. The HTTP transport is built and
+    served here so that the bearer guard has somewhere to sit, and is captured
     by ``_capture_http`` instead.
     """
     called: dict = {}
@@ -228,7 +229,6 @@ def test_main_applies_http_settings(monkeypatch):
             "/yf",
         ]
     )
-    assert called["app_kwargs"]["transport"] == "streamable-http"
     assert called["app_kwargs"]["host"] == "0.0.0.0"
     assert called["app_kwargs"]["path"] == "/yf"
     assert called["run_kwargs"]["host"] == "0.0.0.0"
@@ -236,20 +236,36 @@ def test_main_applies_http_settings(monkeypatch):
     assert called["app"] == "the-app"
 
 
-def test_main_applies_sse_path(monkeypatch):
-    called = _capture_http(monkeypatch)
-    cli.main(["--transport", "sse", "--path", "/events"])
-    assert called["app_kwargs"]["path"] == "/events"
-
-
-def test_http_transports_get_their_default_path(monkeypatch):
+def test_http_gets_its_default_path(monkeypatch):
     called = _capture_http(monkeypatch)
     cli.main(["--transport", "streamable-http"])
     assert called["app_kwargs"]["path"] == "/mcp"
 
+
+def test_the_removed_sse_flag_is_a_usage_error(monkeypatch):
     called = _capture_http(monkeypatch)
-    cli.main(["--transport", "sse"])
-    assert called["app_kwargs"]["path"] == "/sse"
+    with pytest.raises(SystemExit) as stopped:
+        cli.main(["--transport", "sse"])
+    assert stopped.value.code == 2
+    assert "app" not in called
+
+
+def test_the_removed_sse_variable_stops_the_start(monkeypatch, capsys):
+    """Falling back to stdio would leave a container running without a port."""
+    called = _capture_http(monkeypatch)
+    monkeypatch.setenv("YF_MCP_TRANSPORT", "sse")
+    with pytest.raises(SystemExit) as stopped:
+        cli.main([])
+    assert stopped.value.code == 2
+    assert "streamable-http" in capsys.readouterr().err
+    assert "app" not in called
+
+
+def test_the_flag_starts_over_the_removed_sse_variable(monkeypatch):
+    called = _capture_http(monkeypatch)
+    monkeypatch.setenv("YF_MCP_TRANSPORT", "sse")
+    cli.main(["--transport", "streamable-http"])
+    assert called["app"] == "the-app"
 
 
 # --- DNS-rebinding guard / allowed hosts ------------------------------------
@@ -364,40 +380,6 @@ def test_serving_http_unguarded_says_so(monkeypatch, caplog):
         for record in caplog.records
         if record.levelname == "WARNING"
     )
-
-
-def _deprecation_lines(caplog):
-    return [record for record in caplog.records if "deprecated" in record.getMessage()]
-
-
-def test_serving_sse_says_it_is_deprecated(monkeypatch, caplog):
-    """The MCP specification deprecates it, so a start on it names the way off."""
-    _capture_http(monkeypatch)
-    with caplog.at_level("WARNING"):
-        cli.main(["--transport", "sse"])
-    (record,) = _deprecation_lines(caplog)
-    assert record.levelname == "WARNING"
-    assert "streamable-http" in record.getMessage()
-    assert "/mcp" in record.getMessage()
-
-
-def test_the_sse_warning_names_the_path_it_carries_over(monkeypatch, caplog):
-    """A set path holds for streamable-http too, so /mcp would send clients wrong."""
-    _capture_http(monkeypatch)
-    with caplog.at_level("WARNING"):
-        cli.main(["--transport", "sse", "--path", "/yf"])
-    (record,) = _deprecation_lines(caplog)
-    assert "clients reach on /yf." in record.getMessage()
-    assert "/mcp" not in record.getMessage()
-
-
-@pytest.mark.parametrize("argv", [[], ["--transport", "streamable-http"]])
-def test_no_other_transport_is_called_deprecated(monkeypatch, caplog, argv):
-    _capture_http(monkeypatch)
-    _capture_run(monkeypatch)
-    with caplog.at_level("WARNING"):
-        cli.main(argv)
-    assert not _deprecation_lines(caplog)
 
 
 def test_a_token_under_stdio_is_ignored_and_reported(monkeypatch, caplog):

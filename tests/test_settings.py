@@ -11,6 +11,7 @@ from benethos_yahoo_finance_mcp.settings import (
     CACHE_MAX_ENTRIES,
     DEFAULT_TTLS,
     TOKEN_VAR,
+    TRANSPORTS,
     Settings,
     SettingsError,
     load_settings,
@@ -22,7 +23,7 @@ def test_a_bare_start_gets_the_dataclass_defaults():
 
 
 def test_the_flag_wins_over_the_environment():
-    env = {"YF_MCP_TRANSPORT": "sse", "YF_MCP_PORT": "9000", "YF_MCP_HOST": "a"}
+    env = {"YF_MCP_TRANSPORT": "stdio", "YF_MCP_PORT": "9000", "YF_MCP_HOST": "a"}
     resolved = load_settings({"transport": "streamable-http", "port": 8123}, env)
     assert resolved.transport == "streamable-http"
     assert resolved.port == 8123
@@ -244,11 +245,10 @@ def test_unusable_environment_values_fall_back_and_are_recorded():
     assert {variable for variable, _ in resolved.ignored} == set(env)
 
 
-@pytest.mark.parametrize("transport", ["streamable-http", "sse"])
-def test_an_unreadable_port_stops_an_http_start(transport):
+def test_an_unreadable_port_stops_an_http_start():
     """It moved the server to 8000 in silence, and the image's healthcheck,
     which reads the same variable, stayed unhealthy for good."""
-    env = {"YF_MCP_TRANSPORT": transport, "YF_MCP_PORT": "90O0"}
+    env = {"YF_MCP_TRANSPORT": "streamable-http", "YF_MCP_PORT": "90O0"}
     with pytest.raises(SettingsError, match="YF_MCP_PORT must be a whole number"):
         load_settings({}, env)
 
@@ -264,18 +264,43 @@ def test_a_port_flag_wins_over_an_unreadable_variable():
 
 
 def test_log_level_and_transport_are_case_insensitive():
-    env = {"YF_MCP_LOG_LEVEL": "debug", "YF_MCP_TRANSPORT": " SSE "}
+    env = {"YF_MCP_LOG_LEVEL": "debug", "YF_MCP_TRANSPORT": " Streamable-HTTP "}
     resolved = load_settings({}, env)
-    assert (resolved.log_level, resolved.transport) == ("DEBUG", "sse")
+    assert (resolved.log_level, resolved.transport) == ("DEBUG", "streamable-http")
+
+
+class TestRemovedSse:
+    """The sse transport is gone, and a variable still asking for it stops."""
+
+    @pytest.mark.parametrize("raw", ["sse", " SSE "])
+    def test_the_variable_stops_the_start_and_names_the_way(self, raw):
+        with pytest.raises(SettingsError) as stopped:
+            load_settings({}, {"YF_MCP_TRANSPORT": raw})
+        message = str(stopped.value)
+        assert "YF_MCP_TRANSPORT" in message
+        assert "streamable-http" in message and "/mcp" in message
+
+    def test_the_flag_wins_over_the_variable(self):
+        resolved = load_settings(
+            {"transport": "streamable-http"}, {"YF_MCP_TRANSPORT": "sse"}
+        )
+        assert resolved.transport == "streamable-http"
+
+    def test_any_other_unusable_value_still_falls_back_to_stdio(self):
+        resolved = load_settings({}, {"YF_MCP_TRANSPORT": "carrier-pigeon"})
+        assert resolved.transport == "stdio"
+        assert resolved.ignored == (("YF_MCP_TRANSPORT", "carrier-pigeon"),)
+
+    def test_no_transport_is_called_sse(self):
+        assert "sse" not in TRANSPORTS
 
 
 class TestHttpPath:
-    def test_defaults_per_transport(self):
+    def test_the_default_is_mcp(self):
         assert Settings(transport="streamable-http").http_path == "/mcp"
-        assert Settings(transport="sse").http_path == "/sse"
 
     def test_an_explicit_path_wins(self):
-        assert Settings(transport="sse", path="/events").http_path == "/events"
+        assert Settings(transport="streamable-http", path="/yf").http_path == "/yf"
 
 
 class TestToken:

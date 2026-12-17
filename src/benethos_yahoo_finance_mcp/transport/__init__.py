@@ -10,7 +10,6 @@ from .http import (
     bearer_middleware,
     http_app,
     run_http,
-    single_response,
     transport_security_for,
 )
 from .stdio import run_stdio
@@ -20,6 +19,5 @@ __all__ = [
     "http_app",
     "run_http",
     "run_stdio",
-    "single_response",
     "transport_security_for",
 ]
