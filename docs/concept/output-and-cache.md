@@ -88,9 +88,13 @@ Part of the [concept](../CONCEPT.md): sections 8 and 8a.
   other value keeps its type (`True` and `"true"` are two keys). The version
   makes a release start from an empty cache in effect, so a changed result
   shape is never served from before it.
-- SQLite waits at most `LOCK_TIMEOUT` (0.5 s) for another process holding
-  the file. The wait happens under the cache's own lock, where every tool
-  call stands still, and past it the call runs without the cache.
+- SQLite is told to wait `LOCK_TIMEOUT` (0.5 s) for another process holding
+  the file. Measured, a read or a write gives up after about 1.1 s
+  (Python 3.15.3, SQLite 3.55.0), whether the file is held through this
+  code or a bare connection. The wait happens under the cache's own lock,
+  where every tool call stands still. Past it the call asks Yahoo, and a
+  result worth keeping then tries the write and waits once more, so a
+  call against a held file takes about 2.2 s longer.
 - The cache never fails a call, and never the start. A database another
   process holds locked, or a damaged file, is logged as a warning and the
   result is fetched and returned as if caching were off. At startup the same
