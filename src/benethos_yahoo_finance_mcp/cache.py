@@ -274,7 +274,9 @@ def _make_key(category: str, args: tuple[Any, ...], kwargs: dict[str, Any]) -> s
         "k": {k: _canonical(v) for k, v in sorted(kwargs.items())},
     }
     blob = json.dumps(raw, sort_keys=True)
-    return hashlib.sha1(blob.encode("utf-8")).hexdigest()
+    # A name for the entry, not a safeguard: nothing secret goes in, and
+    # FIPS builds of Python refuse sha1 unless told so.
+    return hashlib.sha1(blob.encode("utf-8"), usedforsecurity=False).hexdigest()
 
 
 def has_content(result: Any) -> bool:

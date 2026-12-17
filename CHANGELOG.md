@@ -84,6 +84,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   industry keys, the key went into the path of Yahoo's URL as it came, any
   length and any character. It is held to the characters Yahoo's keys use
   and 64 of them now. The schema is unchanged.
+- The result cache names its entries with sha1 marked as not used for
+  security, which it never was, so a Python built for FIPS mode does not
+  refuse it. The names stay the same, a cache already on disk stays warm.
 
 ## [0.14.5] - 2026-12-15
 
