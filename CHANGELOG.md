@@ -27,6 +27,23 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   exponential and quadratic parsing paths on crafted input. typer 0.29.4
   (was 0.29.3), which only `mcp[cli]` pulls in, changes its documentation
   and its own build, nothing the `mcp` command line uses.
+- Lock refresh: `opentelemetry-api` 1.46.2 (was 1.46.1), under `mcp`,
+  which reads the trace context from the `_meta` of every request. It
+  stops scanning a `baggage` entry past 65536 characters and logs that
+  warning once, where 1.46.1 still parsed part of it. The server reads no
+  baggage, so a request answers as before. `python-multipart` 0.0.36 (was
+  0.0.34), under `mcp`, scans adversarial form bodies in C, applies its
+  field limits to multipart forms, rejects CR and LF in a boundary and
+  strips repeated Windows drive prefixes from an uploaded file name. Only
+  the SDK's OAuth handlers parse forms, and this server runs none, so no
+  request reaches it. Both reach the container image and the pinned
+  Claude Desktop bundle. An index installation resolves them on its own.
+- The container image is built with uv 0.13.17 (was 0.13.16), pinned by
+  its index digest. Its release adds a choice of TLS root stores, follows
+  PEP 832 `.venv` redirect files and stops installations from changing
+  cached files through links, none of which this build touches. uv only
+  installs the packages in the build stage and is not in the image that
+  runs.
 
 ## [0.14.5] - 2026-12-15
 
