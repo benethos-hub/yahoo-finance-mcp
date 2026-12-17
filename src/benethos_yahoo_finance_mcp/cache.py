@@ -80,9 +80,11 @@ class ResultCache:
         path.parent.mkdir(parents=True, exist_ok=True)
         self._max_entries = max_entries
         # Half a second, not SQLite's five, to wait for another process that
-        # holds the file. The wait happens under this cache's lock, and every
-        # tool call stood still for as long as it lasted. Past it the call
-        # runs without the cache, the fallback for a locked file anyway.
+        # holds the file. SQLite takes it as a hint: a read or a write gave up
+        # after about 1.1 s, measured with SQLite 3.55.0. The wait happens
+        # under this cache's lock, and every tool call stood still for as
+        # long as it lasted. Past it the call runs without the cache, the
+        # fallback for a locked file anyway, and waits again at the write.
         self._conn = sqlite3.connect(
             str(path), timeout=LOCK_TIMEOUT, check_same_thread=False
         )

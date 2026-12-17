@@ -784,9 +784,11 @@ line is plain text.
 > with real authentication in front.
 
 > **`Host` header / DNS-rebinding guard.** The MCP HTTP transport validates the
-> `Host` header. A **localhost** bind keeps a protective allow-list
-> (`localhost`/`127.0.0.1`). An **exposed** bind (`0.0.0.0`) accepts any `Host`
-> by default, so containers and other hosts can reach it out of the box. To lock
+> `Host` header. A **localhost** bind keeps a protective allow-list:
+> `localhost`, `127.0.0.1`, `[::1]` and the bound address itself, each with
+> and without a port, since a client of port 80 sends none. An **exposed**
+> bind (`0.0.0.0`) accepts any `Host` by default, so containers and other
+> hosts can reach it out of the box. To lock
 > it down again, set `--allowed-hosts` (e.g. `benethos-yahoo-finance-mcp:8000`) — clients
 > whose `Host` is not on the list then get **HTTP 421**. `--allowed-origins`
 > works on its own as well, and either list is derived from the other when

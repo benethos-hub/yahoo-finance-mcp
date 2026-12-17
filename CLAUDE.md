@@ -64,7 +64,8 @@ src/benethos_yahoo_finance_mcp/
   transport/      # stdio.py, http.py (Host allow-list + optional bearer guard, one answer per SSE request)
   errors.py       # ToolError / SymbolNotFoundError / RateLimitError
   py.typed        # PEP 561 marker, without it the annotations reach nobody
-tests/            # mocked, offline unit tests (+ live smoke.py, not collected), FakeTicker in fakes.py
+tests/            # mocked, offline unit tests (+ live smoke.py, not collected), FakeTicker in fakes.py,
+                  #   workflow and script readers in repo_helpers.py
   yahoo/          #   one test file per yahoo module, test_tickers.py included,
                   #   plus the cross-module test_empty_answers.py and test_outage.py
 docs/
