@@ -12,9 +12,11 @@ import re
 from fnmatch import fnmatch
 from pathlib import Path
 
+from repo_helpers import workflow_job
+
 ROOT = Path(__file__).resolve().parent.parent
 CI = (ROOT / ".github" / "workflows" / "ci.yml").read_text("utf-8")
-JOB = CI.split("\n  dockerfile-lint:\n", 1)[1].split("\n\n  ", 1)[0]
+JOB = workflow_job(CI, "dockerfile-lint")
 
 
 def _input(name: str) -> str:

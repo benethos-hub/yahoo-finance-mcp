@@ -9,14 +9,15 @@ directory below to check what a user's Claude Desktop would unpack.
 
 from __future__ import annotations
 
-import importlib.util
 import json
 import struct
 import tomllib
 from pathlib import Path
+from types import ModuleType
 
 import benethos_yahoo_finance_mcp
 from benethos_yahoo_finance_mcp.server import mcp
+from repo_helpers import load_script
 
 REPO = Path(__file__).resolve().parent.parent
 BUNDLE = REPO / ".github" / "publish" / "mcpb"
@@ -38,12 +39,8 @@ def test_the_metadata_is_the_packages():
     assert MANIFEST["compatibility"]["runtimes"]["python"] == PROJECT["requires-python"]
 
 
-def _load_script(name: str):
-    spec = importlib.util.spec_from_file_location(f"mcpb_{name}", BUNDLE / f"{name}.py")
-    assert spec and spec.loader
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+def _load_script(name: str) -> ModuleType:
+    return load_script(BUNDLE / f"{name}.py", f"mcpb_{name}")
 
 
 SYNC = _load_script("sync_manifest")

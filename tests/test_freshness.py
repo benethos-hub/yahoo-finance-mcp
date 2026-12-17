@@ -12,6 +12,7 @@ import re
 from pathlib import Path
 
 import smoke
+from repo_helpers import workflow_job
 
 ROOT = Path(__file__).resolve().parent.parent
 WORKFLOW = (ROOT / ".github" / "workflows" / "freshness.yml").read_text("utf-8")
@@ -20,10 +21,6 @@ ORG = "benethos-hub/.github/"
 
 def _step(name: str) -> str:
     return WORKFLOW.split(f"- name: {name}\n", 1)[1].split("\n      - ", 1)[0]
-
-
-def _job(name: str) -> str:
-    return WORKFLOW.split(f"\n  {name}:\n", 1)[1].split("\n\n  ", 1)[0]
 
 
 def test_it_runs_on_a_schedule_after_a_publish_and_by_hand_only():
@@ -60,7 +57,7 @@ def test_the_artifact_is_named_as_the_report_expects():
 
 
 def test_the_report_is_the_organisations_and_knows_the_job():
-    job = _job("freshness")
+    job = workflow_job(WORKFLOW, "freshness")
     assert f"uses: {ORG}.github/workflows/freshness.yml@main" in job
     assert "needs: newest" in job
     assert "extra-jobs: newest" in job
@@ -68,7 +65,7 @@ def test_the_report_is_the_organisations_and_knows_the_job():
 
 
 def test_the_index_job_checks_the_published_release_with_the_smoke_run():
-    job = _job("freshness")
+    job = workflow_job(WORKFLOW, "freshness")
     assert "index: true" in job
     assert "index-check: $FRESHNESS_PYTHON tests/smoke.py --pause 1" in job
 

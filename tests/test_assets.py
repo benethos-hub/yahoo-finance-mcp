@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
-import importlib.util
 import re
 import struct
 import subprocess
@@ -21,22 +20,13 @@ from pathlib import Path
 import pytest
 
 from benethos_yahoo_finance_mcp.server import build_server
+from repo_helpers import load_script
 
 ROOT = Path(__file__).resolve().parent.parent
 README = (ROOT / "README.md").read_text(encoding="utf-8")
 
 
-def _load_script():
-    spec = importlib.util.spec_from_file_location(
-        "assets_render_icon", ROOT / "assets" / "render_icon.py"
-    )
-    assert spec and spec.loader
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-RENDER = _load_script()
+RENDER = load_script(ROOT / "assets" / "render_icon.py", "assets_render_icon")
 PAGE = RENDER.DIAGRAM_SOURCE.read_text(encoding="utf-8")
 
 
