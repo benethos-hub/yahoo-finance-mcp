@@ -177,6 +177,30 @@ def upstream(
     answered(True)
 
 
+def reachable(ticker: yf.Ticker, message: str) -> None:
+    """Raise the error of an unreachable Yahoo, for a result that came back empty.
+
+    yfinance answers a failed request with nothing in its price history, the
+    dividends and splits drawn from it, the share counts and the financial
+    statements. An outage then reads as an unknown symbol, or as a stock
+    that never paid. Its ``raise_errors`` switch for the history is
+    deprecated, and the replacement, ``hide_exceptions``, holds for every
+    call at once. So an empty result asks once more, through the one field
+    of ``fast_info`` that reaches Yahoo and raises a network error:
+    ``previousClose``. Most other fields raise the ``KeyError`` of an
+    unknown symbol either way. Measured with yfinance 1.8.0, 2026-12-17.
+
+    It costs a request on an empty result only. Anything but a network
+    error or a rate limit leaves the empty result standing.
+    """
+    try:
+        ticker.fast_info.get("previousClose")
+    except (YFRateLimitError, OSError) as exc:
+        raise wrap_upstream(exc, message) from exc
+    except Exception:  # noqa: BLE001 - an unknown symbol raises, and is no outage
+        return
+
+
 _DATE_SHAPE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 
 

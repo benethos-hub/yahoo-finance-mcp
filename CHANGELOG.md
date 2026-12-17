@@ -45,6 +45,18 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   installs the packages in the build stage and is not in the image that
   runs.
 
+### Fixed
+
+- **An outage no longer reads as an unknown symbol in `get_history`, or as
+  a stock that never paid in `get_dividends`.** yfinance answers a failed
+  request there with nothing rather than an error. `get_history` then sent
+  the model to the search tool for a ticker that was right, and
+  `get_dividends` answered with two empty lists, which the result cache kept
+  for six hours. `server_status` said Yahoo was reachable, and a timeout
+  made the smoke run raise a false alarm. An empty answer now asks Yahoo
+  once more before it stands, and an outage is reported as one, "Yahoo
+  could not be reached". It costs a request on an empty answer only.
+
 ## [0.14.5] - 2026-12-15
 
 A patch release that brings the container image and the pinned Claude

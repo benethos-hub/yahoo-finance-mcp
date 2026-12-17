@@ -45,6 +45,16 @@ Part of the [concept](../CONCEPT.md): section 9.
   message (`tickers.empty_range`) names the range first, which may lie after
   the symbol's last data point, and an unknown symbol second. Without a
   `start` an empty answer is still an unknown symbol.
+- An outage can come back empty as well. yfinance answers a failed request
+  with nothing in its price history and the dividends and splits drawn from
+  it, so a network error read as an unknown symbol, or as a stock that never
+  paid, which the result cache then kept. An empty answer there asks Yahoo
+  once more before it stands, through `tickers.reachable`: it reads
+  `previousClose` of `fast_info`, the one field that reaches Yahoo and raises
+  a network error rather than the `KeyError` of an unknown symbol. A network
+  error or a rate limit then goes through `wrap_upstream` like any other.
+  yfinance's own switch, `raise_errors`, is deprecated, and its replacement
+  `hide_exceptions` holds for every call at once.
 - `ToolError` derives from the SDK's own `ToolError`, and that is what carries
   the text. Since `mcp` 2.1.0 anything else raised from a tool is treated as
   unexpected: logged with a traceback, and reported to the client as

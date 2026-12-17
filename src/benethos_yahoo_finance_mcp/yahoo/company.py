@@ -166,6 +166,9 @@ def get_dividends(symbol: str, *, limit: int = MAX_ROWS) -> dict[str, Any]:
     # series. Only the first is an error. Probed live 2026-09-25.
     if dividends is None and splits is None:
         raise SymbolNotFoundError(symbol)
+    # Two empty series are also what an outage leaves, see tickers.reachable.
+    if (dividends is None or dividends.empty) and (splits is None or splits.empty):
+        tickers.reachable(ticker, f"Failed to load dividends for {symbol!r}")
 
     return {
         "symbol": tickers.normalize(symbol),
