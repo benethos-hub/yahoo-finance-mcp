@@ -85,10 +85,10 @@ Part of the [concept](../CONCEPT.md): section 10.
   holds. Any other failure to reach Yahoo, a refused connection or a broken TLS
   handshake, can come from a new version of `curl_cffi` or `certifi` and still
   ends the run with 1.
-- Quality gates: ruff (lint + format), mypy (type check, over `src/` and the
-  bundle scripts in `.github/publish/mcpb/`, which run in CI and at every
-  release), and a coverage floor of 80% (the badge in the README shows the
-  current figure).
+- Quality gates: ruff (lint + format), mypy (type check), and a coverage floor
+  of 80% (the badge in the README shows the current figure). mypy reads
+  `src/`, the bundle scripts in `.github/publish/mcpb/`, which run in CI and
+  at every release, and the two checks of the docker job in `containers/`.
 - **What the gates cannot see.** The suite mocks yfinance and stops at
   the yahoo package, so a behaviour change in either boundary passes every gate. For
   `yfinance` the answer is `tests/smoke.py` run before and after a bump, with a
