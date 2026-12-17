@@ -69,8 +69,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--port",
         type=int,
-        help=f"Port for HTTP transports (default: {Settings.port}, set via "
-        "YF_MCP_PORT).",
+        help=f"Port for HTTP transports, 1 to 65535 (default: {Settings.port}, "
+        "set via YF_MCP_PORT). Anything else stops an HTTP start.",
     )
     parser.add_argument(
         "--path",

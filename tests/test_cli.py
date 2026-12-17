@@ -190,6 +190,16 @@ def test_http_rejects_an_env_port_out_of_range(monkeypatch):
         cli.main(["--transport", "streamable-http"])
 
 
+def test_http_stops_on_an_env_port_that_is_no_number(monkeypatch, capsys):
+    called = _capture_http(monkeypatch)
+    monkeypatch.setenv("YF_MCP_PORT", "90O0")
+    with pytest.raises(SystemExit) as stopped:
+        cli.main(["--transport", "streamable-http"])
+    assert stopped.value.code == 2
+    assert "YF_MCP_PORT" in capsys.readouterr().err
+    assert "app" not in called
+
+
 def test_stdio_ignores_the_port(monkeypatch):
     called = _capture_run(monkeypatch)
     cli.main(["--port", "0"])

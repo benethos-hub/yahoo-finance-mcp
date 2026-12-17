@@ -48,6 +48,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   as `YF_MCP_CACHE_TTL_QUOT`, is named in a warning at the start. It was
   dropped without a trace, while the same name given to `--cache-ttl`
   stops the start, as it still does.
+- `--help` names the port's range and says that any other value stops an
+  HTTP start, as the README already did.
 
 ### Fixed
 
