@@ -16,10 +16,10 @@ from __future__ import annotations
 import math
 import os
 import sys
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, TypeVar
 from urllib.parse import urlsplit
 
 LOG_LEVELS = ("DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL")
@@ -66,6 +66,9 @@ DEFAULT_TTLS: dict[str, float] = {
 # entry lives, not how many there are, and over HTTP a caller decides how many
 # distinct keys arrive within one TTL.
 CACHE_MAX_ENTRIES = 10_000
+
+# What a parser of an environment value returns, and so the value it resolves to.
+_T = TypeVar("_T")
 
 _FALSY = {"0", "false", "no", "off", ""}
 
@@ -130,7 +133,7 @@ def load_settings(
     def given(name: str) -> Any:
         return flags.get(name)
 
-    def from_env(var: str, parse: Any, default: Any) -> Any:
+    def from_env(var: str, parse: Callable[[str], _T], default: _T) -> _T:
         raw = env.get(var)
         if raw is None:
             return default
@@ -219,7 +222,9 @@ def load_settings(
     return settings
 
 
-def _choice(allowed: tuple[str, ...], normalize: Any) -> Any:
+def _choice(
+    allowed: tuple[str, ...], normalize: Callable[[str], str]
+) -> Callable[[str], str]:
     """A parser that accepts one of ``allowed`` after ``normalize``."""
 
     def parse(raw: str) -> str:
