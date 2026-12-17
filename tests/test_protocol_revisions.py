@@ -11,6 +11,7 @@ here, not first in a client's hands.
 from __future__ import annotations
 
 import asyncio
+import logging
 import socket
 import threading
 import time
@@ -22,7 +23,7 @@ import uvicorn
 from mcp.client.client import Client
 from mcp.client.streamable_http import streamable_http_client
 
-from benethos_yahoo_finance_mcp import transport, yahoo
+from benethos_yahoo_finance_mcp import logbook, transport, yahoo
 from benethos_yahoo_finance_mcp.errors import SymbolNotFoundError
 from benethos_yahoo_finance_mcp.server import build_server
 
@@ -33,8 +34,12 @@ HOST = "127.0.0.1"
 
 @pytest.fixture(scope="module")
 def served() -> Iterator[tuple[str, list[str]]]:
-    """The guarded streamable-HTTP app on a free loopback port, and its tool names."""
-    server = build_server()
+    """The guarded streamable-HTTP app on a free loopback port, and its tool names.
+
+    Built and served as cli.main does it, so ``server_status`` names the
+    transport and uvicorn logs through the logbook instead of its own handlers.
+    """
+    server = build_server("streamable-http")
     names = [tool.name for tool in asyncio.run(server.list_tools())]
     app = transport.http_app(
         server,
@@ -47,7 +52,9 @@ def served() -> Iterator[tuple[str, list[str]]]:
     sock = socket.socket()
     sock.bind((HOST, 0))
     port = sock.getsockname()[1]
-    uv = uvicorn.Server(uvicorn.Config(app, log_level="warning", lifespan="on"))
+    uv = uvicorn.Server(
+        uvicorn.Config(app, lifespan="on", **logbook.access.uvicorn_options())
+    )
     thread = threading.Thread(target=uv.run, kwargs={"sockets": [sock]}, daemon=True)
     thread.start()
     deadline = time.monotonic() + 10
@@ -95,6 +102,16 @@ def test_each_revision_lists_and_calls_the_tools(served, mode):
         assert version >= REVISION, version
     assert listed == names, "the same tools in the same order on every revision"
     assert "name: benethos-yahoo-finance-mcp" in status
+    assert "transport: streamable-http" in status
+
+
+def test_uvicorn_logs_through_the_root_handler_as_in_production(served):
+    """uvicorn's default config gives its loggers their own handlers and cuts
+    them off the root, for the rest of the run. The production options do not."""
+    for name in ("uvicorn", "uvicorn.access", "uvicorn.error"):
+        logger = logging.getLogger(name)
+        assert logger.propagate, name
+        assert logger.handlers == [], name
 
 
 def test_a_tool_error_reaches_a_client_of_the_new_revision(served, monkeypatch):
