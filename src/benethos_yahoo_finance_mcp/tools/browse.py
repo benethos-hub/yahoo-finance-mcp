@@ -25,7 +25,7 @@ _SECTOR_KEYS_DESC = (
 def get_sector(
     key: Annotated[
         str,
-        Field(description=_SECTOR_KEYS_DESC),
+        Field(description=_SECTOR_KEYS_DESC, max_length=yahoo.KEY_MAX),
     ],
     limit: Annotated[
         int,
@@ -53,7 +53,8 @@ def get_industry(
         Field(
             description="A Yahoo industry key (lowercase, hyphenated), e.g. "
             "'semiconductors' or 'software-infrastructure'. Discover valid keys "
-            "from the 'industries' list returned by get_sector."
+            "from the 'industries' list returned by get_sector.",
+            max_length=yahoo.KEY_MAX,
         ),
     ],
     limit: Annotated[
@@ -82,7 +83,8 @@ def get_market(
             description="A Yahoo market key (uppercase). One of: "
             + ", ".join(yahoo.MARKET_KEYS)
             + ". Only 'US' reports a trading status, the others return the index "
-            "summary with 'status' set to null."
+            "summary with 'status' set to null.",
+            max_length=yahoo.KEY_MAX,
         ),
     ] = "US",
 ) -> dict[str, Any]:

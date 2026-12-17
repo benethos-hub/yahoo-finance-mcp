@@ -241,6 +241,12 @@ def test_the_search_query_has_a_length_bound(server):
     assert listed.input_schema["properties"]["query"]["maxLength"] == yahoo.QUERY_MAX
 
 
+@pytest.mark.parametrize("tool", ["get_sector", "get_industry", "get_market"])
+def test_a_browse_key_has_a_length_bound(server, tool):
+    [listed] = [t for t in _list_tools(server) if t.name == tool]
+    assert listed.input_schema["properties"]["key"]["maxLength"] == yahoo.KEY_MAX
+
+
 def test_the_server_names_its_website(server):
     """The initialize handshake points a client at the repository."""
     assert server.website_url == "https://github.com/benethos-hub/yahoo-finance-mcp"

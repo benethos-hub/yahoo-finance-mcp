@@ -50,6 +50,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   stops the start, as it still does.
 - `--help` names the port's range and says that any other value stops an
   HTTP start, as the README already did.
+- **Tool schema:** the `key` of `get_sector`, `get_industry` and
+  `get_market` carries `maxLength: 64`. A client now sees the bound before
+  the call, as it does for a symbol and a search query, and a longer key is
+  refused by the schema instead of by the server. No real key comes near
+  it: the longest has 37 characters.
 
 ### Fixed
 

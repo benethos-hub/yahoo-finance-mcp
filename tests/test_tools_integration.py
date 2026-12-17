@@ -341,3 +341,22 @@ def test_within_one_call_yfinance_keeps_what_it_fetched(call_tool, market_endpoi
     result = call_tool("get_market", {"key": "EUROPE"}).structured_content
     assert result["count"] == 1
     assert len(market_endpoints) == 2
+
+
+@pytest.mark.parametrize("tool", ["get_sector", "get_industry", "get_market"])
+def test_an_overlong_browse_key_is_refused_by_the_schema(call_tool, monkeypatch, tool):
+    asked: list[object] = []
+
+    def answer(*a, **k):
+        asked.append(a)
+        return {"ok": True}
+
+    monkeypatch.setattr(yahoo, tool, answer)
+    with pytest.raises(Exception):  # noqa: B017 - the type is the SDK's
+        call_tool(tool, {"key": "a" * (yahoo.KEY_MAX + 1)})
+    assert asked == []
+
+
+def test_a_browse_key_of_the_usual_length_passes_the_schema(call_tool, monkeypatch):
+    monkeypatch.setattr(yahoo, "get_sector", lambda *a, **k: {"ok": True})
+    assert not call_tool("get_sector", {"key": "technology"}).is_error
