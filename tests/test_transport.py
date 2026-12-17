@@ -323,12 +323,50 @@ def test_transport_security_localhost_keeps_protection():
 
 
 @pytest.mark.parametrize(
-    "host", ["LOCALHOST", "127.0.0.2", " 127.0.0.1", "[::1]", "::1", "localhost"]
+    "host",
+    [
+        "LOCALHOST",
+        "127.0.0.2",
+        " 127.0.0.1",
+        "[::1]",
+        "::1",
+        "localhost",
+        "localhost.",
+        "LOCALHOST.",
+    ],
 )
 def test_every_loopback_spelling_keeps_the_guard_on(host):
     """Decided by address, not by the exact string."""
     ts = http_transport.transport_security_for(host, [], [])
     assert ts.enable_dns_rebinding_protection is True
+
+
+@pytest.mark.parametrize(
+    "bind,host_header",
+    [
+        ("127.0.0.1", "127.0.0.1:8000"),
+        ("127.0.0.2", "127.0.0.2:8000"),
+        ("::1", "[::1]:8000"),
+        ("0:0:0:0:0:0:0:1", "[0:0:0:0:0:0:0:1]:8000"),
+        # Port 80: a client sends the Host without a port.
+        ("127.0.0.1", "127.0.0.1"),
+        ("localhost", "localhost"),
+    ],
+)
+def test_a_loopback_bind_answers_its_own_address(bind, host_header):
+    """The guard stays on, and the address the server listens on passes it.
+
+    The list held only 127.0.0.1, localhost and [::1], each with a port, so
+    every request to 127.0.0.2 or to port 80 got 421.
+    """
+    from mcp.server.transport_security import TransportSecurityMiddleware
+
+    ts = http_transport.transport_security_for(bind, [], [])
+    guard = TransportSecurityMiddleware(ts)
+    assert _refused(guard, host_header) is None
+    assert _refused(guard, host_header, f"http://{host_header}") is None
+    assert _refused(guard, "attacker.example:8000") == 421
+    assert _refused(guard, host_header, "http://attacker.example") == 403
 
 
 @pytest.mark.parametrize("host", ["0.0.0.0", "::", "192.168.1.5", "mcp.example"])

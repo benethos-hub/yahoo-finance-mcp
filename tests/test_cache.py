@@ -483,6 +483,13 @@ def test_make_key_is_deterministic_and_normalized():
     assert k("quote", (" aapl ",), {}) == base  # strip + lowercase
 
 
+def test_make_key_stays_byte_for_byte(monkeypatch):
+    """A changed key would leave every cache cold, so one is pinned here."""
+    monkeypatch.setattr(cache, "__version__", "9.9.9")
+    key = cache._make_key("history", ("AAPL",), {"period": "1mo", "limit": 5})
+    assert key == "1d6f41044b5d6ead1529c2b3669a3c801aac6a35"
+
+
 def test_make_key_distinct_by_category_and_args():
     k = cache._make_key
     base = k("quote", ("AAPL",), {})

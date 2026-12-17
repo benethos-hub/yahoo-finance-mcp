@@ -93,6 +93,8 @@ jobs:
       id-token: write # required for Trusted Publishing (OIDC)
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       # The PEP 561 marker decides whether a type checker looks at this
       # package at all once it is installed. Losing it from the wheel would
@@ -114,6 +116,8 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - uses: benethos-hub/.github/actions/publish/pypi@main
         with:
@@ -132,6 +136,8 @@ jobs:
       packages: write # push to ghcr.io as the GITHUB_TOKEN identity
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       # The image carries the distribution's name. Up to 0.7.1 it was named
       # after the repository, yahoo-finance-mcp, which gets nothing since
@@ -204,5 +210,7 @@ jobs:
       id-token: write # the registry grants io.github.benethos-hub/* to this token
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - uses: benethos-hub/.github/actions/publish/mcp-registry@main

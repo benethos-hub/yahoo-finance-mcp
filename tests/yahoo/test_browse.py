@@ -184,6 +184,29 @@ def test_get_industry_empty_key_raises():
         yahoo.get_industry("")
 
 
+def test_every_key_yfinance_lists_has_the_shape_the_check_allows():
+    """The shape stands in for the list when it is missing, so it must fit it."""
+    from benethos_yahoo_finance_mcp.yahoo import browse
+
+    keys = set(browse.INDUSTRY_KEYS) | set(browse.SECTOR_KEYS)
+    assert keys, "yfinance lists no keys"
+    assert [key for key in sorted(keys) if not browse._KEY_SHAPE.fullmatch(key)] == []
+
+
+@pytest.mark.parametrize("key", ["../quote/AAPL", "semi conductors", "a" * 65])
+def test_get_industry_checks_the_key_shape_without_a_key_list(monkeypatch, key):
+    """Without yfinance's key list, a key went into Yahoo's URL path as it came."""
+    from benethos_yahoo_finance_mcp.yahoo import browse
+
+    def never(key):
+        raise AssertionError("asked Yahoo")
+
+    monkeypatch.setattr(browse, "INDUSTRY_KEYS", frozenset())
+    monkeypatch.setattr(tickers.yf, "Industry", never)
+    with pytest.raises(ToolError, match="Unknown industry key"):
+        yahoo.get_industry(key)
+
+
 def test_get_industry_valid_key_no_data_is_not_called_a_symbol(monkeypatch):
     import types
 

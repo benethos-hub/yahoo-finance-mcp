@@ -126,9 +126,12 @@ Part of the [concept](../CONCEPT.md): section 4.
   derived from the actual bind host and passed to the SDK's app builder
   (`streamable_http_app` / `sse_app`, via `transport.http_app`) as an
   explicit argument: a localhost bind keeps the protective localhost allow-list
-  (decided by address, so `LOCALHOST`, `127.0.0.2` and `[::1]` count, and
-  `YF_MCP_HOST` is trimmed first),
-  an exposed bind accepts any `Host` unless `--allowed-hosts` /
+  (decided by address, so `LOCALHOST`, `localhost.`, `127.0.0.2` and
+  `[::1]` count, a name is not resolved, and `YF_MCP_HOST` is trimmed
+  first). The list holds `127.0.0.1`, `localhost` and `[::1]` with and
+  without a port, since a client of port 80 sends none, and the bound
+  address when it is another, `127.0.0.2` say, which got 421 before. An
+  exposed bind accepts any `Host` unless `--allowed-hosts` /
   `--allowed-origins` narrow it (mismatches get HTTP 421). Either list is
   derived from the other when only one is given. stdio has no HTTP
   surface and is handed no transport options at all. The image sets

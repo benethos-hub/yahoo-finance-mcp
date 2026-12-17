@@ -60,6 +60,39 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   and `get_financials`, whose outage read as a fund or ETF without
   statements.
 
+### Security
+
+- **A refused prompt request no longer writes its input to the log.** For
+  an unknown prompt, or a misnamed or undeclared argument, the SDK logged
+  its error with a traceback, the name as the client sent it and the values
+  of every argument included, so the share counts given to
+  `dividend_calendar` could reach the log after all, and a name with a line
+  break could forge a log line. The server answers such a request with a
+  fixed `INVALID_PARAMS` error now, which carries none of the input and
+  reaches no log. A client that relied on the SDK's text for a missing
+  argument reads "Unknown prompt or invalid arguments" instead.
+- **`--host localhost.` keeps the DNS-rebinding guard on.** The fully
+  qualified spelling, with its trailing dot, counted as an exposed bind and
+  turned the guard off, though it binds this machine only.
+- **A loopback bind answers on its own address.** Bound to `127.0.0.2`
+  or to `::1` written in full, the HTTP transports kept the rebinding
+  guard on but allowed only `127.0.0.1`, `localhost` and `[::1]`, so every
+  request to the address the server listens on got 421. So did every
+  request to port 80, whose clients send the `Host` without a port. The
+  guard allows the bound address and each name without a port now.
+- **`get_industry` checks the shape of its key.** When yfinance lists no
+  industry keys, the key went into the path of Yahoo's URL as it came, any
+  length and any character. It is held to the characters Yahoo's keys use
+  and 64 of them now. The schema is unchanged.
+- The result cache names its entries with sha1 marked as not used for
+  security, which it never was, so a Python built for FIPS mode does not
+  refuse it. The names stay the same, a cache already on disk stays warm.
+- Every checkout in CI and in the publish workflow leaves the job's token
+  out of the repository's git configuration, as the bundle job and the
+  freshness check already did. None of these jobs pushes, and a later step
+  could otherwise read the token there. It reaches nobody who installs the
+  project.
+
 ## [0.14.5] - 2026-12-15
 
 A patch release that brings the container image and the pinned Claude

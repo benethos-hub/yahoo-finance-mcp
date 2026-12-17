@@ -9,9 +9,10 @@ from __future__ import annotations
 
 from typing import Any
 
+from mcp import MCPError
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError as SDKToolError
-from mcp.types import Tool
+from mcp.types import INVALID_PARAMS, Tool
 from pydantic import ValidationError
 
 from . import __version__, logbook
@@ -106,6 +107,31 @@ class _Server(MCPServer):
                 )
                 logbook.calls.arguments_refused(name, fields)
             raise
+
+    async def get_prompt(
+        self,
+        name: str,
+        arguments: dict[str, Any] | None = None,
+        *args: Any,
+        **kwargs: Any,
+    ) -> Any:
+        """A prompt, or a refusal that carries none of the request's input.
+
+        The SDK turns every failure to render into a ``ValueError`` with the
+        failure's text, which its dispatcher logs with a traceback: an unknown
+        name as the client sent it, line breaks and escape codes included, and
+        pydantic's error for a misnamed or undeclared argument with the values
+        of the arguments, share counts of ``dividend_calendar`` among them. An
+        ``MCPError`` goes to the client as it is and to no log (CONCEPT §4).
+        """
+        try:
+            return await super().get_prompt(name, arguments, *args, **kwargs)
+        except ValueError:
+            raise MCPError(
+                INVALID_PARAMS,
+                "Unknown prompt or invalid arguments. prompts/list names every "
+                "prompt and its arguments.",
+            ) from None
 
 
 def _without_titles(schema: Any) -> Any:

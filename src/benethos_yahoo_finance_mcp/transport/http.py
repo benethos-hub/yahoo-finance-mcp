@@ -44,10 +44,13 @@ def _is_loopback(host: str) -> bool:
 
     Decided by address, not by spelling: ``LOCALHOST``, ``127.0.0.2`` and
     ``[::1]`` are loopback as much as ``127.0.0.1``, and each used to count
-    as an exposed bind, which turned the DNS-rebinding guard off. An empty
-    host counts too, so it errs towards keeping the guard on.
+    as an exposed bind, which turned the DNS-rebinding guard off. So did
+    ``localhost.``, the fully qualified spelling, whose trailing dot is
+    dropped. An empty host counts too, so it errs towards keeping the guard
+    on. A name is not resolved: one the hosts file points at this machine
+    stays an exposed bind.
     """
-    name = host.strip().strip("[]").lower()
+    name = host.strip().strip("[]").lower().removesuffix(".")
     if name in ("", "localhost"):
         return True
     try:
@@ -83,7 +86,9 @@ def transport_security_for(
 
     - An explicit allow-list always wins: enable protection with those values.
       Either list is derived from the other when only one is given.
-    - A localhost bind keeps the protective localhost defaults.
+    - A localhost bind keeps the protective localhost defaults, each with and
+      without a port, and the address it binds when that is another, such
+      as 127.0.0.2, so the server answers on the address it listens on.
     - A deliberately exposed bind (e.g. 0.0.0.0) with no allow-list turns
       DNS-rebinding protection off, mirroring the SDK's own default for a
       non-localhost bind.
@@ -104,14 +109,19 @@ def transport_security_for(
             allowed_origins=origins,
         )
     if _is_loopback(host):
+        names = ["127.0.0.1", "localhost", "[::1]"]
+        bound = host.strip().strip("[]").lower()
+        if ":" in bound:
+            bound = f"[{bound}]"
+        if bound and bound not in names:
+            names.append(bound)
+        # With a port and without one: on port 80 a client sends no port, and
+        # the SDK matches a pattern without ":*" exactly.
         return TransportSecuritySettings(
             enable_dns_rebinding_protection=True,
-            allowed_hosts=["127.0.0.1:*", "localhost:*", "[::1]:*"],
-            allowed_origins=[
-                "http://127.0.0.1:*",
-                "http://localhost:*",
-                "http://[::1]:*",
-            ],
+            allowed_hosts=[f"{n}:*" for n in names] + names,
+            allowed_origins=[f"http://{n}:*" for n in names]
+            + [f"http://{n}" for n in names],
         )
     return TransportSecuritySettings(enable_dns_rebinding_protection=False)
 

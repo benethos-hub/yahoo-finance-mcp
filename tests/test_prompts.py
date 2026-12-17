@@ -14,6 +14,9 @@ import re
 from pathlib import Path
 
 import pytest
+from mcp import MCPError
+from mcp.client.client import Client
+from mcp.types import INVALID_PARAMS
 
 from benethos_yahoo_finance_mcp import prompts, yahoo
 from benethos_yahoo_finance_mcp.server import build_server
@@ -267,8 +270,45 @@ def test_the_etf_profile_tells_a_distributing_fund_from_an_accumulating_one():
 
 
 def test_a_missing_required_argument_is_refused():
-    with pytest.raises(ValueError, match="symbol"):
+    with pytest.raises(MCPError) as refused:
         asyncio.run(SERVER.get_prompt("asset_analysis", {}))
+    assert refused.value.code == INVALID_PARAMS
+
+
+# Invented, in the shape of what a person pastes: an account and share counts.
+SENTINEL = "ACCOUNT-DE00-0000 SENTINEL.DE:50"
+
+
+@pytest.mark.parametrize("mode", ["legacy", "auto"])
+@pytest.mark.parametrize(
+    "name,arguments",
+    [
+        ("dividend_calendar", {"positions": "SAP.DE:1", "account": SENTINEL}),
+        # A misnamed argument: pydantic's "missing" error carries every argument.
+        ("dividend_calendar", {"holdings": SENTINEL}),
+        ("x\nFORGED line\x1b[31m", {}),
+    ],
+    ids=["undeclared", "misnamed", "unknown-prompt"],
+)
+def test_a_refused_prompt_writes_none_of_its_input_to_the_log(
+    caplog, capfd, mode, name, arguments
+):
+    """The SDK logged the error with its text, the values of the arguments
+    included, and a client could forge a line with the name (CONCEPT §4)."""
+
+    async def ask() -> MCPError:
+        async with Client(build_server(), mode=mode) as client:
+            with pytest.raises(MCPError) as refused:
+                await client.get_prompt(name, arguments)
+            return refused.value
+
+    with caplog.at_level(logging.DEBUG):
+        refused = asyncio.run(ask())
+    assert refused.code == INVALID_PARAMS
+    assert "SENTINEL" not in refused.message and "FORGED" not in refused.message
+    logged = caplog.text + capfd.readouterr().err
+    for leak in ("SENTINEL", "ACCOUNT-DE00", "FORGED", "\x1b"):
+        assert leak not in logged
 
 
 def test_the_dividend_calendar_ends_with_its_own_rules():

@@ -3,6 +3,7 @@ each by a fixed Yahoo key."""
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 import yfinance as yf
@@ -52,6 +53,11 @@ SECTOR_KEYS: tuple[str, ...] = tuple(SECTOR_INDUSTRY_MAP)
 INDUSTRY_KEYS: frozenset[str] = frozenset(
     ind for inds in SECTOR_INDUSTRY_MAP.values() for ind in inds
 )
+# What every key in that list looks like: lower-case letters, digits, hyphens,
+# "&" as in oil-gas-e&p and the em dash (U+2014) of software-application and
+# 31 others. Without the list it is the only check, and the key goes into the
+# path of Yahoo's URL.
+_KEY_SHAPE = re.compile("[a-z0-9&\u2014-]{1,64}")
 
 
 def _no_data(kind: str, key: str) -> ToolError:
@@ -129,9 +135,9 @@ def get_industry(key: str, *, limit: int = 25) -> dict[str, Any]:
     key = (key or "").strip().lower()
     if not key:
         raise ToolError("A non-empty industry key is required.")
-    # Offline pre-check when the upstream key set is known; otherwise defer to
-    # the runtime check below.
-    if INDUSTRY_KEYS and key not in INDUSTRY_KEYS:
+    # Offline pre-check: the key's shape always, the upstream key set when it
+    # is known. Otherwise a key of the right shape defers to the runtime check.
+    if not _KEY_SHAPE.fullmatch(key) or (INDUSTRY_KEYS and key not in INDUSTRY_KEYS):
         raise ToolError(
             f"Unknown industry key {key!r}. Discover valid keys from the "
             "'industries' list returned by get_sector."
