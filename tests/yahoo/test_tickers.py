@@ -218,6 +218,18 @@ def test_upstream_not_found_never_hides_a_rate_limit():
             raise YFRateLimitError()
 
 
+@pytest.mark.parametrize(
+    "kwargs", [{"not_found": (_NoSuchData,)}, {"not_found_status": 404}]
+)
+def test_upstream_not_found_without_a_symbol_is_refused(kwargs):
+    """A not-found error names its symbol, an empty one would read as nothing."""
+    ran = []
+    with pytest.raises(TypeError, match="symbol"):
+        with tickers.upstream("Failed", **kwargs):
+            ran.append(True)
+    assert ran == []
+
+
 def test_get_options_chain_upstream_error(monkeypatch):
     ticker = FakeTicker(options=("2024-01-19",))
 
