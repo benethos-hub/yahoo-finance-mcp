@@ -32,8 +32,20 @@ def to_jsonable(value: Any) -> Any:
     if isinstance(value, float):
         return value if math.isfinite(value) else None
 
+    # Containers before the missing-value probe: pd.isna of a one-element
+    # list is an array whose truth is its element's, so [None] became null.
+    if isinstance(value, dict):
+        return {str(k): to_jsonable(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple, set)):
+        return [to_jsonable(v) for v in value]
+    # A numpy array or a pandas Series, which ``.item()`` below would turn
+    # into its only element.
+    tolist = getattr(value, "tolist", None)
+    if callable(tolist) and getattr(value, "ndim", 0) >= 1:
+        return [to_jsonable(v) for v in tolist()]
+
     # pandas missing-value sentinels (NaT, NA) — guarded because pd.isna on
-    # arrays/containers raises or returns arrays.
+    # what is left can still raise.
     with suppress(TypeError, ValueError):
         if pd.isna(value):
             return None
@@ -42,10 +54,10 @@ def to_jsonable(value: Any) -> Any:
         return value
     if isinstance(value, (pd.Timestamp, datetime, date)):
         return value.isoformat()
-    if isinstance(value, dict):
-        return {str(k): to_jsonable(v) for k, v in value.items()}
-    if isinstance(value, (list, tuple, set)):
-        return [to_jsonable(v) for v in value]
+    # numpy's datetime64, whose ``.item()`` is an integer at nanosecond
+    # precision rather than a datetime.
+    if getattr(getattr(value, "dtype", None), "kind", None) == "M":
+        return pd.Timestamp(value).isoformat()
 
     # numpy scalars expose .item()
     item = getattr(value, "item", None)

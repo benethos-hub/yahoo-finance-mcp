@@ -70,6 +70,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   day or two" and the drawdown of the year then missed. The sentence on the
   cut speaks of stocks and funds only now. A changed prompt text, no
   changed argument. The Claude Desktop bundles carry the new text.
+- A list of one missing value, as a calendar's `[None]`, stays a list of
+  one `null` instead of collapsing into `null`, a one-element array stays a
+  list rather than its element, and a numpy `datetime64` becomes an ISO
+  date rather than a count of nanoseconds. The live smoke run answers in
+  the same shape as before.
 
 ### Security
 
