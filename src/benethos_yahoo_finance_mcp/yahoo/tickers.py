@@ -12,7 +12,7 @@ from __future__ import annotations
 import json
 import re
 import time
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager, suppress
 from datetime import date
 from typing import NamedTuple
@@ -56,6 +56,17 @@ except (ImportError, AttributeError):  # pragma: no cover - see above
 # ("Will be right back"), and yfinance raises the JSONDecodeError of reading
 # it as data, or swallows it and answers with nothing.
 OUTAGE_ERRORS: tuple[type[Exception], ...] = (OSError, json.JSONDecodeError)
+
+# What clears yfinance's memory of the answers it fetched, see forget_requests.
+# The place is internal to yfinance, and a release that moves it must not stop
+# the server: forgetting then does nothing, as before it existed.
+_forget: Callable[[], None] | None
+try:
+    from yfinance import data as _yf_data
+
+    _forget = _yf_data.YfData.cache_get.cache_clear
+except (ImportError, AttributeError):  # pragma: no cover - see above
+    _forget = None
 
 # How the last request to Yahoo ended, for the server's status: whether Yahoo
 # answered, whether the answer was a rate limit, and when by the monotonic
@@ -101,6 +112,25 @@ def last_answer() -> LastAnswer | None:
         return None
     reachable, rate_limited, at = last
     return LastAnswer(reachable, int(time.monotonic() - at), rate_limited)
+
+
+def forget_requests() -> None:
+    """Make yfinance forget the answers it remembered, so the next call asks.
+
+    yfinance keeps up to 64 answers of Yahoo for as long as the process runs,
+    with no expiry: a second ``get_market`` returned the prices and the
+    trading status of the first, measured 2026-12-17 with yfinance 1.8.0, and
+    so did a repeated search or statement. Under stdio the process lives as
+    long as the client. This server has its own cache for that, opt-in and
+    with a lifetime per kind of data, so the tool layer calls this once
+    before every tool call. Within one call what yfinance remembered stays.
+
+    yfinance keeps the answers in an ``lru_cache``, which is thread-safe, so
+    a call running in parallel asks Yahoo once more at worst. Where a later
+    yfinance keeps them elsewhere, this does nothing.
+    """
+    if _forget is not None:
+        _forget()
 
 
 def _http_status(exc: Exception) -> int | None:

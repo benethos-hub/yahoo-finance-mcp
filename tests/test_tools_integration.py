@@ -267,3 +267,77 @@ def test_a_boolean_screen_value_is_refused_not_read_as_one(
         call_tool(
             "screen", {"filters": [{"field": "beta", "op": "gt", "value": value}]}
         )
+
+
+class _Answer:
+    """One answer of Yahoo's market endpoints, read through the real yfinance."""
+
+    status_code = 200
+    headers: dict[str, str] = {}
+
+    def __init__(self, url, payload):
+        self.url = url
+        self._payload = payload
+        self.text = json.dumps(payload)
+
+    def json(self):
+        # A fresh copy every time: yfinance changes what it reads in place.
+        return json.loads(self.text)
+
+
+@pytest.fixture
+def market_endpoints(monkeypatch):
+    """The URLs requested, one per request. The price rises with each summary."""
+    from yfinance import data as yf_data
+
+    requested: list[str] = []
+
+    def answer(self, url, *args, **kwargs):
+        requested.append(url)
+        if url.endswith("/marketSummary"):
+            price = 100.0 + sum(u.endswith("/marketSummary") for u in requested)
+            result = [{"exchange": "SNP", "symbol": "^GSPC", "shortName": "S&P 500"}]
+            result[0]["regularMarketPrice"] = price
+            return _Answer(url, {"marketSummaryResponse": {"result": result}})
+        market_time = {
+            "id": "us",
+            "name": "U.S. markets",
+            "status": "open",
+            "open": "2026-12-17T09:30:00-05:00",
+            "close": "2026-12-17T16:00:00-05:00",
+            "timezone": [{"gmtoffset": "-5000", "short": "EST"}],
+            "time": "2026-12-17T10:00:00-05:00",
+        }
+        return _Answer(
+            url, {"finance": {"marketTimes": [{"marketTime": [market_time]}]}}
+        )
+
+    monkeypatch.setattr(yf_data.YfData, "_make_request", answer)
+    monkeypatch.setattr(
+        yf_data.YfData, "_get_cookie_and_crumb", lambda self, *a, **k: (None, "basic")
+    )
+    yf_data.YfData.cache_get.cache_clear()
+    yield requested
+    yf_data.YfData.cache_get.cache_clear()
+
+
+def test_every_tool_call_asks_yahoo_anew(call_tool, market_endpoints):
+    """yfinance remembers its answers for the process, without expiry.
+
+    A second get_market returned the prices of the first without a request,
+    measured live 2026-12-17 with yfinance 1.8.0.
+    """
+    first = call_tool("get_market", {"key": "US"}).structured_content
+    assert len(market_endpoints) == 2
+    second = call_tool("get_market", {"key": "US"}).structured_content
+    assert len(market_endpoints) == 4
+    assert first["indices"][0]["regularMarketPrice"] == 101.0
+    assert second["indices"][0]["regularMarketPrice"] == 102.0
+
+
+def test_within_one_call_yfinance_keeps_what_it_fetched(call_tool, market_endpoints):
+    """get_market reads the status, then the summary, which fetches both again
+    for any key but US. Within the call yfinance answers that from memory."""
+    result = call_tool("get_market", {"key": "EUROPE"}).structured_content
+    assert result["count"] == 1
+    assert len(market_endpoints) == 2

@@ -12,6 +12,14 @@ Part of the [concept](../CONCEPT.md): sections 5 and 6.
   lock, which yfinance promises nothing about. Building one sends no request
   for a ticker. For an ISIN-shaped symbol the constructor looks it up through
   Yahoo's search, and yfinance keeps that answer in a cache file of its own.
+  yfinance also remembers up to 64 of Yahoo's answers in the process, with
+  no expiry, so a second `get_market` returned the prices and the trading
+  status of the first without asking (measured 2026-12-17, yfinance 1.8.0).
+  `yahoo.forget_requests` clears that memory, and the tool layer calls it
+  once before every tool call, so each call asks Yahoo anew and the result
+  cache stays the one place a repeat is saved. Within one call yfinance
+  keeps what it fetched. A yahoo function called without the tool layer,
+  as `tests/smoke.py` does, keeps yfinance's behaviour.
   requests-cache is **not** usable here — yfinance uses curl_cffi and rejects
   caching sessions — so the result cache operates on our normalized output,
   not on HTTP responses.

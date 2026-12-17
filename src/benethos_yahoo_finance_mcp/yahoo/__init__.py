@@ -65,7 +65,7 @@ from .screener import (
     SCREEN_OPERATORS,
     screen,
 )
-from .tickers import SYMBOL_MAX, LastAnswer, last_answer
+from .tickers import SYMBOL_MAX, LastAnswer, forget_requests, last_answer
 
 __all__ = [
     "CHANGES_MAX",
@@ -92,6 +92,7 @@ __all__ = [
     "SHARES_MAX",
     "STRIKES_MAX",
     "SYMBOL_MAX",
+    "forget_requests",
     "get_calendar",
     "get_company_info",
     "get_dividends",
