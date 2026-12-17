@@ -39,19 +39,19 @@ try:
         SECTOR_INDUSTY_MAPPING_LC as _SECTOR_INDUSTRY_MAP_RAW,
     )
 
-    SECTOR_INDUSTRY_MAP: dict[str, tuple[str, ...]] = {
+    _SECTOR_INDUSTRY_MAP: dict[str, tuple[str, ...]] = {
         str(sec): tuple(inds) for sec, inds in _SECTOR_INDUSTRY_MAP_RAW.items()
     }
 except Exception:  # noqa: BLE001 - constant is semi-internal; degrade gracefully
     logbook.upstream.sector_keys_unavailable()
-    SECTOR_INDUSTRY_MAP = {key: () for key in _FALLBACK_SECTOR_KEYS}
+    _SECTOR_INDUSTRY_MAP = {key: () for key in _FALLBACK_SECTOR_KEYS}
 
 # Public, derived from the mapping above (single source of truth for code + docs).
-SECTOR_KEYS: tuple[str, ...] = tuple(SECTOR_INDUSTRY_MAP)
+SECTOR_KEYS: tuple[str, ...] = tuple(_SECTOR_INDUSTRY_MAP)
 # Flat set of all valid industry keys; empty only if the fallback is in effect,
 # in which case industry validation defers entirely to the runtime check.
 INDUSTRY_KEYS: frozenset[str] = frozenset(
-    ind for inds in SECTOR_INDUSTRY_MAP.values() for ind in inds
+    ind for inds in _SECTOR_INDUSTRY_MAP.values() for ind in inds
 )
 # What every key in that list looks like: lower-case letters, digits, hyphens,
 # "&" as in oil-gas-e&p and the em dash (U+2014) of software-application and
