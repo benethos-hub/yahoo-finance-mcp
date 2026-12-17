@@ -227,9 +227,13 @@ def get_market(key: str = "US") -> dict[str, Any]:
         market = yf.Market(key)
 
     # Yahoo only serves the markettime endpoint for "US", and since yfinance
-    # 1.7.0 every other key reads as None. The except stays for the parse
-    # errors yfinance hides, and because yfinance has changed this twice
-    # already: older versions raised here for every other key.
+    # 1.7.0 every other key reads as None. yfinance fetches the status and
+    # the summary together, whichever is read first. A request that fails
+    # raises here, and the summary below asks again and reports it there, so
+    # a failing status endpoint fails the whole call. This except only
+    # catches an answer yfinance cannot read, and stays because yfinance has
+    # changed this twice already: older versions raised here for every other
+    # key.
     status: dict[str, Any] | None = None
     try:
         raw = market.status or {}
@@ -240,7 +244,7 @@ def get_market(key: str = "US") -> dict[str, Any]:
         } or None
     except YFRateLimitError as exc:
         raise tickers.wrap_upstream(exc, f"Failed to load market {key!r}") from exc
-    except Exception:  # noqa: BLE001 - status is optional, the summary is not
+    except Exception:  # noqa: BLE001 - a status yfinance cannot read is left out
         status = None
 
     with tickers.upstream(f"Failed to load market summary for {key!r}"):
