@@ -101,8 +101,9 @@ Part of the [concept](../CONCEPT.md): section 4.
   `YF_MCP_BEARER_TOKEN` is the one exception with no flag: an argument is
   visible in the process list to every other user on the machine. All of them
   are read once, by `settings.load_settings`. A value that cannot be used
-  falls back to its default with a warning in the log, a flag value that
-  cannot be used is a usage error. The port is the exception: a value that
+  falls back to its default with a warning in the log, and so does a
+  `YF_MCP_CACHE_TTL_<NAME>` whose name is no cached kind of data, which is
+  then not used at all. A flag value that cannot be used is a usage error. The port is the exception: a value that
   is no whole number from 1 to 65535, from the flag or the environment,
   stops an HTTP start as a usage error, since a server that silently moved
   to 8000 would listen on the wrong port while the image's healthcheck, which
