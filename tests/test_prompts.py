@@ -255,10 +255,14 @@ def test_the_asset_analysis_explains_the_cut_year_and_where_the_averages_are():
 
 
 def test_the_asset_analysis_has_a_branch_for_every_quote_type():
-    """`get_quote` leaves a cryptocurrency's market cap empty, and an index,
-    a currency or a future has no valuation at all."""
+    """A coin needs weekly bars for its year, a price in pence goes with a
+    market cap in pounds, and an index, a currency or a future has no
+    valuation at all."""
     text = _placeholders("asset_analysis")
-    assert "`get_quote` leaves empty" in text
+    assert (
+        "For CRYPTOCURRENCY call `get_history` with period 1y and interval 1wk" in text
+    )
+    assert "A price in pence (GBp) goes with a market cap in pounds" in text
     assert "INDEX, CURRENCY or FUTURE" in text
 
 

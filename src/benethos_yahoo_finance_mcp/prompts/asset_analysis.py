@@ -22,9 +22,8 @@ class AssetAnalysis(Prompt):
 mistaken for a better-known company, say so at the very top.
 2. Call `get_quote`. Its `quoteType` decides the rest. For ETF or MUTUALFUND \
 call `get_fund_data` and `get_history` with period 1y and interval 1d, and skip \
-step 3. For CRYPTOCURRENCY call `get_company_info` for the market cap, which \
-`get_quote` leaves empty, and `get_history` with period 1y and interval 1wk: a \
-coin trades every day, so a year of daily bars, some 365 rows, runs well past \
+step 3. For CRYPTOCURRENCY call `get_history` with period 1y and interval 1wk: \
+a coin trades every day, so a year of daily bars, some 365 rows, runs well past \
 the cap of 250 rows. For any other \
 type, such as INDEX, CURRENCY or FUTURE, only `get_history` follows, and the \
 report is the price, the range, the averages and the drawdown, with no \
@@ -41,7 +40,9 @@ the highest and the lowest target, in percent. Say when the price lies outside \
 the range of targets, when mean and median lie far apart, and when the ratings \
 in `recommendation_trend` are unanimous.
 - Share count. The market cap divided by the last price gives the share count \
-the price data assumes, the same count `get_shares` reports last. Hold it \
+the price data assumes, the same count `get_shares` reports last. A price in \
+pence (GBp) goes with a market cap in pounds, so divide the price by 100 \
+first. Hold it \
 against the diluted average shares of the last fiscal year in the income \
 statement, which come from the report. A year of buybacks or issues moves \
 them a few percent apart. When they differ by more than ten percent, name \

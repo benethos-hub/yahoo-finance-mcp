@@ -43,6 +43,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   the wrong sign for EURUSD=X and GBPUSD=X. It costs `get_quote` one
   request more. A quote now needs three requests a symbol where it needed
   four to eight, six symbols in `get_quotes` 18 instead of 37.
+- The descriptions of `get_quote` and `get_quotes` no longer send a model
+  to `get_company_info` for a coin's market cap, which both now carry.
+  `get_quote` says that `yearChange` is a fraction against the close a year
+  earlier, both say that a mutual fund has no open or day high/low, and
+  `get_quote` that a price in pence goes with a market cap in pounds. The
+  `asset_analysis` prompt drops the `get_company_info` call for a coin and
+  divides a price in pence by 100 before it derives the share count.
 
 ### Fixed
 
