@@ -38,6 +38,19 @@ TIMEOUTS = (
 # exception keeps the page as its ``doc``.
 OUTAGE_PAGE = "Will be right back"
 
+# One quote per kind of instrument, since the fields differ by kind: a fund
+# has no open, an index no market cap, a London price is in pence.
+QUOTE_KINDS = (
+    "VOD.L",
+    "VWCE.DE",
+    "VFIAX",
+    "^GSPC",
+    "GC=F",
+    "EURUSD=X",
+    "GBPUSD=X",
+    "BTC-USD",
+)
+
 _empty: list[str] = []
 _pause = 0.0
 
@@ -78,6 +91,8 @@ def run():
         "get_quotes(['AAPL','MSFT','SPY','NOTAREALSYMBOL'])",
         yahoo.get_quotes(["AAPL", "MSFT", "SPY", "NOTAREALSYMBOL"]),
     )
+    for symbol in QUOTE_KINDS:
+        show(f"get_quote({symbol!r})", yahoo.get_quote(symbol))
 
     hist = yahoo.get_history("AAPL", period="5d", interval="1d")
     hist_preview = {**hist, "rows": hist["rows"][:2]}
