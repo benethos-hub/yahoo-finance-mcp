@@ -60,6 +60,16 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   two give different changes for the same year. It names `get_quote` for
   the price right now, the fields of a row, and that the last row is the
   running session during trading hours.
+- Seven descriptions name the tool to take instead, as the others do:
+  `get_recommendations`, `get_upgrades_downgrades`, `get_earnings`,
+  `get_estimates`, `get_calendar`, `get_holders` and
+  `get_insider_activity`. `get_earnings` says that the surprise in
+  `earnings_dates` is in percent and in `earnings_history` a fraction, and
+  that `earnings_date` is in New York time, `get_recommendations` what the
+  periods of its trend mean, `get_calendar` that a past ex-dividend date is
+  the last one and what `Is Earnings Date Estimate` says. `get_news` says
+  it gives no article text, and the `query` of `search` that a German WKN
+  finds nothing.
 - yfinance 1.9.0 (was 1.8.0), with the window raised to `~=1.9.0`. It
   reaches the container image, the pinned Claude Desktop bundle and an
   installation from the index. The income statement of `get_financials`

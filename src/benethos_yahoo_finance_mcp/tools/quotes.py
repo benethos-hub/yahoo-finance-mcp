@@ -28,7 +28,8 @@ def search(
     query: Annotated[
         str,
         Field(
-            description="Company name, ticker symbol, or ISIN to look up.",
+            description="Company name, ticker symbol, or ISIN to look up. A "
+            "German WKN finds nothing.",
             max_length=yahoo.QUERY_MAX,
         ),
     ],
