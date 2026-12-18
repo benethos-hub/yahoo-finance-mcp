@@ -276,6 +276,21 @@ def test_a_library_line_cannot_forge_a_second_one(stderr_lines):
 
 
 @pytest.mark.parametrize(
+    ("msg", "args"),
+    [("%s and %s", ("only-one",)), ("100% sure %s", ("x",)), ("plain %d", ("text",))],
+    ids=["too few", "stray percent", "wrong type"],
+)
+def test_a_library_line_that_does_not_format_goes_out_as_written(
+    stderr_lines, msg, args
+):
+    """logging lets a filter's error through to the library that logged."""
+    logging.getLogger("some.library").warning(msg, *args)
+    lines = stderr_lines.getvalue().splitlines()
+    assert len(lines) == 1, lines
+    assert lines[0].endswith(msg)
+
+
+@pytest.mark.parametrize(
     ("name", "msg", "args"),
     [
         (f"{PACKAGE}.tools", "%s%s%s", ("get_quote SAP.DE", " ", "12 ms")),

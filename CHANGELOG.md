@@ -155,6 +155,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   single-stock tools do, instead of sending the model to look the symbol
   up. Measured 2026-12-18 for SPY, VWCE.DE, VFIAX, BTC-USD and ^GSPC.
 
+- A line another library logs with arguments that do not fit its
+  placeholders goes to stderr as written. The filter that makes such lines
+  printable formatted it unguarded, and logging hands a filter's error to
+  the library that logged, so its own call failed.
+
 ## [0.15.0] - 2026-12-17
 
 A minor release, because a tool schema changes: the `key` of

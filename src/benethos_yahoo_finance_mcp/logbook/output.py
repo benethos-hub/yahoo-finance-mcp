@@ -61,14 +61,20 @@ class _ForeignLines(logging.Filter):
     Such a line may quote what a caller sent, the SDK's SSE transport names a
     rejected ``session_id`` from the query string say, and a line break in it
     would forge a second line. This package's lines and uvicorn's request log
-    are shaped already and pass untouched. A traceback keeps its lines.
+    are shaped already and pass untouched. A traceback keeps its lines. A
+    line whose arguments do not fit its placeholders goes out as written,
+    since logging lets a filter's error through to the library that logged.
     """
 
     def filter(self, record: logging.LogRecord) -> bool:
         name = record.name
         if name in (PACKAGE, ACCESS_LOGGER) or name.startswith(f"{PACKAGE}."):
             return True
-        record.msg = one_line(record.getMessage())
+        try:
+            text = record.getMessage()
+        except Exception:  # noqa: BLE001 - a foreign record whose args do not fit its msg must not fail the library's logging call
+            text = str(record.msg)
+        record.msg = one_line(text)
         record.args = ()
         return True
 
