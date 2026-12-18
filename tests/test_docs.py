@@ -20,7 +20,8 @@ The cache's defaults are written out twice, in the README and in CONCEPT
 §8a, and nothing in the code reads them back. Their TTL tables and the most
 entries the cache keeps are held to settings.py here. So are the bounds the
 tool table of CONCEPT §7 names, to the schemas the server sends, and the
-number of tools and prompts the prose states, to what the server lists.
+number of tools and prompts the prose states, to what the server lists, and
+the number of deliberate broad excepts CLAUDE.md states, to the code.
 """
 
 from __future__ import annotations
@@ -36,6 +37,7 @@ import pytest
 from benethos_yahoo_finance_mcp import yahoo
 from benethos_yahoo_finance_mcp.server import build_server
 from benethos_yahoo_finance_mcp.settings import CACHE_MAX_ENTRIES, DEFAULT_TTLS
+from test_repo_content import tracked
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
@@ -361,3 +363,20 @@ def test_the_prose_counts_what_the_server_has(path, pattern, what, places):
     for number in found:
         count = int(number) if number.isdigit() else _WORDS[number.lower()]
         assert count == _server_counts()[what], (path, number, what)
+
+
+def test_claude_md_counts_every_deliberate_broad_except():
+    """Every Python file git tracks, scripts and workflows' helpers included.
+    The marker is written in two parts so this test does not count itself."""
+    marker = "noqa: " + "BLE001"
+    places = sum(
+        path.read_text(encoding="utf-8").count(marker)
+        for path in tracked()
+        if path.suffix == ".py"
+    )
+    text = (ROOT / "CLAUDE.md").read_text(encoding="utf-8")
+    [number] = re.findall(
+        rf"there\s+are\s+{_NUMBER}\s+such\s+places", text, flags=re.IGNORECASE
+    )
+    stated = int(number) if number.isdigit() else _WORDS[number.lower()]
+    assert stated == places
