@@ -2,14 +2,29 @@
 
 from __future__ import annotations
 
-from ._base import RESOLVE, RULES, Prompt, Symbol
+from typing import Annotated
+
+from pydantic import Field
+
+from ._base import RESOLVE, RULES, Prompt
+
+# Its own description, since the shared one shows a share as the example and
+# the recipe stops for a share at step 2.
+FundSymbol = Annotated[
+    str,
+    Field(
+        description=(
+            "Yahoo ticker of a fund or ETF such as SPY, an ISIN, or a fund name."
+        )
+    ),
+]
 
 
 class EtfProfile(Prompt):
     name = "etf_profile"
     title = "ETF profile"
 
-    def render(self, symbol: Symbol) -> str:
+    def render(self, symbol: FundSymbol) -> str:
         """What a fund or ETF holds, what it costs and how it did."""
         return f"""Profile the fund or ETF {symbol}.
 
@@ -17,7 +32,9 @@ class EtfProfile(Prompt):
 2. Call `get_fund_data`. If it answers that {symbol} is not a fund, stop there \
 and say so.
 3. Call `get_quote` for the last price and its currency.
-4. When a return is missing, which is common for European ETFs, call \
+4. The one-year return is never reported, so always compute it. `yearChange` \
+of `get_quote` is the price alone without distributions and is not that \
+return. When a return is missing, which is common for European ETFs, call \
 `get_history` with period 5y and interval 1mo and compute it from the closes, \
 which are adjusted for distributions: the year to date from the last close of \
 the previous year, one year, and three and five years annualised. A fund \

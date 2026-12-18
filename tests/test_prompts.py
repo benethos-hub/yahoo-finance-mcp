@@ -44,6 +44,7 @@ RESULT_KEYS = {
     "truncated": yahoo.get_history,
     "not_found": yahoo.get_quotes,
     "recommendation_trend": yahoo.get_recommendations,
+    "yearChange": yahoo.get_quote,
 }
 # A key of Yahoo's own that a tool passes through as it came, so it stands in
 # no source here. The tool's description names it instead.
@@ -162,6 +163,17 @@ def test_every_data_recipe_ends_with_the_rules(name):
     assert "A price with the currency GBp is in pence" in text
     assert "and GBP is pounds" in text
     assert "London listings are in pence" not in text
+
+
+def test_the_etf_profile_asks_for_a_fund_and_computes_the_one_year_return():
+    prompt = next(p for p in PROMPTS if p.name == "etf_profile")
+    [symbol] = prompt.arguments
+    assert symbol.description == (
+        "Yahoo ticker of a fund or ETF such as SPY, an ISIN, or a fund name."
+    )
+    text = _placeholders("etf_profile")
+    assert "The one-year return is never reported, so always compute it." in text
+    assert "`yearChange` of `get_quote` is the price alone without" in text
 
 
 def test_the_arguments_land_in_the_text():
