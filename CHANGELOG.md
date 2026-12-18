@@ -150,6 +150,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   sending the model to look up a symbol that was right. An unknown symbol
   keeps the advice to search.
 
+- `get_shares` answers an ETF, a fund, an index or a coin with the reason
+  that Yahoo keeps the series for single stocks only, as the other
+  single-stock tools do, instead of sending the model to look the symbol
+  up. Measured 2026-12-18 for SPY, VWCE.DE, VFIAX, BTC-USD and ^GSPC.
+
 ## [0.15.0] - 2026-12-17
 
 A minor release, because a tool schema changes: the `key` of

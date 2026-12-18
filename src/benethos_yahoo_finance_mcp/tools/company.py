@@ -139,7 +139,8 @@ def get_shares(
 
     Each point is a date and the reported shares outstanding. Only the most
     recent `limit` points are returned. Without `start` the series covers
-    the last 18 months, so pass one for anything older.
+    the last 18 months, so pass one for anything older. Equity-only: an ETF,
+    fund, index or crypto symbol answers with an error that says so.
     """
     return yahoo.get_shares(symbol, start=start, end=end, limit=limit)
 

@@ -24,7 +24,10 @@ them.
   `institutional_holders`, `mutualfund_holders`, `insider_purchases`,
   `insider_roster_holders`, `insider_transactions`, `sec_filings`, `calendar`,
   `ttm_income_stmt`, `ttm_cashflow`, `valuation`, `get_shares_full`, and
-  `income_stmt`, empty for SPY and EUNL.DE as well (measured 2026-11-09). The
+  `income_stmt`, empty for SPY and EUNL.DE as well (measured 2026-11-09).
+  `get_shares_full` was measured again on 2026-12-18, empty for SPY,
+  VWCE.DE, VFIAX, BTC-USD and ^GSPC, so `get_shares` answers them with that
+  reason too. The
   four EPS tables among them (`earnings_estimate`, `eps_trend`,
   `eps_revisions`, `earnings_history`) are read through their `get_*`
   methods, which take a `methodology` since yfinance 1.8.0, GAAP or

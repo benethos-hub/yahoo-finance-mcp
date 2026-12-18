@@ -56,6 +56,7 @@ EQUITY_ONLY = [
     ),
     ("get_calendar", FakeTicker(calendar={})),
     ("get_financials", FakeTicker(income_stmt=pd.DataFrame())),
+    ("get_shares", FakeTicker(shares_full=None)),
 ]
 
 

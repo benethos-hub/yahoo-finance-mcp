@@ -318,7 +318,9 @@ def get_shares(
     Each point is a date and the reported shares outstanding. ``start`` / ``end``
     (``YYYY-MM-DD``) optionally bound the range. Without ``start``, yfinance
     looks back 548 days (18 months) from ``end``, not over the whole history.
-    Only the most recent ``limit`` points are returned.
+    Only the most recent ``limit`` points are returned. Yahoo keeps the
+    series for single stocks only, so another kind without a range raises
+    SymbolNotFoundError with ``tickers.EQUITY_ONLY_REASON``.
     """
     limit = max(1, min(int(limit), SHARES_MAX))
     start, end = tickers.checked_range(start, end)
@@ -330,7 +332,7 @@ def get_shares(
         tickers.reachable(ticker, f"Failed to load shares for {symbol!r}")
         if start:
             raise tickers.empty_range(symbol, start, end)
-        raise SymbolNotFoundError(symbol)
+        raise SymbolNotFoundError(symbol, reason=tickers.EQUITY_ONLY_REASON)
 
     rows = series_to_records(series, value_key="shares", max_rows=limit)
     return {"symbol": tickers.normalize(symbol), "count": len(rows), "shares": rows}

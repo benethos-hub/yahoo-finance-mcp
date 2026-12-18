@@ -72,9 +72,9 @@ def test_get_options_no_options_explains_why(patch_ticker):
 
 def test_symbol_not_found_without_reason_keeps_the_search_advice(patch_ticker):
     """A genuinely unknown symbol must still be sent to `search`."""
-    patch_ticker(FakeTicker(shares_full=None))
+    patch_ticker(FakeTicker(info={"trailingPegRatio": None}))
     with pytest.raises(SymbolNotFoundError) as excinfo:
-        yahoo.get_shares("xyzq123")
+        yahoo.get_quote("xyzq123")
     assert "Use the 'search' tool to look it up" in str(excinfo.value)
     assert excinfo.value.reason is None
 

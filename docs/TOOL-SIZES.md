@@ -33,7 +33,7 @@ it, so the estimate gives the order of size and not the bill.
 | `get_dividends` | 524 | 957 | 239 |
 | `get_news` | 403 | 933 | 233 |
 | `get_calendar` | 489 | 920 | 230 |
-| `get_shares` | 249 | 1,126 | 282 |
+| `get_shares` | 335 | 1,213 | 303 |
 | `get_recommendations` | 500 | 942 | 236 |
 | `get_earnings` | 612 | 1,610 | 402 |
 | `get_estimates` | 445 | 1,327 | 332 |
@@ -48,7 +48,7 @@ it, so the estimate gives the order of size and not the bill.
 | `get_market` | 501 | 1,016 | 254 |
 | `screen` | 1,633 | 3,092 | 773 |
 | `server_status` | 358 | 713 | 178 |
-| **24 tools** | 11,915 | **27,308** | **6,827** |
+| **24 tools** | 12,001 | **27,395** | **6,849** |
 
 The 7 prompts add 2,504 characters in `prompts/list`.
 
