@@ -256,6 +256,21 @@ def test_a_browse_key_has_a_length_bound(server, tool):
     assert listed.input_schema["properties"]["key"]["maxLength"] == yahoo.KEY_MAX
 
 
+def _max_lengths(node) -> list[int]:
+    if isinstance(node, dict):
+        own = [node["maxLength"]] if "maxLength" in node else []
+        return own + [n for value in node.values() for n in _max_lengths(value)]
+    if isinstance(node, list):
+        return [n for value in node for n in _max_lengths(value)]
+    return []
+
+
+def test_every_text_of_the_screener_has_its_length_bound(server):
+    """The field, both forms of a text value and the sort, one constant."""
+    [listed] = [t for t in _list_tools(server) if t.name == "screen"]
+    assert _max_lengths(listed.input_schema) == [yahoo.SCREEN_TEXT_MAX] * 4
+
+
 # What a description must say, a phrase each, for the cases a model would
 # otherwise read wrong.
 SAYS = [

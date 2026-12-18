@@ -12,7 +12,7 @@ from ._base import register_tool
 if TYPE_CHECKING:  # pragma: no cover - imported for typing only
     from mcp.server.mcpserver import MCPServer
 
-_Text = Annotated[str, Field(max_length=64)]
+_Text = Annotated[str, Field(max_length=yahoo.SCREEN_TEXT_MAX)]
 # Strict, so a JSON true is refused instead of passing as 1.0. Whole numbers
 # still pass.
 _Number = StrictFloat
@@ -38,7 +38,11 @@ def screen(
         ),
     ],
     sort_by: Annotated[
-        str, Field(description="A numeric field or alias to sort by.", max_length=64)
+        str,
+        Field(
+            description="A numeric field or alias to sort by.",
+            max_length=yahoo.SCREEN_TEXT_MAX,
+        ),
     ] = "market_cap",
     sort_desc: Annotated[bool, Field(description="Largest first.")] = True,
     limit: Annotated[

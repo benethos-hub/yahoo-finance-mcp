@@ -302,6 +302,16 @@ def test_the_tool_takes_exactly_the_operators_this_module_knows():
     assert typing.get_args(op) == yahoo.SCREEN_OPERATORS
 
 
+def test_every_field_yfinance_lists_passes_the_tools_schema():
+    """The longest has 70 characters, past the 64 the schema once allowed."""
+    from benethos_yahoo_finance_mcp.tools.screener import ScreenFilter
+
+    names = [str(f) for group in EQUITY_SCREENER_FIELDS.values() for f in group]
+    assert max(len(name) for name in names) <= yahoo.SCREEN_TEXT_MAX
+    for name in names:
+        ScreenFilter(field=name, op="gt", value=1)
+
+
 def test_the_tool_description_names_every_alias():
     """In the list of aliases itself, where "beta" means the field."""
     import re
