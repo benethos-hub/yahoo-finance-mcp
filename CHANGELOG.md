@@ -6,6 +6,15 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- `get_company_info` returns `financialCurrency`, the currency the
+  statements are reported in, beside `currency`, the price's. For a
+  foreign listing they differ, TSM is priced in USD and reports in TWD.
+  The descriptions of `get_company_info` and `get_financials` say so, and
+  `asset_analysis` names both and leaves price to sales out where they
+  differ, instead of guessing from the scale.
+
 ### Changed
 
 - Lock refresh: `platformdirs` 4.16.0 (was 4.15.1), under `yfinance`,

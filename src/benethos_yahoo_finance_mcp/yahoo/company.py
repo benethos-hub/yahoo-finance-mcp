@@ -33,6 +33,7 @@ _COMPANY_INFO_FIELDS = (
     "quoteType",
     "exchange",
     "currency",
+    "financialCurrency",
     "sector",
     "industry",
     "country",

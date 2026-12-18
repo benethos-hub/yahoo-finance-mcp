@@ -402,6 +402,18 @@ def test_get_company_info_returns_curated_fields(patch_ticker):
     assert "irrelevant" not in info
 
 
+def test_get_company_info_names_the_currency_of_the_statements(patch_ticker):
+    # An invented foreign listing: priced in dollars, reporting in another.
+    patch_ticker(
+        FakeTicker(
+            info={"quoteType": "EQUITY", "currency": "USD", "financialCurrency": "TWD"}
+        )
+    )
+    info = yahoo.get_company_info("xmpl")
+    assert info["currency"] == "USD"
+    assert info["financialCurrency"] == "TWD"
+
+
 def test_get_company_info_empty_raises(patch_ticker):
     patch_ticker(FakeTicker(info={}))
     with pytest.raises(SymbolNotFoundError):

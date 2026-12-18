@@ -53,8 +53,9 @@ income statement as one small table, oldest year first.
 - Valuation. Name every P/E with its basis, trailing or forward. A negative or \
 missing P/E means a loss: write loss-making, never quote it as a multiple, and \
 give price to sales instead, the market cap divided by the last annual \
-revenue. A foreign listing can report its statements in another currency than \
-its price, so check the scale before dividing and say so when in doubt.
+revenue. `financialCurrency` of `get_company_info` is the currency of the \
+statements. When it differs from `currency`, name both and leave price to \
+sales out, since it would divide one currency by another.
 - Position. `lastPrice` against `fiftyDayAverage` and `twoHundredDayAverage` \
 of `get_quote`, in one sentence, and the deepest drawdown of the year from \
 the closes of `get_history`.
