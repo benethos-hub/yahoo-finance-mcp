@@ -15,7 +15,8 @@ if TYPE_CHECKING:  # pragma: no cover - imported for typing only
 _PERIOD_DESC = (
     "Look-back window: "
     + ", ".join(yahoo.PERIODS)
-    + ", or any count of d, wk, mo or y such as 7mo. Ignored when 'start' is given."
+    + ", or any count of d, wk, mo or y of at most "
+    + f"{yahoo.PERIOD_YEARS_MAX} years, such as 7mo. Ignored when 'start' is given."
 )
 _INTERVAL_DESC = (
     "Bar size. One of: "
