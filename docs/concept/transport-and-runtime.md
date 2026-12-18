@@ -36,7 +36,9 @@ Part of the [concept](../CONCEPT.md): section 4.
   - **Levels.** ERROR only from the SDK, with a traceback, for an exception
     that is not a `ToolError`. WARNING for a tool call that raised, a Yahoo
     rate limit, arguments a schema refused, a cache file that failed, an
-    unguarded port, a token under stdio, an unusable setting. INFO for
+    unguarded port, a token under stdio, an unusable setting, a start on
+    `sse`, a yfinance constant that is missing, and an exception nobody
+    planned for while asking Yahoo, the one WARNING with a traceback. INFO for
     startup, the cache state, one line per tool call and a stop by Ctrl+C.
     DEBUG for every answered HTTP request.
   - **Ctrl+C.** uvicorn shuts down cleanly and then raises the interrupt
@@ -81,18 +83,20 @@ Part of the [concept](../CONCEPT.md): section 4.
     already said "not found" in its own line. What yfinance raises still
     reaches the log through that line, and an unexpected exception through
     `wrap_upstream` with its traceback. `wrap_upstream` hands the model the
-    text of yfinance's own exceptions only. A network error is named by
-    class, since its text can carry the URL with Yahoo's crumb, and anything
-    else by class as well.
+    text of yfinance's own exceptions only. An HTTP error status is named
+    by its number, the page Yahoo serves while it is down as an outage, a
+    network error by its class, since its text can carry the URL with
+    Yahoo's crumb, and anything else by class as well.
   - **Python warnings** go to stderr as Python prints them, outside the
     line format.
 - **CLI flags:** `--version`, `--transport`, `--host` (default 127.0.0.1), `--port`
-  (default 8000, 1-65535, checked once an HTTP transport binds it), `--path`
+  (default 8000, 1-65535, checked when the transport is an HTTP one), `--path`
   (default `/mcp`, `/sse` for sse), `--allowed-hosts`, `--allowed-origins`,
   `--log-level`, and the cache flags `--cache`/`--no-cache`, `--cache-dir`,
   `--cache-max-entries <N>`, `--cache-ttl <NAME>=<SECONDS>` (see §8a).
-  Host/port/path/allow-list apply to the HTTP transports only. For stdio they
-  are ignored.
+  Host, port, path and the allow-lists serve the HTTP transports only. stdio
+  does not use them, though a path or an origin of the wrong shape stops it
+  all the same.
 - **Environment:** every CLI flag has an env-var equivalent (CLI > env >
   default): `YF_MCP_TRANSPORT`, `YF_MCP_HOST`, `YF_MCP_PORT`, `YF_MCP_PATH`,
   `YF_MCP_ALLOWED_HOSTS`, `YF_MCP_ALLOWED_ORIGINS`, `YF_MCP_LOG_LEVEL`, and the
@@ -103,7 +107,12 @@ Part of the [concept](../CONCEPT.md): section 4.
   are read once, by `settings.load_settings`. A value that cannot be used
   falls back to its default with a warning in the log, and so does a
   `YF_MCP_CACHE_TTL_<NAME>` whose name is no cached kind of data, which is
-  then not used at all. A flag value that cannot be used is a usage error. The port is the exception: a value that
+  then not used at all. A flag value that cannot be used is a usage error.
+  Some values stop every start, stdio included: a path without a leading
+  `/`, an origin that is not `scheme://host[:port]`, since an allow-list
+  ignored would turn the guard off for an exposed bind, and a cache that is
+  on without a home directory to keep it in. The port is the other
+  exception: a value that
   is no whole number from 1 to 65535, from the flag or the environment,
   stops an HTTP start as a usage error, since a server that silently moved
   to 8000 would listen on the wrong port while the image's healthcheck, which
@@ -141,7 +150,8 @@ Part of the [concept](../CONCEPT.md): section 4.
   `127.0.0.2` say, which got 421 before, a name together with its
   addresses. An
   exposed bind accepts any `Host` unless `--allowed-hosts` /
-  `--allowed-origins` narrow it (mismatches get HTTP 421). Either list is
+  `--allowed-origins` narrow it (a `Host` that does not match gets HTTP
+  421, an `Origin` that does not match 403). Either list is
   derived from the other when only one is given. stdio has no HTTP
   surface and is handed no transport options at all. The image sets
   `YF_MCP_ALLOWED_HOSTS` to the loopback names and the compose service name,
@@ -151,7 +161,7 @@ Part of the [concept](../CONCEPT.md): section 4.
   address the container is reached by has to be added, or it gets 421.
   Production appends `YAHOO_FINANCE_MCP_DOMAIN` when it is set, the name
   clients use through Caddy (see Deployment), which would otherwise get 421.
-  `tests/test_cli.py` holds it to that.
+  `tests/test_transport.py` holds it to that.
   The SSE app answers each request once. The SDK's SSE endpoint returns an
   empty response after its stream ends, and when the server stops with a
   stream still open, uvicorn refused that second answer with a traceback
