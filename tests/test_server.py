@@ -60,6 +60,14 @@ def test_every_tool_has_a_description(server):
         assert tool.description and tool.description.strip(), tool.name
 
 
+def test_every_description_goes_out_without_the_docstring_indentation(server):
+    """Before Python 3.13 a docstring keeps the indentation of each line
+    after the first, and 3.13 on keeps the line end before the closing
+    quotes. The description is the same text on every version."""
+    for tool in _list_tools(server):
+        assert tool.description == inspect.cleandoc(tool.description), tool.name
+
+
 def test_every_parameter_has_a_description(server):
     for tool in _list_tools(server):
         props = (tool.input_schema or {}).get("properties", {})

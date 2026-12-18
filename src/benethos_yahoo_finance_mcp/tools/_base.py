@@ -6,6 +6,7 @@ every tool carries and wraps it so each call writes its one line to the log.
 
 from __future__ import annotations
 
+import inspect
 import time
 from collections.abc import Callable
 from functools import wraps
@@ -62,7 +63,14 @@ def register_tool(server: MCPServer, tool: Callable[..., Any], title: str) -> No
     The title is what a client shows a person in place of the name. It is
     for display only, the model reads the name and the description.
     """
-    server.add_tool(_logged(tool), title=title, annotations=READ_ONLY)
+    # The SDK takes the docstring as it stands, and before Python 3.13 that
+    # keeps the indentation of every line after the first.
+    server.add_tool(
+        _logged(tool),
+        title=title,
+        description=inspect.cleandoc(tool.__doc__ or ""),
+        annotations=READ_ONLY,
+    )
 
 
 def _logged(tool: Callable[..., Any]) -> Callable[..., Any]:
