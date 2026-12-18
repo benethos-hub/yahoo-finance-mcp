@@ -6,6 +6,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-18
+
 ### Added
 
 - `get_company_info` returns `financialCurrency`, the currency the
@@ -3250,7 +3252,8 @@ First public release.
   (~90%), wired into CI; Dependabot for pip and GitHub Actions updates.
 - Unit test suite (yfinance mocked, offline) and GitHub Actions CI.
 
-[Unreleased]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.15.0...HEAD
+[Unreleased]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.16.0...HEAD
+[0.16.0]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.14.5...v0.15.0
 [0.14.5]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.14.4...v0.14.5
 [0.14.4]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.14.3...v0.14.4

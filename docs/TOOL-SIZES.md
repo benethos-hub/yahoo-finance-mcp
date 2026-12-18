@@ -76,27 +76,27 @@ reaches the model is up to the client. Claude Desktop hands it the text.
 | Tool | Call | Characters | Tokens, estimated |
 |------|------|-----------:|------------------:|
 | `search` | query "Microsoft" | 742 | 186 |
-| `get_quote` | MSFT | 334 | 84 |
-| `get_quotes` | MSFT, AAPL, SAP.DE, VWCE.DE, BTC-USD | 809 | 202 |
-| `get_history` | MSFT | 4,043 | 1,011 |
-| `get_history` | MSFT, period 1y | 47,754 | 11,938 |
-| `get_company_info` | MSFT | 2,534 | 634 |
+| `get_quote` | MSFT | 333 | 83 |
+| `get_quotes` | MSFT, AAPL, SAP.DE, VWCE.DE, BTC-USD | 807 | 202 |
+| `get_history` | MSFT | 4,018 | 1,004 |
+| `get_history` | MSFT, period 1y | 47,738 | 11,934 |
+| `get_company_info` | MSFT | 2,535 | 634 |
 | `get_financials` | MSFT | 6,639 | 1,660 |
 | `get_dividends` | KO | 14,171 | 3,543 |
-| `get_news` | MSFT | 5,711 | 1,428 |
+| `get_news` | MSFT | 4,837 | 1,209 |
 | `get_calendar` | MSFT | 309 | 77 |
 | `get_shares` | MSFT | 2,889 | 722 |
-| `get_recommendations` | MSFT | 426 | 106 |
+| `get_recommendations` | MSFT | 427 | 107 |
 | `get_earnings` | MSFT | 1,908 | 477 |
 | `get_estimates` | MSFT | 2,838 | 710 |
-| `get_upgrades_downgrades` | MSFT | 9,629 | 2,407 |
+| `get_upgrades_downgrades` | MSFT | 9,630 | 2,408 |
 | `get_holders` | MSFT | 3,783 | 946 |
 | `get_insider_activity` | MSFT | 13,862 | 3,466 |
 | `get_sec_filings` | MSFT | 9,369 | 2,342 |
 | `get_options` | MSFT, no expiration | 332 | 83 |
 | `get_fund_data` | SPY | 1,811 | 453 |
-| `get_sector` | technology | 5,135 | 1,284 |
-| `get_industry` | semiconductors | 4,193 | 1,048 |
-| `get_market` | US | 1,864 | 466 |
-| `screen` | region us, dividend yield 3 to 4 | 7,433 | 1,858 |
+| `get_sector` | technology | 5,146 | 1,286 |
+| `get_industry` | semiconductors | 4,199 | 1,050 |
+| `get_market` | US | 2,295 | 574 |
+| `screen` | region us, dividend yield 3 to 4 | 7,440 | 1,860 |
 | `server_status` | no arguments | 109 | 27 |
