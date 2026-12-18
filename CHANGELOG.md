@@ -60,8 +60,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   close a year earlier from the unadjusted daily history, the one figure
   the server computes itself, since Yahoo's own 52-week change carried
   the wrong sign for EURUSD=X and GBPUSD=X. It costs `get_quote` one
-  request more. A quote now needs three requests a symbol where it needed
-  four to eight, six symbols in `get_quotes` 18 instead of 37.
+  request more. The profile costs three requests a symbol where
+  `fast_info` cost four to eight, so `get_quote` needs four and six symbols
+  in `get_quotes` 18 instead of 37.
 - The descriptions of `get_quote` and `get_quotes` no longer send a model
   to `get_company_info` for a coin's market cap, which both now carry.
   `get_quote` says that `yearChange` is a fraction against the close a year
