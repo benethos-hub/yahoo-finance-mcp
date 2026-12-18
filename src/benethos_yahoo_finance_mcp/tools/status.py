@@ -11,6 +11,7 @@ a rate limit. Never a request of its own.
 
 from __future__ import annotations
 
+import inspect
 import sys
 import time
 from importlib.metadata import PackageNotFoundError, version
@@ -77,6 +78,7 @@ def register(server: MCPServer, transport: str) -> None:
     server.add_tool(
         server_status,
         title="Server status",
+        description=inspect.cleandoc(server_status.__doc__ or ""),
         annotations=_HINTS,
         structured_output=False,
     )

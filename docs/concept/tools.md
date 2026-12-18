@@ -70,3 +70,6 @@ a precise input schema. Closed sets such as the valid `interval` or
 names the set. The listing goes out without the `title` keys pydantic puts on
 every argument model and field (`_Server.list_tools` strips them), since a
 client shows the tool's own title and the model reads descriptions.
+The description is the docstring without its indentation and its last line
+end, the same text on every Python version. The SDK would take the
+docstring as it stands, which keeps the indentation before Python 3.13.

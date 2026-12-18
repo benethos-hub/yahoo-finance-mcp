@@ -118,6 +118,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   VUSA.L in GBP and CSPX.L and VUSD.L in USD, and a model that followed
   the rule divided them by 100. The rule now goes by the currency: GBp is
   pence, GBP is pounds.
+- A tool's description went out with the indentation of its docstring on
+  Python 3.11 and 3.12, four spaces before every line after the first, and
+  with a line end on every version. The SDK takes the docstring as it
+  stands, and only Python 3.13 and later remove the indentation. The 24
+  definitions were 812 characters longer on 3.11 than they are now and 48
+  longer on 3.15. Every description is now the docstring without either,
+  the same text on every version. The image runs on 3.15.
 
 ## [0.15.0] - 2026-12-17
 
