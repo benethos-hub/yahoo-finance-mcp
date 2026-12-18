@@ -60,7 +60,7 @@ src/benethos_yahoo_finance_mcp/
     lifecycle.py  #   the lines: starting, the guard, settings ignored
     calls.py      #   the lines: one per tool call, arguments refused
     cache.py      #   the lines: the result cache's state and failures
-    upstream.py   #   the lines: rate limits, a missing constant
+    upstream.py   #   the lines: rate limits, an unexpected error, a missing constant
   transport/      # stdio.py, http.py (start lines, Host allow-list + optional bearer guard, one answer per SSE request)
   errors.py       # ToolError / SymbolNotFoundError / RateLimitError
   py.typed        # PEP 561 marker, without it the annotations reach nobody
@@ -122,13 +122,16 @@ number of tools or prompts than the server has.
 Keep the layers separate: **tools stay thin** and hand their arguments to the
 yahoo function of the same name. Put any new yfinance call in `yahoo/`, never
 in a tool. `tests/test_layers.py` holds the import table (which unit imports
-which, checked in both directions), so a new module needs a line there and a
-new or dropped import changes its row. The same file pins every library to
-its one home module and keeps the environment out of every module but
+which, checked in both directions), so a new top-level module or package
+needs a line there and a new or dropped import changes its row. The same
+file names, for every library, the units that may import it
+(`LIBRARY_HOMES`) and which of them import it for the type checker only
+(`TYPING_ONLY`), and keeps the environment out of every module but
 `settings.py`, `NO_COLOR` in `logbook/formats.py` excepted. Packages are entered only through their `__init__.py`, so a
 new public name goes into its `__all__`. Inside a package a module imports only
 the package's shared modules, `_base` in `tools/` and `prompts/`, `tickers` in
-`yahoo/`, and the table `SHARED` in `tests/test_layers.py` names them.
+`yahoo/`, `_describe`, `access` and `formats` in `logbook/`, none in
+`transport/`, and the table `SHARED` in `tests/test_layers.py` names them.
 
 **Logging goes through `logbook/`.** No other module imports `logging`. A new
 line is a function in `logbook/lifecycle.py`, `calls.py`, `cache.py` or
@@ -149,8 +152,12 @@ exception to `settings.py` being the only module that does.
    and other errors keep context. An exception that means "no such data for
    this symbol" goes in its `not_found=` and becomes a `SymbolNotFoundError`.
    Get the ticker with `tickers.get_ticker`,
-   called through the module so the tests' one patch reaches it. Raise
-   `SymbolNotFoundError(symbol)` on empty results, and echo the symbol as
+   called through the module so the tests' one patch reaches it. On an
+   empty result call `tickers.reachable(ticker, message)` first, which
+   raises when Yahoo is down or answered with an HTTP error status, and only
+   then raise `SymbolNotFoundError(symbol)`, with a `reason=` such as
+   `tickers.EQUITY_ONLY_REASON` where the symbol is right but carries no
+   such data. Echo the symbol as
    `tickers.normalize(symbol)`. Decorate the function with
    `@cache.cached("<category>")` and add that category with a TTL to
    `settings.DEFAULT_TTLS` (the cache is opt-in, and the decorator is a no-op
@@ -255,8 +262,8 @@ Commands use uv (recommended). The venv interpreter forms
 
 **The gates above do not cover a `yfinance` upgrade.** The unit tests mock
 yfinance completely and stay green through any change in its behaviour, field
-names or response shapes, and the `fresh-install` CI job only catches import
-errors. Bump it on its own, run `tests/smoke.py` **before** the bump as a
+names or response shapes, and the `fresh-install` CI job only catches errors
+at import, registration and start. Bump it on its own, run `tests/smoke.py` **before** the bump as a
 baseline and again afterwards, and compare the sections. It exits with 1 when a
 section or one of its lists comes back empty, but a wrong value still passes, and
 with 3 when Yahoo rate-limits the run, does not answer in time or serves its
@@ -264,8 +271,8 @@ outage page.
 Without the baseline a green run afterwards cannot be told apart from Yahoo
 simply having a good day.
 
-**They do not cover an `mcp` upgrade either.** The suite stops at the yahoo
-package and never travels through the SDK, so a change in the layer between the tools
+**They do not cover an `mcp` upgrade either.** Most of the suite stops at the
+yahoo package and never travels through the SDK, so a change in the layer between the tools
 and the client passes every gate. Version 2.1.0 did exactly that: it began
 forwarding a tool's error text only for exceptions deriving from the SDK's own
 `ToolError`, and the messages here reached the model as

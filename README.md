@@ -351,7 +351,7 @@ itself.
 
 ## Symbol resolution
 
-All `get_*` tools expect a Yahoo Finance **symbol**. Both a ticker (`AAPL`,
+Every tool that takes a symbol expects a Yahoo Finance **symbol**. Both a ticker (`AAPL`,
 `SAP.DE`) and a plain ISIN (`US0378331005`) work. An ISIN is resolved by
 `yfinance` itself: anything shaped like one is looked up through Yahoo's search
 the moment the ticker object is created, and the ticker found stands in for it
@@ -737,7 +737,8 @@ transport (`streamable-http`, or the deprecated `sse`). **Docker is the
 simplest way.**
 
 Every option has both a CLI flag and an environment variable (handy for
-containers), with one deliberate exception noted below. Precedence is
+containers), with one deliberate exception noted below. `--version` is no
+setting and has none. Precedence is
 **CLI > environment > default** (`--help` lists the flags):
 
 | Flag | Env var | Default | Description |
@@ -746,7 +747,7 @@ containers), with one deliberate exception noted below. Precedence is
 | `--transport` | `YF_MCP_TRANSPORT` | `stdio` | `stdio`, `streamable-http`, or `sse` (deprecated, see [Compatible clients](#compatible-clients)). |
 | `--host` | `YF_MCP_HOST` | `127.0.0.1` | Bind host for HTTP transports (`0.0.0.0` for remote). |
 | `--port` | `YF_MCP_PORT` | `8000` | Port for HTTP transports, 1 to 65535. Anything else stops an HTTP start, from the flag and from the variable alike. |
-| `--path` | `YF_MCP_PATH` | `/mcp` (`/sse` for sse) | URL path for HTTP transports. |
+| `--path` | `YF_MCP_PATH` | `/mcp` (`/sse` for sse) | URL path for HTTP transports, starting with `/`. Anything else stops the start. |
 | _(none)_ | `YF_MCP_BEARER_TOKEN` | unset | Require this bearer token on every HTTP request. Environment only, deliberately: an argument is visible in the process list. |
 | `--allowed-hosts` | `YF_MCP_ALLOWED_HOSTS` | see below, or derived from origins | Comma-separated `Host` header allow-list for the DNS-rebinding guard. |
 | `--allowed-origins` | `YF_MCP_ALLOWED_ORIGINS` | derived from hosts | Comma-separated `Origin` header allow-list. |
@@ -792,10 +793,14 @@ line is plain text.
 > with real authentication in front.
 
 > **`Host` header / DNS-rebinding guard.** The MCP HTTP transport validates the
-> `Host` header. A **localhost** bind keeps a protective allow-list:
-> `localhost`, `127.0.0.1`, `[::1]` and the bound address itself, each with
-> and without a port, since a client of port 80 sends none. An **exposed**
-> bind (`0.0.0.0`) accepts any `Host` by default, so containers and other
+> `Host` header. A bind that stays on this machine keeps a protective
+> allow-list: `localhost`, `127.0.0.1`, `[::1]` and the bound host itself,
+> each with and without a port, since a client of port 80 sends none. A name
+> counts as such a bind when every address it resolves to is a loopback
+> address, the machine's own name on Debian for instance, and the list then
+> holds the name and those addresses. An **exposed** bind (`0.0.0.0`, or a
+> name with an address off this machine or with none) accepts any `Host` by
+> default, so containers and other
 > hosts can reach it out of the box. To lock
 > it down again, set `--allowed-hosts` (e.g. `benethos-yahoo-finance-mcp:8000`) — clients
 > whose `Host` is not on the list then get **HTTP 421**. `--allowed-origins`
@@ -829,8 +834,10 @@ The image carries the name of the PyPI distribution, and every release from
 0.4.0 on is available under it. Its earlier name,
 `ghcr.io/benethos-hub/yahoo-finance-mcp`, gets no releases since 0.8.0.
 
-The image hosts the server over the streamable-HTTP transport. The stdio
-transport is for local subprocess use and is not what you containerize.
+The image serves the streamable-HTTP transport by default. Started with
+`docker run -i` and `--transport stdio` it speaks stdio as well, which is how
+a client that installs from the MCP Registry runs it, see
+[Other ways to install](#other-ways-to-install).
 Dependencies are installed reproducibly from `uv.lock` via uv, and the base
 images are pinned by digest, so a rebuild of the same commit gets the same
 bytes.

@@ -13,16 +13,19 @@ Part of the [concept](../CONCEPT.md): section 9.
     `yahoo.tickers.wrap_upstream`).
 - All upstream exceptions are normalized through `wrap_upstream`: a rate
   limit becomes `RateLimitError`, yfinance's own exceptions keep their text
-  behind the operation's message, and a network error or anything unexpected
-  is named by class only (§4 says why).
+  behind the operation's message, an HTTP error status is named by its
+  number ("Yahoo answered HTTP 401."), the page Yahoo serves while it is
+  down as an outage, and a network error or anything unexpected is named
+  by class only (§4 says why).
   The yahoo functions run their yfinance calls inside the
   `tickers.upstream(message)` context manager, which does exactly that. Its
   `not_found=` names the exceptions that mean the symbol simply has no such
   data, yfinance's `YFDataException` for the fund data of a stock say, and
   those become a `SymbolNotFoundError` instead, a rate limit excepted.
   `not_found_reason=` gives such an error its reason in place of the advice
-  to look the symbol up, as `get_fund_data` does for a stock, while the 404
-  its route answers an unknown symbol with keeps the advice. The
+  to look the symbol up, as `get_fund_data` does for a stock, while
+  `not_found_status=404`, the status its route answers an unknown symbol
+  with, keeps the advice. The
   `Ticker` constructor is
   covered as well: an ISIN-shaped string Yahoo cannot resolve raises there
   and becomes a `SymbolNotFoundError`, and in `get_quotes` such a symbol is

@@ -33,7 +33,9 @@ profile and fundamentals (financial statements incl. trailing-twelve-month),
 dividends and splits, shares outstanding, news, analyst recommendations,
 estimates and rating changes, earnings, holders and insider activity, SEC
 filings, the corporate calendar, options chains, fund/ETF profiles,
-sector/industry browsing, and symbol lookup by name / ticker / ISIN. Seven
+sector/industry browsing, a market's trading status and index summary, a
+stock screener, symbol lookup by name / ticker / ISIN, and the server's own
+status. Seven
 prompts chain these tools into recipes a person picks in the client (§7a).
 
 **Out of scope (non-goals):** placing trades, real-time streaming, portfolio
