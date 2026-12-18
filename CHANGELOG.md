@@ -50,6 +50,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `get_quote` that a price in pence goes with a market cap in pounds. The
   `asset_analysis` prompt drops the `get_company_info` call for a coin and
   divides a price in pence by 100 before it derives the share count.
+- The description of `get_dividends` says when to use it, what a row
+  holds, which tool has the next dates and the current yield, and that it
+  returns the most recent 250 dividends and splits. It was one sentence,
+  and a long payer such as O came back with 250 of 385 dividends without a
+  word.
 - yfinance 1.9.0 (was 1.8.0), with the window raised to `~=1.9.0`. It
   reaches the container image, the pinned Claude Desktop bundle and an
   installation from the index. The income statement of `get_financials`

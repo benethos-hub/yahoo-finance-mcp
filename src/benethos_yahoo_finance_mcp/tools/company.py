@@ -57,7 +57,16 @@ def get_financials(
 
 
 def get_dividends(symbol: Symbol) -> dict[str, Any]:
-    """Get the dividend and stock-split history for a Yahoo symbol."""
+    """Get the dividend and stock-split history for a Yahoo symbol.
+
+    Use it for what was paid and when. Each dividend is dated by its ex-date,
+    with the amount per share in the instrument's currency, restated for later
+    splits, and each split has its ratio. For the next ex-dividend and pay date
+    use `get_calendar`, for the current yield `get_company_info`. Returns the
+    most recent 250 of each, oldest first. An instrument that never paid
+    answers with empty lists, which is no error. Funds and ETFs list their
+    distributions here too.
+    """
     return yahoo.get_dividends(symbol)
 
 
