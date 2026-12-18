@@ -25,7 +25,7 @@ Symbol = Annotated[
 
 # The first step of most recipes, with {what} the argument it is about.
 RESOLVE = (
-    "If {what} is a company name rather than a ticker or an ISIN, resolve it with "
+    "If {what} is a name rather than a ticker or an ISIN, resolve it with "
     "`search` first and use the symbol it returns. Tickers and ISINs go to every "
     "tool as they are."
 )

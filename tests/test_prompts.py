@@ -337,6 +337,13 @@ def test_the_etf_profile_tells_a_distributing_fund_from_an_accumulating_one():
     assert unchanged in text
 
 
+def test_the_etf_profile_resolves_a_name_and_not_a_company():
+    """A fund has a name, no company, so the first step says a name."""
+    text = _placeholders("etf_profile")
+    assert "is a name rather than a ticker" in text
+    assert "company name" not in text
+
+
 def test_a_missing_required_argument_is_refused():
     with pytest.raises(MCPError) as refused:
         asyncio.run(SERVER.get_prompt("asset_analysis", {}))

@@ -49,7 +49,10 @@ def test_every_registered_tool_has_a_measured_answer():
     answers = DOC.split("## What an answer costs", 1)[1]
     names = {t.name for t in asyncio.run(mcp.list_tools())}
     measured = set(re.findall(r"^\| `([a-z_]+)` \|", answers, flags=re.MULTILINE))
-    assert measured == names
+    assert measured == names, (
+        "add a call to SIZE_CALLS in tests/smoke.py and a row to the answer "
+        "table here, measured by the last section of uv run python tests/smoke.py"
+    )
 
 
 def test_the_tokens_are_the_estimate_and_said_to_be_one():

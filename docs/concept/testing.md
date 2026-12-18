@@ -34,7 +34,9 @@ Part of the [concept](../CONCEPT.md): section 10.
   changelog excepted (each link and anchor leads somewhere, a document in
   `docs/` is named in capitals, each part of the concept names its document
   and leads back, and the overview lists every part with its sections, each
-  number once), `test_server_json.py` on the MCP Registry
+  number once, the bounds in the tool table of §7 are the schemas', and
+  every count of tools and prompts the prose states is the server's),
+  `test_server_json.py` on the MCP Registry
   entry, `test_mcpb.py` on the Claude Desktop bundle,
   `test_publish_workflow.py` on the release workflow's wiring (which job
   calls which of the organisation's actions, with what, on which event and
@@ -51,6 +53,10 @@ Part of the [concept](../CONCEPT.md): section 10.
   e-mail address on a domain not reserved for examples and on a path of a
   machine or a user, so CI holds what the hook holds on a clone that
   enabled it. `test_pre_commit.py` runs the hook itself on the same lines.
+  `tests/repo_helpers.py` reads the repository's own files the way several
+  tests need them, a job cut out of a workflow and a script loaded as a
+  module, and `test_repo_helpers.py` checks its workflow reader,
+  `workflow_job`.
   `test_tool_sizes.py` holds the table of tool sizes in
   `docs/TOOL-SIZES.md` and the total in the README to what
   `scripts/sync_tool_sizes.py` would write from the server. It runs in the whole matrix, in `lowest-versions` and in the
@@ -91,11 +97,14 @@ Part of the [concept](../CONCEPT.md): section 10.
   outage page ("Will be right back"), which `test_smoke.py` holds. Any other
   failure to reach Yahoo, a refused connection, a broken TLS handshake or a
   page other than the outage page, can come from a new version of `curl_cffi`
-  or `certifi` and still ends the run with 1.
+  or `certifi` and still ends the run with 1. After a run with a verdict it
+  prints the characters of each tool's answer through the server, for
+  `docs/TOOL-SIZES.md`, a measurement that changes no exit code.
 - Quality gates: ruff (lint + format), mypy (type check), and a coverage floor
   of 80% (the badge in the README shows the current figure). mypy reads
   `src/`, the bundle scripts in `.github/publish/mcpb/`, which run in CI and
-  at every release, and the two checks of the docker job in `containers/`.
+  at every release, the two checks of the docker job in `containers/`, and
+  the tool-size script in `scripts/`.
 - **What the gates cannot see.** The suite mocks yfinance and stops at
   the yahoo package, so a behaviour change in either boundary passes every gate. For
   `yfinance` the answer is `tests/smoke.py` run before and after a bump, with a

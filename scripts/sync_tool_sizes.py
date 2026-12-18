@@ -3,7 +3,9 @@
 Every client loads the definitions of all tools in every session, whether it
 calls a tool or not. This counts each one as the server sends it in
 ``tools/list`` and writes the table between the two markers in
-docs/TOOL-SIZES.md, and the total into the README:
+docs/TOOL-SIZES.md, with the prompts' total in ``prompts/list`` below it, and
+the total of the tools into the README. A new or changed tool, or a prompt's
+new name, title, description or argument, needs it run again:
 
     uv run python scripts/sync_tool_sizes.py
 
