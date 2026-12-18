@@ -79,7 +79,9 @@ def test_syncing_touches_nothing_but_the_table_and_the_total(tmp_path):
         "The 3 tool definitions come to 9 characters, about 2 tokens", README
     )
     readme.write_text(stale, encoding="utf-8")
-    assert SYNC.write(doc, readme, mcp) is True
+    first = SYNC.write(doc, readme, mcp)
+    assert first is True
     assert doc.read_text(encoding="utf-8") == DOC
     assert readme.read_text(encoding="utf-8") == README
-    assert SYNC.write(doc, readme, mcp) is False
+    second = SYNC.write(doc, readme, mcp)
+    assert second is False
