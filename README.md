@@ -186,10 +186,13 @@ the tools. Replace the bracketed placeholders with concrete values.
 - "Which version of the Yahoo Finance server is running, and did its last
   request reach Yahoo?"
 
-> **The server computes nothing itself.** It passes through what Yahoo returns,
-> which already includes derived figures such as moving averages, P/E, beta and
-> dividend yield. Anything Yahoo does not carry — RSI, MACD, drawdown,
-> sentiment, total return — the model works out from the raw series.
+> **The server computes nothing itself, with one exception.** It passes through
+> what Yahoo returns, which already includes derived figures such as moving
+> averages, P/E, beta and dividend yield. Anything Yahoo does not carry — RSI,
+> MACD, drawdown, sentiment, total return — the model works out from the raw
+> series. The exception is `yearChange` of `get_quote`, the last price against
+> the close a year earlier from the daily history, since Yahoo's own 52-week
+> change carries the wrong sign for some currency pairs.
 
 ### Built-in prompts
 

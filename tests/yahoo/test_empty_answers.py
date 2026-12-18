@@ -65,24 +65,16 @@ def test_an_etf_is_not_sent_to_the_search_tool(patch_ticker, tool, fake):
     assert "look it up by name" not in str(info.value)
 
 
-class _Fast:
-    """A fast_info whose every field fails the way ``errors`` says."""
-
-    def __init__(self, errors: dict[str, Exception]) -> None:
-        self.errors = errors
-
-    def get(self, field: str):
-        if field in self.errors:
-            raise self.errors[field]
-        return None
-
-
 def test_an_unreachable_yahoo_is_not_an_unknown_symbol(patch_ticker):
-    """Measured with a dead proxy: a ConnectionError among the fields."""
+    """Measured offline: ``info`` raises curl_cffi's ConnectionError."""
     from curl_cffi.requests.exceptions import ConnectionError as CurlConnectionError
 
-    fast = _Fast({"lastPrice": KeyError("x"), "open": CurlConnectionError("down")})
-    patch_ticker(FakeTicker(fast_info=fast))
+    class Unreachable(FakeTicker):
+        @property
+        def info(self):
+            raise CurlConnectionError("down")
+
+    patch_ticker(Unreachable())
     with pytest.raises(ToolError) as info:
         yahoo.get_quote("MSFT")
     assert not isinstance(info.value, SymbolNotFoundError)
@@ -90,9 +82,8 @@ def test_an_unreachable_yahoo_is_not_an_unknown_symbol(patch_ticker):
 
 
 def test_an_unknown_symbol_still_is_one(patch_ticker):
-    """Measured: an unknown symbol raises KeyError for some fields, nothing else."""
-    fast = _Fast({"lastPrice": KeyError("x"), "open": KeyError("y")})
-    patch_ticker(FakeTicker(fast_info=fast))
+    """Measured: an unknown symbol's info holds trailingPegRatio and nothing else."""
+    patch_ticker(FakeTicker(info={"trailingPegRatio": None}))
     with pytest.raises(SymbolNotFoundError):
         yahoo.get_quote("NOPE")
 
@@ -101,7 +92,7 @@ def test_one_failed_lookup_does_not_cost_the_batch(monkeypatch):
     def lookup(symbol):
         if symbol == "BAD":
             raise ToolError("Failed to resolve 'BAD': unexpected TypeError.")
-        return FakeTicker(fast_info={"lastPrice": 1.0})
+        return FakeTicker(info={"regularMarketPrice": 1.0})
 
     monkeypatch.setattr(tickers, "get_ticker", lookup)
     out = yahoo.get_quotes(["AAPL", "BAD"])

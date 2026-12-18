@@ -13,24 +13,24 @@ from ..errors import RateLimitError, SymbolNotFoundError, ToolError
 from ..formatting import MAX_ROWS, dataframe_to_records, to_jsonable
 from . import tickers
 
-# Fields surfaced from Ticker.fast_info for get_quote.
-_QUOTE_FAST_FIELDS = (
-    "currency",
-    "exchange",
-    "quoteType",
-    "lastPrice",
-    "previousClose",
-    "open",
-    "dayHigh",
-    "dayLow",
-    "lastVolume",
-    "marketCap",
-    "fiftyDayAverage",
-    "twoHundredDayAverage",
-    "yearHigh",
-    "yearLow",
-    "yearChange",
-)
+# The fields of get_quote, each with the key of Ticker.info it is read from.
+# yearChange is the one field not read there, see _year_change.
+_QUOTE_FIELDS = {
+    "currency": "currency",
+    "exchange": "exchange",
+    "quoteType": "quoteType",
+    "lastPrice": "regularMarketPrice",
+    "previousClose": "regularMarketPreviousClose",
+    "open": "regularMarketOpen",
+    "dayHigh": "regularMarketDayHigh",
+    "dayLow": "regularMarketDayLow",
+    "lastVolume": "regularMarketVolume",
+    "marketCap": "marketCap",
+    "fiftyDayAverage": "fiftyDayAverage",
+    "twoHundredDayAverage": "twoHundredDayAverage",
+    "yearHigh": "fiftyTwoWeekHigh",
+    "yearLow": "fiftyTwoWeekLow",
+}
 
 # The most matches a search returns.
 SEARCH_MAX = 25
@@ -76,74 +76,66 @@ def search(query: str, *, limit: int = 8) -> list[dict[str, Any]]:
 def get_quote(symbol: str) -> dict[str, Any]:
     """Return the current quote and key intraday figures for ``symbol``."""
     ticker = tickers.get_ticker(symbol)
-    with tickers.upstream(f"Failed to load quote for {symbol!r}"):
-        fast = ticker.fast_info
+    message = f"Failed to load quote for {symbol!r}"
+    with tickers.upstream(message):
+        info = ticker.info or {}
 
-    quote = _quote_row(symbol, fast, _QUOTE_FAST_FIELDS)
+    quote = _quote_row(symbol, info, _QUOTE_FIELDS)
     if quote is None:
         raise SymbolNotFoundError(symbol)
+
+    with tickers.upstream(message):
+        year = ticker.history(period="1y", interval="1d", auto_adjust=False)
+    quote["yearChange"] = _year_change(quote["lastPrice"], year)
     return quote
 
 
 def _quote_row(
-    symbol: str, fast: Any, fields: tuple[str, ...]
+    symbol: str, info: dict[str, Any], fields: dict[str, str]
 ) -> dict[str, Any] | None:
-    """The quote of ``symbol`` from its ``fast_info``, ``None`` without a price.
-
-    Shared by get_quote and get_quotes. Reaching ``fast_info`` stays with each
-    of them, since one fails the call there and the other counts a miss.
-    """
+    """The quote of ``symbol`` from its ``info``, ``None`` without a price."""
     row = {
         "symbol": tickers.normalize(symbol),
-        **_fast_fields(fast, fields, f"Failed to load quote for {symbol!r}"),
+        **{name: to_jsonable(info.get(key)) for name, key in fields.items()},
     }
     return row if row["lastPrice"] is not None else None
 
 
-def _fast_fields(fast: Any, fields: tuple[str, ...], message: str) -> dict[str, Any]:
-    """Read ``fields`` from a ``fast_info``, JSON-safe, ``None`` where missing.
+def _year_change(price: Any, year: Any) -> float | None:
+    """The change of ``price`` against the first close of ``year``, daily bars.
 
-    Some fields raise instead of returning nothing when Yahoo lacks them, and
-    one missing field must not cost the rest. A rate limit is the exception,
-    since every further field would hit it too.
-
-    So is Yahoo out of reach. Every field then came back ``None`` and the
-    quote read as an unknown symbol. Measured with an unreachable proxy: an
-    unknown symbol raises ``KeyError`` for some fields, an unreachable Yahoo
-    a ``ConnectionError``, which is an ``OSError``. A Yahoo that is down
-    answers with a page instead of data, and some fields raise the
-    ``JSONDecodeError`` of reading it. When no field came and one of them
-    failed either way, the error says so, under ``message``.
+    The one figure this server computes itself, since Yahoo's own does not
+    hold. On 2026-12-18 its ``fiftyTwoWeekChangePercent`` had the wrong sign
+    for EURUSD=X and GBPUSD=X, and its ``52WeekChange`` is a percentage for
+    an index and a fraction for a share. A history shorter than a year gives
+    the change since the first price. ``None`` where nothing can be said.
     """
-    out: dict[str, Any] = {}
-    network: Exception | None = None
-    for field in fields:
-        try:
-            value = fast.get(field)
-        except YFRateLimitError as exc:
-            raise tickers.wrap_upstream(exc, message) from exc
-        except tickers.OUTAGE_ERRORS as exc:
-            network, value = exc, None
-        except Exception:  # noqa: BLE001 - some fields raise when unavailable
-            value = None
-        out[field] = to_jsonable(value)
-    if network is not None and all(value is None for value in out.values()):
-        raise tickers.wrap_upstream(network, message) from network
-    tickers.answered(True)
-    return out
+    if not isinstance(price, (int, float)) or year is None or year.empty:
+        return None
+    closes = year["Close"].dropna() if "Close" in year else None
+    if closes is None or closes.empty:
+        return None
+    first = float(closes.iloc[0])
+    if first == 0:
+        return None
+    change = to_jsonable((price - first) / first)
+    return change if isinstance(change, float) else None
 
 
 # Compact field subset for multi-symbol quotes (smaller per-symbol payload than
 # get_quote, so many symbols stay within the client's token budget).
-_QUOTES_FAST_FIELDS = (
-    "currency",
-    "lastPrice",
-    "previousClose",
-    "open",
-    "dayHigh",
-    "dayLow",
-    "marketCap",
-)
+_QUOTES_FIELDS = {
+    name: _QUOTE_FIELDS[name]
+    for name in (
+        "currency",
+        "lastPrice",
+        "previousClose",
+        "open",
+        "dayHigh",
+        "dayLow",
+        "marketCap",
+    )
+}
 
 # Hard cap on the number of symbols a single get_quotes call may return.
 QUOTES_MAX = 50
@@ -157,7 +149,8 @@ def get_quotes(symbols: list[str], *, limit: int = QUOTES_MAX) -> dict[str, Any]
     """Return compact current quotes for several symbols at once.
 
     Each symbol is looked up individually; symbols that return no data are
-    reported under ``not_found`` instead of failing the whole call.
+    reported under ``not_found`` instead of failing the whole call. When no
+    quote came and at least one symbol failed, the call reports that failure.
     """
     if not symbols:
         raise ToolError("At least one symbol is required.")
@@ -178,6 +171,7 @@ def get_quotes(symbols: list[str], *, limit: int = QUOTES_MAX) -> dict[str, Any]
 
     quotes: list[dict[str, Any]] = []
     not_found: list[str] = []
+    failed: Exception | None = None
     for sym in cleaned:
         try:
             ticker = tickers.get_ticker(sym)
@@ -190,20 +184,28 @@ def get_quotes(symbols: list[str], *, limit: int = QUOTES_MAX) -> dict[str, Any]
             not_found.append(sym)
             continue
         try:
-            fast = ticker.fast_info
-        except YFRateLimitError as exc:
+            info = ticker.info or {}
+        except (YFRateLimitError, *tickers.OUTAGE_ERRORS) as exc:
+            # Every further symbol would end the same way.
             raise tickers.wrap_upstream(
                 exc, f"Failed to load quote for {sym!r}"
             ) from exc
-        except Exception:  # noqa: BLE001 - treat as a per-symbol miss
+        except Exception as exc:  # noqa: BLE001 - one symbol does not cost the batch
+            failed = failed or exc
             not_found.append(sym)
             continue
+        tickers.answered(True)
 
-        row = _quote_row(sym, fast, _QUOTES_FAST_FIELDS)
+        row = _quote_row(sym, info, _QUOTES_FIELDS)
         if row is None:
             not_found.append(sym)
         else:
             quotes.append(row)
+
+    # No quote at all while a symbol failed: "none found" would mislead, the
+    # failure is the answer.
+    if not quotes and failed is not None:
+        raise tickers.wrap_upstream(failed, "Failed to load quotes") from failed
 
     return {
         "count": len(quotes),

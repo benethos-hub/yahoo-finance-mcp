@@ -147,7 +147,7 @@ def test_an_answer_from_the_result_cache_says_so(
     call_tool, patch_ticker, caplog, tmp_path
 ):
     cache.configure(Settings(cache_enabled=True, cache_dir=tmp_path))
-    patch_ticker(FakeTicker(fast_info={"lastPrice": 1.0}))
+    patch_ticker(FakeTicker(info={"regularMarketPrice": 1.0}))
     with caplog.at_level(logging.INFO, logger=TOOLS):
         call_tool("get_quote", {"symbol": "AAPL"})
         call_tool("get_quote", {"symbol": "AAPL"})

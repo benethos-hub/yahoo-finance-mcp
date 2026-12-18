@@ -262,6 +262,21 @@ def test_every_subject_of_tools_has_its_twin_in_yahoo():
     assert _subjects("tools") - {"status"} == _subjects("yahoo") - {"tickers"}
 
 
+def test_nothing_reads_the_deprecated_quick_quote():
+    """yfinance 1.9.0 deprecates the quick quote of a ticker and warns on every
+    use. get_quote, get_quotes and tickers.reachable read ``Ticker.info``, and a fake
+    that still offered the old one would keep a test green for the wrong
+    reason. The name is put together so this file does not hold it."""
+    word = "fast" + "_info"
+    found = [
+        str(path)
+        for root in (PACKAGE, Path(__file__).parent)
+        for path in root.rglob("*.py")
+        if word in path.read_text(encoding="utf-8")
+    ]
+    assert found == []
+
+
 def test_every_yahoo_module_has_its_test_file():
     """The yahoo package is where yfinance is mocked and every branch is
     tested, one file per module, tickers.py included."""

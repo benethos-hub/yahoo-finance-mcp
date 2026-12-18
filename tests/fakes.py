@@ -21,10 +21,6 @@ class FakeTicker:
             return attrs[name]
         raise AttributeError(name)
 
-    @property
-    def fast_info(self):
-        return self._attrs.get("fast_info", {})
-
     def history(self, **kwargs):
         self.history_kwargs = kwargs
         return self._attrs.get("history", pd.DataFrame())

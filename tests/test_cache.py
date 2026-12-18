@@ -402,7 +402,7 @@ def test_get_quotes_does_not_pin_a_complete_miss(enabled_cache, monkeypatch):
     # Counts each ticker built, which patch_ticker's single fake cannot.
     def fake(symbol):
         built["n"] += 1
-        return FakeTicker(fast_info={})
+        return FakeTicker()
 
     monkeypatch.setattr(tickers, "get_ticker", fake)
     assert yahoo.get_quotes(["AAPL"])["count"] == 0

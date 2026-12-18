@@ -29,6 +29,28 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   (`Ticker.info`) instead of `fast_info`, which yfinance 1.9.0 deprecates.
   It costs up to three requests instead of one, and only on an empty
   answer.
+- `get_quote` and `get_quotes` read the instrument's profile
+  (`Ticker.info`) instead of `fast_info`. No field name and no schema
+  changes, some values do. `marketCap` is there for a coin as well, and for
+  a price in pence (GBp) it is in pounds while `currency` stays `GBp`. A
+  mutual fund has no `open`, `dayHigh`, `dayLow` or `lastVolume` any more,
+  where `fast_info` gave its price three times and a volume of 0. The 50-
+  and 200-day averages are Yahoo's own, up to about one percent from what
+  yfinance computed, and prices lose their float32 noise (408.8 rather
+  than 408.79998779296875). `yearChange` is the last price against the
+  close a year earlier from the unadjusted daily history, the one figure
+  the server computes itself, since Yahoo's own 52-week change carried
+  the wrong sign for EURUSD=X and GBPUSD=X. It costs `get_quote` one
+  request more. A quote now needs three requests a symbol where it needed
+  four to eight, six symbols in `get_quotes` 18 instead of 37.
+
+### Fixed
+
+- `previousClose` of `get_quote` and `get_quotes` is the close of the
+  previous session. `fast_info` gave another value for five of eight kinds
+  of instrument, 439.32 for MSFT where the close was 422.29.
+- `get_quotes` reports the failure when no symbol came back and at least
+  one failed, rather than listing every symbol as not found.
 
 ## [0.15.0] - 2026-12-17
 
