@@ -104,10 +104,19 @@ def total_sentence(server: Any) -> str:
     )
 
 
+def _around(text: str, marker: str) -> tuple[str, str]:
+    """What stands before and after ``marker``, which must stand once."""
+    count = text.count(marker)
+    if count != 1:
+        raise ValueError(f"TOOL-SIZES.md: {count} of {marker!r}, expected one")
+    head, tail = text.split(marker, 1)
+    return head, tail
+
+
 def synced_doc(text: str, server: Any) -> str:
     """``text`` with the block between the markers written anew."""
-    head, rest = text.split(START, 1)
-    _, tail = rest.split(END, 1)
+    head, rest = _around(text, START)
+    _, tail = _around(rest, END)
     return head + block(server) + tail
 
 
@@ -120,12 +129,18 @@ def synced_readme(text: str, server: Any) -> str:
 
 
 def write(doc: Path = SIZES_DOC, readme: Path = README, server: Any = None) -> bool:
-    """Bring both files up to date. True when either changed."""
+    """Bring both files up to date. True when either changed.
+
+    Both new texts are built before either is written, so a README whose
+    sentence no longer fits leaves the table as it was.
+    """
     server = server or _server()
-    changed = False
+    planned = []
     for path, sync in ((doc, synced_doc), (readme, synced_readme)):
         before = path.read_text(encoding="utf-8")
-        after = sync(before, server)
+        planned.append((path, before, sync(before, server)))
+    changed = False
+    for path, before, after in planned:
         if after != before:
             path.write_text(after, encoding="utf-8", newline="\n")
             changed = True

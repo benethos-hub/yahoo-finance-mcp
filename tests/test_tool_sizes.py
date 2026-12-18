@@ -13,6 +13,8 @@ import asyncio
 import re
 from pathlib import Path
 
+import pytest
+
 from benethos_yahoo_finance_mcp.server import mcp
 from repo_helpers import load_script
 
@@ -74,3 +76,30 @@ def test_syncing_touches_nothing_but_the_table_and_the_total(tmp_path):
     assert readme.read_text(encoding="utf-8") == README
     second = SYNC.write(doc, readme, mcp)
     assert second is False
+    assert b"\r\n" not in doc.read_bytes()
+
+
+def test_a_readme_that_no_longer_fits_leaves_the_table_alone(tmp_path):
+    doc = tmp_path / "TOOL-SIZES.md"
+    stale = DOC.replace(SYNC.END, "\n| `gone` | 1 | 2 | 3 |\n" + SYNC.END)
+    doc.write_text(stale, encoding="utf-8", newline="\n")
+    readme = tmp_path / "README.md"
+    readme.write_text("no total here", encoding="utf-8")
+    before = doc.read_bytes()
+    with pytest.raises(ValueError, match="0 sentences"):
+        SYNC.write(doc, readme, mcp)
+    assert doc.read_bytes() == before
+
+
+@pytest.mark.parametrize("copies", [0, 2])
+def test_the_readme_holds_the_total_once(copies):
+    sentence = "The 3 tool definitions come to 9 characters, about 2 tokens. "
+    with pytest.raises(ValueError, match=f"{copies} sentences"):
+        SYNC.synced_readme(sentence * copies, mcp)
+
+
+@pytest.mark.parametrize("marker", [SYNC.START, SYNC.END])
+def test_a_missing_marker_is_named(marker):
+    with pytest.raises(ValueError, match="0 of") as caught:
+        SYNC.synced_doc(DOC.replace(marker, ""), mcp)
+    assert marker in str(caught.value)
