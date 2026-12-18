@@ -30,6 +30,7 @@ from ..errors import RateLimitError, SymbolNotFoundError, ToolError
 # or a "." or ".." made of marks alone has no business, and a name with a
 # space is a case for the search tool anyway.
 SYMBOL_MAX = 32
+_SYMBOL_SHAPE = re.compile(rf"(?=.*[A-Z0-9])[A-Z0-9.\-^=&]{{1,{SYMBOL_MAX}}}")
 
 # For the tools whose data Yahoo keeps for single stocks only. An ETF such as
 # SPY answers them with nothing, and the default "look the symbol up" would
@@ -38,7 +39,6 @@ EQUITY_ONLY_REASON = (
     "Yahoo keeps this data for single stocks only, so an ETF, fund, index, "
     "currency or crypto is expected to have none."
 )
-_SYMBOL_SHAPE = re.compile(rf"(?=.*[A-Z0-9])[A-Z0-9.\-^=&]{{1,{SYMBOL_MAX}}}")
 
 # The error class of yfinance's HTTP backend, curl_cffi or requests. The module
 # is semi-internal, and a release that moves it must not stop the server: an
