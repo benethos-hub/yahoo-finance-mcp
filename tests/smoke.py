@@ -57,7 +57,7 @@ _empty: list[str] = []
 _pause = 0.0
 
 
-# One call per tool with its defaults, for the answer sizes in CONCEPT §7,
+# One call per tool with its defaults, for the answer sizes in docs/TOOL-SIZES.md,
 # and one history of a year beside the default month.
 SIZE_CALLS = (
     ("search", {"query": "Microsoft"}),

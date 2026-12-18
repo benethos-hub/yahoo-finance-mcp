@@ -171,6 +171,7 @@ def test_the_documents_are_found() -> None:
     assert {
         "docs/CONCEPT.md",
         "docs/RELEASING.md",
+        "docs/TOOL-SIZES.md",
         "docs/concept/architecture.md",
     } <= names
 
