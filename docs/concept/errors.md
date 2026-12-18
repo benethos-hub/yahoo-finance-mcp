@@ -51,9 +51,10 @@ Part of the [concept](../CONCEPT.md): section 9.
   as an unknown symbol, as a stock that never paid, which the result cache
   then kept, or as a fund without statements. An empty answer there asks Yahoo
   once more before it stands, through `tickers.reachable`: it reads
-  `previousClose` of `fast_info`, the one field that reaches Yahoo and raises
-  a network error rather than the `KeyError` of an unknown symbol. A network
-  error or a rate limit then goes through `wrap_upstream` like any other.
+  `Ticker.info`, which asks Yahoo and raises the error of an outage, where
+  an unknown symbol only gets an almost empty dict. It costs up to three
+  requests, on an empty answer only. A network error or a rate limit then
+  goes through `wrap_upstream` like any other.
 - Yahoo's own outage is no network error. Its endpoints answer HTTP 200 with
   an HTML page ("Will be right back"), and yfinance either answers with
   nothing or raises the `json.JSONDecodeError` of reading the page as data.

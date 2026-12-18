@@ -23,6 +23,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   PyPI and uses none of them. The installed packages are the same as
   before, and `pyvenv.cfg` names the new uv. uv only installs the
   packages in the build stage and is not in the image that runs.
+- The second look after an empty answer, which tells an outage from an
+  unknown symbol for the history, the dividends, the share counts and the
+  financial statements, asks Yahoo through the instrument's profile
+  (`Ticker.info`) instead of `fast_info`, which yfinance 1.9.0 deprecates.
+  It costs up to three requests instead of one, and only on an empty
+  answer.
 
 ## [0.15.0] - 2026-12-17
 
