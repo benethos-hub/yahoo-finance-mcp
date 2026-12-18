@@ -18,17 +18,21 @@ moved file goes unnoticed. Checked here, without the network:
 
 The cache's defaults are written out twice, in the README and in CONCEPT
 §8a, and nothing in the code reads them back. Their TTL tables and the most
-entries the cache keeps are held to settings.py here.
+entries the cache keeps are held to settings.py here. So are the bounds the
+tool table of CONCEPT §7 names, to the schemas the server sends.
 """
 
 from __future__ import annotations
 
+import asyncio
 import re
 import tomllib
 from pathlib import Path
 
 import pytest
 
+from benethos_yahoo_finance_mcp import yahoo
+from benethos_yahoo_finance_mcp.server import build_server
 from benethos_yahoo_finance_mcp.settings import CACHE_MAX_ENTRIES, DEFAULT_TTLS
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -263,3 +267,37 @@ def test_the_most_entries_is_the_one_in_settings(name: str, pattern: str) -> Non
     [document] = [p for p in _CACHE_DOCS if p.name == name]
     [stated] = re.findall(pattern, document.read_text("utf-8"))
     assert int(stated.replace(" ", "")) == CACHE_MAX_ENTRIES
+
+
+# A row of the tool table in CONCEPT §7, and a bound in its inputs cell,
+# such as `limit` 1-25 (=8).
+_TOOL_ROW = re.compile(r"^\| `(\w+)` \| (.*?) \|", re.MULTILINE)
+_BOUND = re.compile(r"`(\w+)` (\d+)-(\d+) \(=(\d+)\)")
+
+
+def _tool_rows() -> dict[str, str]:
+    text = (DOCS / "concept" / "tools.md").read_text(encoding="utf-8")
+    return dict(_TOOL_ROW.findall(text))
+
+
+def test_the_bounds_in_the_tool_table_are_the_schemas():
+    """Each range in the table is a parameter the schema bounds, with its
+    minimum, maximum and default, and no bounded parameter is left out."""
+    rows = _tool_rows()
+    written = {
+        (tool, param): (int(low), int(high), int(default))
+        for tool, cell in rows.items()
+        for param, low, high, default in _BOUND.findall(cell)
+    }
+    bounded = {
+        (tool.name, param): (spec["minimum"], spec["maximum"], spec["default"])
+        for tool in asyncio.run(build_server().list_tools())
+        for param, spec in tool.input_schema["properties"].items()
+        if "minimum" in spec and "maximum" in spec
+    }
+    assert written == bounded
+
+
+@pytest.mark.parametrize("tool", ["get_sector", "get_industry", "get_market"])
+def test_the_tool_table_names_the_longest_key(tool):
+    assert f"at most {yahoo.KEY_MAX} characters" in _tool_rows()[tool]
