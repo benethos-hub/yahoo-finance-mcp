@@ -12,8 +12,8 @@ Part of the [concept](../CONCEPT.md): section 4.
     in 2026-07-28 (SEP-2596), with at least twelve months before it may
     be removed. It keeps working here, and every start on it writes
     `lifecycle.sse_deprecated`, a warning that names streamable-http on
-    `/mcp` as the way off. A later release drops it, and with it
-    `transport.single_response` below.
+    `/mcp` as the way off. It stays, deprecated, for as long as the MCP SDK
+    serves it.
 - **Logging:** always to stderr, one handler, installed by `cli.main` through
   `logbook.output.configure` and never at import, so under stdio stdout
   carries JSON-RPC only. `build_server` takes back the `RichHandler` the SDK's

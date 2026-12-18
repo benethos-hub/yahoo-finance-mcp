@@ -405,9 +405,9 @@ alongside stdio.
 
 **Over the network, SSE (deprecated).** The older HTTP transport. The MCP
 specification replaced it with streamable-HTTP in 2025 and lists it as
-deprecated since its 2026-07-28 revision, and this server will drop it in a
-later release. It still works, and every start on it writes a warning to the
-log. Start it with `--transport sse` and point the client at
+deprecated since its 2026-07-28 revision. This server keeps it, deprecated,
+for as long as the MCP SDK serves it, and every start on it writes a warning
+to the log. Start it with `--transport sse` and point the client at
 `http://<host>:8000/sse`, but only for a client that knows nothing else. The
 **MCP Client Tool** node in n8n speaks streamable-HTTP by default and marks
 SSE as deprecated itself, so point it at `/mcp`.
@@ -419,7 +419,8 @@ SSE as deprecated itself, so point it at `/mcp`.
 
 **Not listed?** Client support moves quickly. Check which transport yours
 speaks, then use the matching command above. stdio and streamable-HTTP are
-stable even when the list of names is not, SSE is on its way out.
+stable even when the list of names is not, and SSE stays, deprecated, for as
+long as the MCP SDK serves it.
 
 ## Requirements
 
