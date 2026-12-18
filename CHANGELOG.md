@@ -35,8 +35,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   guard was off for it. The allow-list holds the name as it was given and
   the addresses it resolves to, so a client that uses either still
   passes. A client that reaches the server under another name gets
-  HTTP 421 and needs `YF_MCP_ALLOWED_HOSTS`. An address, `localhost`, an
-  exposed bind and a set allow-list behave as before and ask no resolver.
+  HTTP 421 and needs `YF_MCP_ALLOWED_HOSTS`. An address, `localhost` and
+  a set allow-list behave as before and ask no resolver, and a name with
+  an address off this machine is exposed as before.
 - Lock refresh: `platformdirs` 4.16.0 (was 4.15.1), under `yfinance`,
   which asks it for the cache folder only. The release refuses a null
   byte in the names it is given and fixes how duplicate and relative
@@ -54,10 +55,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   packages in the build stage and is not in the image that runs.
 - The second look after an empty answer, which tells an outage from an
   unknown symbol for the history, the dividends, the share counts and the
-  financial statements, asks Yahoo through the instrument's profile
-  (`Ticker.info`) instead of `fast_info`, which yfinance 1.9.0 deprecates.
-  It costs up to three requests instead of one, and only on an empty
-  answer.
+  financial statements, no longer reads `fast_info`, which yfinance 1.9.0
+  deprecates. It asks Yahoo's quote endpoint once, through yfinance's own
+  session (see the HTTP status entry under Fixed), and the instrument's
+  profile (`Ticker.info`) only where that session is missing.
 - `get_quote` and `get_quotes` read the instrument's profile
   (`Ticker.info`) instead of `fast_info`. No field name and no schema
   changes, some values do. `marketCap` is there for a coin as well, and for

@@ -22,14 +22,18 @@ Part of the [concept](../CONCEPT.md): section 10.
   asks the resolver, so `tests/conftest.py` fails every lookup, and a test
   that binds one says what it resolves to through the fixture `resolves`
   in `test_transport.py`. Three guard the shape of
-  the code: `test_layers.py` the import table in both directions, that every
-  library is imported in its one home and that only `settings.py` reads the
-  environment (`NO_COLOR` excepted), `test_logbook_catalog.py` that every
+  the code: `test_layers.py` the import table in both directions, that a
+  package is entered through its `__init__.py` and inside it only its
+  shared modules are imported, that every library is imported only where
+  the table allows and, where named, for the type checker only, that only
+  `settings.py` reads the environment (`NO_COLOR` excepted), and that every
+  subject of `tools/` has its twin in `yahoo/` with a test file, `test_logbook_catalog.py` that every
   line is a logbook function, and `test_cache.py` that every cached category
   has a default TTL and a row in §8a. Seven more guard what ships rather
   than what runs: `test_packaging.py` on the PEP 561 marker, the version
   examples, the supported Pythons and the layout block in CLAUDE.md (every
-  path in it exists, every module is named there or here),
+  path in it exists, every folder at the root and every script outside
+  `src/` is named in it, and every module is named there or in `docs/`),
   `test_readme.py` on link targets PyPI
   cannot resolve, on every `#anchor` link landing on a heading, on the table
   of contents naming every section in order and on the tool list matching
@@ -37,8 +41,11 @@ Part of the [concept](../CONCEPT.md): section 10.
   changelog excepted (each link and anchor leads somewhere, a document in
   `docs/` is named in capitals, each part of the concept names its document
   and leads back, and the overview lists every part with its sections, each
-  number once, the bounds in the tool table of §7 are the schemas', and
-  every count of tools and prompts the prose states is the server's),
+  number once, the bounds in the tool table of §7 are the schemas', the
+  cache's TTL tables and most entries are the ones in `settings.py`, this
+  section names every folder mypy reads, every count of tools, prompts and
+  data recipes the prose states is the server's, and the count of
+  deliberate broad excepts in CLAUDE.md is the code's),
   `test_server_json.py` on the MCP Registry
   entry, `test_mcpb.py` on the Claude Desktop bundle,
   `test_publish_workflow.py` on the release workflow's wiring (which job
@@ -60,9 +67,10 @@ Part of the [concept](../CONCEPT.md): section 10.
   tests need them, a job cut out of a workflow and a script loaded as a
   module, and `test_repo_helpers.py` checks its workflow reader,
   `workflow_job`.
-  `test_tool_sizes.py` holds the table of tool sizes in
-  `docs/TOOL-SIZES.md` and the total in the README to what
-  `scripts/sync_tool_sizes.py` would write from the server. It runs in the whole matrix, in `lowest-versions` and in the
+  `test_tool_sizes.py` holds the table of tool sizes and the prompts'
+  total in `docs/TOOL-SIZES.md` and the total in the README to what
+  `scripts/sync_tool_sizes.py` would write from the server, and the table
+  of answer sizes to one row per tool. It runs in the whole matrix, in `lowest-versions` and in the
   daily check, so a new `mcp` or `pydantic` that writes a schema
   differently turns it red, the comparison of schemas a bump used to need
   by hand.
@@ -108,8 +116,8 @@ Part of the [concept](../CONCEPT.md): section 10.
   `src/`, the bundle scripts in `.github/publish/mcpb/`, which run in CI and
   at every release, the two checks of the docker job in `containers/`, and
   the tool-size script in `scripts/`.
-- **What the gates cannot see.** The suite mocks yfinance and stops at
-  the yahoo package, so a behaviour change in either boundary passes every gate. For
+- **What the gates cannot see.** Most of the suite mocks yfinance and stops
+  at the yahoo package, so a behaviour change in either boundary passes every gate. For
   `yfinance` the answer is `tests/smoke.py` run before and after a bump, with a
   baseline to compare against. For `mcp` it is `tests/test_tools_integration.py`,
   which travels through `mcp.call_tool` and asserts a `ToolError`'s message
@@ -150,7 +158,7 @@ Part of the [concept](../CONCEPT.md): section 10.
   those versions for known vulnerabilities. An `audit` job checks every
   version in `uv.lock`, for every platform and Python version, against PyPI
   and OSV, since GitHub's dependency graph does not read `uv.lock`. Like
-  every other job both are required checks on `main`, so a red run blocks
+  the jobs above, both are required checks on `main`, so a red run blocks
   the merge until the lower bound in `pyproject.toml` it names is raised or
   the locked version is fixed.
 - `brand`, `lint`, `test`, `lowest-versions`, `audit` and `codeql` call the
