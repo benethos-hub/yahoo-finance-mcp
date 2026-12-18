@@ -545,19 +545,19 @@ def test_origins_alone_let_a_matching_request_through():
 # --- what a transport says when it starts ------------------------------------
 
 # argv, the token, and how each line of the start begins, in order.
+_STARTING = "Starting Yahoo Finance MCP server {v}"
 STARTS = [
-    ([], None, ["Starting Yahoo Finance MCP server {v} (stdio)"]),
+    ([], None, [_STARTING + " (stdio)"]),
     (
         [],
         "invented",  # pragma: allowlist secret
-        ["Starting Yahoo Finance MCP server {v} (stdio)", "YF_MCP_BEARER_TOKEN is set"],
+        [_STARTING + " (stdio)", "YF_MCP_BEARER_TOKEN is set"],
     ),
     (
         ["--transport", "streamable-http"],
         None,
         [
-            "Starting Yahoo Finance MCP server {v} (streamable-http) "
-            "on http://127.0.0.1:8000/mcp",
+            _STARTING + " (streamable-http) on http://127.0.0.1:8000/mcp",
             "No YF_MCP_BEARER_TOKEN set: anything that can reach 127.0.0.1:8000",
         ],
     ),
@@ -565,8 +565,7 @@ STARTS = [
         ["--transport", "streamable-http", "--host", "0.0.0.0", "--port", "9000"],
         "invented",  # pragma: allowlist secret
         [
-            "Starting Yahoo Finance MCP server {v} (streamable-http) "
-            "on http://0.0.0.0:9000/mcp",
+            _STARTING + " (streamable-http) on http://0.0.0.0:9000/mcp",
             "Bearer token required",
         ],
     ),
@@ -574,7 +573,7 @@ STARTS = [
         ["--transport", "sse", "--path", "/yf"],
         None,
         [
-            "Starting Yahoo Finance MCP server {v} (sse) on http://127.0.0.1:8000/yf",
+            _STARTING + " (sse) on http://127.0.0.1:8000/yf",
             "The sse transport is deprecated",
             "No YF_MCP_BEARER_TOKEN set: anything that can reach 127.0.0.1:8000",
         ],
