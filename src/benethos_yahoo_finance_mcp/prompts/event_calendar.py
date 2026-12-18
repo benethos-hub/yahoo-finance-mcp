@@ -58,6 +58,8 @@ the table.
 - The dividend date is the pay date. Yahoo has it for some listings only, and \
 for European ones mostly not.
 - The calendar carries no dividend amount. Name none.
+- `Is Earnings Date Estimate` true means the report date is Yahoo's estimate \
+and not yet confirmed. Mark such a date as estimated in the table.
 
 Then report today's date and the last day of the horizon, and one table sorted \
 by date with every event between them: the date, the symbol, the event \

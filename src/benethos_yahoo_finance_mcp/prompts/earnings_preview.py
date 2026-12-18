@@ -14,7 +14,8 @@ class EarningsPreview(Prompt):
         return f"""Prepare an earnings preview for {symbol}.
 
 1. {RESOLVE.format(what=symbol)}
-2. Call `get_calendar` for the next earnings date and the estimate ranges.
+2. Call `get_calendar` for the next earnings date and the estimate ranges. \
+When `Is Earnings Date Estimate` is true, name the date as estimated.
 3. Call `get_earnings` with limit 5, for the coming report and the four before \
 it, the year the history below covers, with the reported EPS against the \
 estimate.

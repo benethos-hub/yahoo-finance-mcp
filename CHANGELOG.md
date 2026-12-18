@@ -81,6 +81,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   Date Estimate`, whether Yahoo has the next report date confirmed yet.
   1.9.0 deprecates `fast_info` and warns on every use, and this server no
   longer reads it, so no warning reaches the log.
+- The prompts `event_calendar`, `earnings_preview` and `asset_analysis` now
+  read `Is Earnings Date Estimate` from `get_calendar`, which yfinance 1.9.0
+  added, and name a report date that Yahoo only estimated as estimated.
 
 ### Fixed
 

@@ -45,6 +45,9 @@ RESULT_KEYS = {
     "not_found": yahoo.get_quotes,
     "recommendation_trend": yahoo.get_recommendations,
 }
+# A key of Yahoo's own that a tool passes through as it came, so it stands in
+# no source here. The tool's description names it instead.
+PASSED_KEYS = {"Is Earnings Date Estimate": "get_calendar"}
 
 
 def _render(name: str, arguments: dict[str, str]) -> str:
@@ -114,7 +117,7 @@ def test_each_argument_is_described_and_only_the_first_is_required():
 @pytest.mark.parametrize("prompt", PROMPTS, ids=lambda p: p.name)
 def test_every_name_in_backticks_is_a_tool_or_a_field_it_has(prompt):
     named = set(re.findall(r"`([^`]+)`", _placeholders(prompt.name)))
-    unknown = named - set(TOOLS) - set(PARAMETERS) - set(RESULT_KEYS)
+    unknown = named - set(TOOLS) - set(PARAMETERS) - set(RESULT_KEYS) - set(PASSED_KEYS)
     assert not unknown
 
 
@@ -122,6 +125,23 @@ def test_every_name_in_backticks_is_a_tool_or_a_field_it_has(prompt):
 def test_a_parameter_a_recipe_names_is_in_those_tools_schemas(field):
     for tool in PARAMETERS[field]:
         assert field in TOOLS[tool].input_schema["properties"], tool
+
+
+@pytest.mark.parametrize("field", sorted(PASSED_KEYS))
+def test_a_passed_key_a_recipe_names_is_in_that_tools_description(field):
+    assert f"`{field}`" in TOOLS[PASSED_KEYS[field]].description
+
+
+@pytest.mark.parametrize(
+    ("name", "sentence"),
+    [
+        ("event_calendar", "`Is Earnings Date Estimate` true means the report date"),
+        ("earnings_preview", "When `Is Earnings Date Estimate` is true, name the date"),
+        ("asset_analysis", "as estimated when `Is Earnings Date Estimate` is true"),
+    ],
+)
+def test_a_recipe_names_an_estimated_report_date_as_such(name, sentence):
+    assert sentence in _placeholders(name)
 
 
 @pytest.mark.parametrize("field", sorted(RESULT_KEYS))
