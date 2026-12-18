@@ -46,8 +46,11 @@ A release is its own `release/X.Y.Z` branch and pull request. In this order:
 3. Close `[Unreleased]` in `CHANGELOG.md` as `[X.Y.Z] - <date>` and add the
    compare links. Renew the table of answer sizes in
    [Tool sizes](TOOL-SIZES.md#what-an-answer-costs) from the last section
-   of `uv run python tests/smoke.py`, with the date of the run. The sizes of
-   the definitions above it need nothing, a test holds them.
+   of `uv run python tests/smoke.py`, with the date of the run. The run
+   prints characters, and the tokens beside them are `estimate()` of
+   `scripts/sync_tool_sizes.py`, the characters divided by four and rounded
+   like `round` (426 gives 106). The sizes of the definitions above it need
+   nothing, a test holds them.
 4. After the squash merge: annotated tag `vX.Y.Z`, push it, then
    `gh release create vX.Y.Z --verify-tag` with the changelog section as the
    notes. Publishing the release is what triggers `publish.yml`. Its first
