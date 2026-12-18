@@ -180,6 +180,32 @@ def test_the_sizes_call_every_registered_tool():
     assert {tool for tool, _ in smoke.SIZE_CALLS} == names
 
 
+def test_every_size_call_names_only_what_its_tool_takes():
+    """A misspelt optional argument would run silently with its default, and
+    the docs would list the size of another call."""
+    tools = {t.name: t for t in asyncio.run(mcp.list_tools())}
+    for name, arguments in smoke.SIZE_CALLS:
+        schema = tools[name].input_schema
+        assert set(arguments) <= set(schema.get("properties", {})), name
+        assert set(schema.get("required", [])) <= set(arguments), name
+
+
+def test_the_sizes_go_through_the_real_server(server, monkeypatch, capsys):
+    """The fakes below answer what sizes() reads, a change in the SDK's
+    result would pass them. Both calls stay offline."""
+    monkeypatch.setattr(smoke, "_pause", 0.0)
+    status = asyncio.run(server.call_tool("server_status", {}))
+    smoke.sizes(
+        (("server_status", {}), ("get_quote", {"symbol": "a/b"})), server=server
+    )
+    out = capsys.readouterr().out
+    [measured] = [line for line in out.splitlines() if line.startswith("server_")]
+    # The text names the uptime, whose digits may grow between the two calls.
+    size = int(measured.rsplit(": ", 1)[1].replace(",", ""))
+    assert abs(size - len(status.content[0].text)) <= 3
+    assert 'get_quote {"symbol": "a/b"}: -' in out
+
+
 def test_a_failed_call_shows_a_dash_and_ends_nothing(monkeypatch, capsys):
     monkeypatch.setattr(smoke, "_pause", 0.0)
     smoke.sizes((("get_quote", {"symbol": "NOPE"}),), server=_Refusing())
