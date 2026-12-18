@@ -12,23 +12,25 @@ caches live in ``tmp_path``.
 from __future__ import annotations
 
 import json
-import warnings
 
 import curl_cffi.requests.exceptions as curl_errors
 import pytest
 from yfinance import cache as yf_cache
 from yfinance import data as yf_data
-from yfinance.exceptions import YFException, YFRateLimitError
 
 import smoke
 from benethos_yahoo_finance_mcp import cache, yahoo
 from benethos_yahoo_finance_mcp.errors import (
-    RateLimitError,
     SymbolNotFoundError,
     ToolError,
 )
 from benethos_yahoo_finance_mcp.settings import Settings
 from benethos_yahoo_finance_mcp.yahoo import tickers
+
+# Every test here runs the real yfinance, so a deprecation it starts to warn
+# about on every call, as it did for the quick quote in 1.9.0, turns them red
+# here rather than going unnoticed. yfinance's deprecated raise_errors is one.
+pytestmark = pytest.mark.filterwarnings("error::DeprecationWarning")
 
 OUTAGES = [
     curl_errors.ConnectionError("Failed to connect (simulated)"),
@@ -57,22 +59,34 @@ def yahoo_down(tmp_path, monkeypatch):
             yf_cache.get_tz_cache().store("AAPL", "America/New_York")
             assert yf_cache.get_tz_cache().lookup("AAPL") == "America/New_York"
 
+    # yfinance remembers answers for the process, and one an earlier test
+    # left would reach a call here without a request.
+    yf_data.YfData.cache_get.cache_clear()
     yield install
+    yf_data.YfData.cache_get.cache_clear()
     yf_cache.set_cache_location(old)
+
+
+# The quote tools read another path than the probe, so they are held apart.
+OUTAGE_CALLS = [
+    ("get_history", ("AAPL",)),
+    ("get_dividends", ("AAPL",)),
+    ("get_shares", ("AAPL",)),
+    ("get_financials", ("AAPL",)),
+    ("get_quote", ("AAPL",)),
+    ("get_quotes", (["AAPL", "MSFT"],)),
+]
 
 
 @pytest.mark.parametrize("warm", [True, False], ids=["warm", "cold"])
 @pytest.mark.parametrize("exc", OUTAGES, ids=type)
 @pytest.mark.parametrize(
-    "call", ["get_history", "get_dividends", "get_shares", "get_financials"]
+    ("call", "args"), OUTAGE_CALLS, ids=[c for c, _ in OUTAGE_CALLS]
 )
-def test_an_outage_is_reported_as_one(yahoo_down, call, exc, warm):
+def test_an_outage_is_reported_as_one(yahoo_down, call, args, exc, warm):
     yahoo_down(exc, warm=warm)
-    with warnings.catch_warnings():
-        # yfinance's deprecated raise_errors would warn here, and is not used.
-        warnings.simplefilter("error", DeprecationWarning)
-        with pytest.raises(ToolError, match="could not be reached"):
-            getattr(yahoo, call)("AAPL")
+    with pytest.raises(ToolError, match="could not be reached"):
+        getattr(yahoo, call)(*args)
     answer = tickers.last_answer()
     assert answer is not None and answer.reachable is False
 
@@ -97,87 +111,6 @@ def test_a_timeout_in_the_history_says_nothing_about_the_versions(
     yahoo_down(OUTAGES[1], warm=True)
     monkeypatch.setattr(smoke, "_empty", [])
     assert smoke.verdict(lambda: yahoo.get_history("AAPL")) == smoke.NO_VERDICT
-
-
-class _Ticker:
-    """A ticker whose ``info`` counts its reads and raises ``exc`` or answers."""
-
-    def __init__(self, exc=None, info=None):
-        self.exc = exc
-        self.answer = info
-        self.reads = 0
-
-    @property
-    def info(self):
-        self.reads += 1
-        if self.exc is not None:
-            raise self.exc
-        return self.answer
-
-
-def test_reachable_reads_info_and_names_an_outage():
-    """``info`` reaches Yahoo and raises a network error, see reachable."""
-    ticker = _Ticker(curl_errors.ConnectionError("down"))
-    with pytest.raises(ToolError, match="could not be reached"):
-        tickers.reachable(ticker, "Failed to load x")
-    assert ticker.reads == 1
-
-
-def test_reachable_keeps_a_rate_limit_apart():
-    with pytest.raises(RateLimitError):
-        tickers.reachable(_Ticker(YFRateLimitError()), "Failed to load x")
-
-
-def test_reachable_lets_an_unknown_symbol_stand():
-    """An unknown symbol gets an almost empty ``info``, and the empty answer stands."""
-    ticker = _Ticker(info={"trailingPegRatio": None})
-    assert tickers.reachable(ticker, "x") is None
-    assert ticker.reads == 1
-
-
-@pytest.mark.parametrize("exc", [KeyError("x"), YFException("simulated")], ids=type)
-def test_reachable_lets_any_other_failure_stand(exc):
-    assert tickers.reachable(_Ticker(exc), "x") is None
-
-
-class _Session:
-    """yfinance's session on a ticker, answering or raising ``exc``."""
-
-    def __init__(self, exc=None):
-        self.exc = exc
-        self.asked = []
-
-    def get_raw_json(self, url, params=None):
-        self.asked.append((url, params))
-        if self.exc is not None:
-            raise self.exc
-        return {"quoteResponse": {"result": [], "error": None}}
-
-
-def _with_session(session):
-    ticker = _Ticker(info={"trailingPegRatio": None})
-    ticker._data = session
-    ticker.ticker = "AAPL"
-    return ticker
-
-
-def test_reachable_asks_the_quote_endpoint_not_info():
-    """info swallows an HTTP status, the quote endpoint raises it."""
-    session = _Session()
-    ticker = _with_session(session)
-    assert tickers.reachable(ticker, "x") is None
-    assert ticker.reads == 0
-    [(url, params)] = session.asked
-    assert url.endswith("/v7/finance/quote")
-    assert params["symbols"] == "AAPL"
-
-
-def test_reachable_names_an_http_status():
-    response = type("Response", (), {"status_code": 401})()
-    error = curl_errors.HTTPError("HTTP Error 401: ", response=response)
-    with pytest.raises(ToolError, match="Yahoo answered HTTP 401") as caught:
-        tickers.reachable(_with_session(_Session(error)), "Failed to load x")
-    assert not isinstance(caught.value, SymbolNotFoundError)
 
 
 class _OutagePage:
@@ -279,12 +212,6 @@ def test_the_outage_page_in_the_smoke_run_says_nothing_about_the_versions(
     yahoo_page(warm=True)
     monkeypatch.setattr(smoke, "_empty", [])
     assert smoke.verdict(lambda: yahoo.get_history("AAPL")) == smoke.NO_VERDICT
-
-
-def test_reachable_names_the_outage_page():
-    ticker = _Ticker(json.JSONDecodeError("Expecting value", "<html>", 0))
-    with pytest.raises(ToolError, match="instead of data"):
-        tickers.reachable(ticker, "Failed to load x")
 
 
 class _Status:

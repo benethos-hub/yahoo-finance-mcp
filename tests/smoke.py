@@ -346,9 +346,22 @@ def verdict(calls):
     return 0
 
 
-if __name__ == "__main__":
-    _pause = pause_from(sys.argv[1:])
+def main(argv):
+    """Run the sections, then the answer sizes, and return the exit code.
+
+    The sizes follow a verdict only, and their failure changes no code: the
+    freshness check reads 1 as a real failure.
+    """
+    global _pause
+    _pause = pause_from(argv)
     code = verdict(run)
     if code != NO_VERDICT:
-        sizes()
-    sys.exit(code)
+        try:
+            sizes()
+        except Exception:  # noqa: BLE001 - a measurement must not change the verdict
+            print("size measurement failed", file=sys.stderr)
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

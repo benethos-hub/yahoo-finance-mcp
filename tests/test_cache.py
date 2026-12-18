@@ -241,7 +241,7 @@ def test_a_failed_write_leaves_no_transaction_holding_the_lock(tmp_path):
         rc.close()
 
 
-def test_a_foreign_lock_costs_half_a_second_not_five(tmp_path):
+def test_a_foreign_lock_waits_the_timeout_and_gives_up(tmp_path):
     """The wait holds this cache's lock, and with it every tool call."""
     path = tmp_path / "c.sqlite"
     rc = cache.ResultCache(path)

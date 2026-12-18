@@ -264,9 +264,9 @@ def test_every_subject_of_tools_has_its_twin_in_yahoo():
 
 def test_nothing_reads_the_deprecated_quick_quote():
     """yfinance 1.9.0 deprecates the quick quote of a ticker and warns on every
-    use. get_quote, get_quotes and tickers.reachable read ``Ticker.info``, and a fake
-    that still offered the old one would keep a test green for the wrong
-    reason. The name is put together so this file does not hold it."""
+    use. get_quote and get_quotes read ``Ticker.info``, and a fake that still
+    offered the old one would keep a test green for the wrong reason. The
+    name is put together so this file does not hold it."""
     word = "fast" + "_info"
     found = [
         str(path)

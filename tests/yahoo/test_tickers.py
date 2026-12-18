@@ -5,12 +5,14 @@ yfinance is mocked completely, nothing here reaches the network.
 
 from __future__ import annotations
 
+import json
 from datetime import date, timedelta
 from types import SimpleNamespace
 
+import curl_cffi.requests.exceptions as curl_errors
 import pytest
 from yfinance._http import HTTPError
-from yfinance.exceptions import YFRateLimitError
+from yfinance.exceptions import YFException, YFRateLimitError
 
 from benethos_yahoo_finance_mcp import yahoo
 from benethos_yahoo_finance_mcp.errors import (
@@ -257,37 +259,31 @@ def test_get_options_chain_rate_limit(monkeypatch):
 # --- how the last request ended -------------------------------------------
 
 
-@pytest.fixture
-def fresh(monkeypatch):
-    """No request made yet in this process."""
-    monkeypatch.setattr(tickers, "_last_answer", None)
-
-
-def test_nothing_is_known_before_the_first_request(fresh):
+def test_nothing_is_known_before_the_first_request(no_request_yet):
     assert tickers.last_answer() is None
 
 
-def test_a_block_that_ran_through_reached_yahoo(fresh):
+def test_a_block_that_ran_through_reached_yahoo(no_request_yet):
     with tickers.upstream("Failed"):
         pass
     assert tickers.last_answer() == (True, 0, False)
 
 
-def test_a_missing_symbol_reached_yahoo(fresh):
+def test_a_missing_symbol_reached_yahoo(no_request_yet):
     with pytest.raises(SymbolNotFoundError):
         with tickers.upstream("Failed", not_found=(_NoSuchData,), symbol="SPY"):
             raise _NoSuchData()
     assert tickers.last_answer() == (True, 0, False)
 
 
-def test_yfinances_own_error_reached_yahoo(fresh):
+def test_yfinances_own_error_reached_yahoo(no_request_yet):
     from yfinance.exceptions import YFTickerMissingError
 
     tickers.wrap_upstream(YFTickerMissingError("XYZ", "no timezone"), "Failed")
     assert tickers.last_answer() == (True, 0, False)
 
 
-def test_a_rate_limit_reached_yahoo_and_held_the_server_off(fresh):
+def test_a_rate_limit_reached_yahoo_and_held_the_server_off(no_request_yet):
     """Yahoo answered, it only slowed the server down."""
     with pytest.raises(RateLimitError):
         with tickers.upstream("Failed"):
@@ -295,14 +291,14 @@ def test_a_rate_limit_reached_yahoo_and_held_the_server_off(fresh):
     assert tickers.last_answer() == (True, 0, True)
 
 
-def test_a_network_error_did_not_reach_yahoo(fresh):
+def test_a_network_error_did_not_reach_yahoo(no_request_yet):
     with pytest.raises(ToolError):
         with tickers.upstream("Failed"):
             raise ConnectionError("down")
     assert tickers.last_answer() == (False, 0, False)
 
 
-def test_the_next_answer_clears_the_rate_limit(fresh):
+def test_the_next_answer_clears_the_rate_limit(no_request_yet):
     tickers.wrap_upstream(YFRateLimitError(), "Failed")
     with tickers.upstream("Failed"):
         pass
@@ -318,7 +314,7 @@ def test_a_fault_in_code_says_nothing_about_yahoo(monkeypatch):
     assert tickers.last_answer()[0] is False
 
 
-def test_the_last_answer_names_its_fields(fresh):
+def test_the_last_answer_names_its_fields(no_request_yet):
     tickers.answered(True)
     last = tickers.last_answer()
     assert isinstance(last, yahoo.LastAnswer)
@@ -331,21 +327,18 @@ def test_the_age_is_counted_in_whole_seconds(monkeypatch):
     assert tickers.last_answer() == (True, 17, False)
 
 
-def test_a_rate_limit_in_a_batch_of_quotes_is_remembered(fresh, monkeypatch):
+def test_a_rate_limit_in_a_batch_of_quotes_is_remembered(no_request_yet, monkeypatch):
     """get_quotes reads info outside every upstream block."""
 
-    class Limited(FakeTicker):
-        @property
-        def info(self):
-            raise YFRateLimitError()
-
-    monkeypatch.setattr(tickers, "get_ticker", lambda s: Limited())
+    monkeypatch.setattr(
+        tickers, "get_ticker", lambda s: FakeTicker(info=YFRateLimitError())
+    )
     with pytest.raises(RateLimitError):
         yahoo.get_quotes(["AAPL"])
     assert tickers.last_answer() == (True, 0, True)
 
 
-def test_a_batch_of_quotes_that_came_back_reached_yahoo(fresh, monkeypatch):
+def test_a_batch_of_quotes_that_came_back_reached_yahoo(no_request_yet, monkeypatch):
     monkeypatch.setattr(
         tickers, "get_ticker", lambda s: FakeTicker(info={"regularMarketPrice": 1.0})
     )
@@ -360,26 +353,26 @@ def _http_error(status: int | None) -> HTTPError:
 
 
 @pytest.mark.parametrize("status", [404, 503])
-def test_an_http_status_is_an_answer_and_is_named(fresh, status):
+def test_an_http_status_is_an_answer_and_is_named(no_request_yet, status):
     error = tickers.wrap_upstream(_http_error(status), "Failed")
     assert str(error) == f"Failed: Yahoo answered HTTP {status}."
     assert tickers.last_answer() == (True, 0, False)
 
 
-def test_an_http_429_is_a_rate_limit_and_keeps_its_message(fresh):
+def test_an_http_429_is_a_rate_limit_and_keeps_its_message(no_request_yet):
     """Should one pass yfinance unconverted, the status still says so."""
     error = tickers.wrap_upstream(_http_error(429), "Failed")
     assert str(error) == "Failed: Yahoo answered HTTP 429."
     assert tickers.last_answer() == (True, 0, True)
 
 
-def test_an_http_error_without_a_response_is_still_an_answer(fresh):
+def test_an_http_error_without_a_response_is_still_an_answer(no_request_yet):
     error = tickers.wrap_upstream(_http_error(None), "Failed")
     assert str(error) == "Failed: Yahoo answered with an HTTP error."
     assert tickers.last_answer() == (True, 0, False)
 
 
-def test_the_text_of_an_http_error_stays_out(fresh):
+def test_the_text_of_an_http_error_stays_out(no_request_yet):
     """The requests backend's text carries the URL with Yahoo's crumb."""
     exc = HTTPError(
         "404 for url: https://x/?crumb=s3cret",
@@ -390,7 +383,7 @@ def test_the_text_of_an_http_error_stays_out(fresh):
     assert "answered HTTP 404" in message
 
 
-def test_a_network_error_is_still_one(fresh):
+def test_a_network_error_is_still_one(no_request_yet):
     error = tickers.wrap_upstream(ConnectionError("down"), "Failed")
     assert str(error) == "Failed: Yahoo could not be reached (ConnectionError)."
     assert tickers.last_answer() == (False, 0, False)
@@ -409,3 +402,93 @@ def test_forget_requests_empties_what_yfinance_remembered(monkeypatch):
     assert yf_data.YfData.cache_get.cache_info().currsize == 1
     tickers.forget_requests()
     assert yf_data.YfData.cache_get.cache_info().currsize == 0
+
+
+# --- reachable, the second look after an empty answer ---------------------
+
+
+class _Ticker:
+    """A ticker whose ``info`` counts its reads and raises ``exc`` or answers."""
+
+    def __init__(self, exc=None, info=None):
+        self.exc = exc
+        self.answer = info
+        self.reads = 0
+
+    @property
+    def info(self):
+        self.reads += 1
+        if self.exc is not None:
+            raise self.exc
+        return self.answer
+
+
+def test_reachable_reads_info_and_names_an_outage():
+    """``info`` reaches Yahoo and raises a network error, see reachable."""
+    ticker = _Ticker(curl_errors.ConnectionError("down"))
+    with pytest.raises(ToolError, match="could not be reached"):
+        tickers.reachable(ticker, "Failed to load x")
+    assert ticker.reads == 1
+
+
+def test_reachable_keeps_a_rate_limit_apart():
+    with pytest.raises(RateLimitError):
+        tickers.reachable(_Ticker(YFRateLimitError()), "Failed to load x")
+
+
+def test_reachable_lets_an_unknown_symbol_stand():
+    """An unknown symbol gets an almost empty ``info``, and the empty answer stands."""
+    ticker = _Ticker(info={"trailingPegRatio": None})
+    assert tickers.reachable(ticker, "x") is None
+    assert ticker.reads == 1
+
+
+@pytest.mark.parametrize("exc", [KeyError("x"), YFException("simulated")], ids=type)
+def test_reachable_lets_any_other_failure_stand(exc):
+    assert tickers.reachable(_Ticker(exc), "x") is None
+
+
+class _Session:
+    """yfinance's session on a ticker, answering or raising ``exc``."""
+
+    def __init__(self, exc=None):
+        self.exc = exc
+        self.asked = []
+
+    def get_raw_json(self, url, params=None):
+        self.asked.append((url, params))
+        if self.exc is not None:
+            raise self.exc
+        return {"quoteResponse": {"result": [], "error": None}}
+
+
+def _with_session(session):
+    ticker = _Ticker(info={"trailingPegRatio": None})
+    ticker._data = session
+    ticker.ticker = "AAPL"
+    return ticker
+
+
+def test_reachable_asks_the_quote_endpoint_not_info():
+    """info swallows an HTTP status, the quote endpoint raises it."""
+    session = _Session()
+    ticker = _with_session(session)
+    assert tickers.reachable(ticker, "x") is None
+    assert ticker.reads == 0
+    [(url, params)] = session.asked
+    assert url.endswith("/v7/finance/quote")
+    assert params["symbols"] == "AAPL"
+
+
+def test_reachable_names_an_http_status():
+    response = type("Response", (), {"status_code": 401})()
+    error = curl_errors.HTTPError("HTTP Error 401: ", response=response)
+    with pytest.raises(ToolError, match="Yahoo answered HTTP 401") as caught:
+        tickers.reachable(_with_session(_Session(error)), "Failed to load x")
+    assert not isinstance(caught.value, SymbolNotFoundError)
+
+
+def test_reachable_names_the_outage_page():
+    ticker = _Ticker(json.JSONDecodeError("Expecting value", "<html>", 0))
+    with pytest.raises(ToolError, match="instead of data"):
+        tickers.reachable(ticker, "Failed to load x")

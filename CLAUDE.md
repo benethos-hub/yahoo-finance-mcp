@@ -65,7 +65,8 @@ src/benethos_yahoo_finance_mcp/
   errors.py       # ToolError / SymbolNotFoundError / RateLimitError
   py.typed        # PEP 561 marker, without it the annotations reach nobody
 tests/            # mocked, offline unit tests (+ live smoke.py, not collected), FakeTicker in fakes.py,
-                  #   workflow and script readers in repo_helpers.py
+                  #   workflow and script readers in repo_helpers.py,
+                  #   credential patterns in content_helpers.py
   yahoo/          #   one test file per yahoo module, test_tickers.py included,
                   #   plus the cross-module test_empty_answers.py and test_outage.py
 docs/
@@ -281,7 +282,7 @@ schema diff to read, not a number to rewrite unseen.
 - Default tool output is compact JSON; keep responses small (row caps) to
   respect the client's token budget.
 - ruff's `BLE` rule is on: a bare `except Exception` carries
-  `# noqa: BLE001` with its reason in the comment, and there are eight such
+  `# noqa: BLE001` with its reason in the comment, and there are nine such
   places, each a deliberate fallback.
 - **The concept moves with the code.** `docs/CONCEPT.md` is the overview,
   and `docs/concept/` holds one file per topic. A change that departs from

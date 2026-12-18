@@ -165,7 +165,7 @@ def test_get_fund_data_non_fund_raises_not_found(patch_ticker):
     assert "to look it up" not in str(info.value)
 
 
-def test_get_fund_data_unknown_symbol_raises_not_found(patch_ticker):
+def test_get_fund_data_unknown_symbol_raises_not_found(patch_ticker, no_request_yet):
     """The fund route answers an unknown symbol with a 404, and it reached Yahoo."""
     error = HTTPError("HTTP Error 404: ", response=SimpleNamespace(status_code=404))
     patch_ticker(FakeTicker(funds_data=error))

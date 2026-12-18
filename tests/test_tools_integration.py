@@ -321,6 +321,8 @@ def market_endpoints(monkeypatch):
     yf_data.YfData.cache_get.cache_clear()
 
 
+# These two run the real yfinance: a deprecation it warns about is an error.
+@pytest.mark.filterwarnings("error::DeprecationWarning")
 def test_every_tool_call_asks_yahoo_anew(call_tool, market_endpoints):
     """yfinance remembers its answers for the process, without expiry.
 
@@ -335,6 +337,7 @@ def test_every_tool_call_asks_yahoo_anew(call_tool, market_endpoints):
     assert second["indices"][0]["regularMarketPrice"] == 102.0
 
 
+@pytest.mark.filterwarnings("error::DeprecationWarning")
 def test_within_one_call_yfinance_keeps_what_it_fetched(call_tool, market_endpoints):
     """get_market reads the status, then the summary, which fetches both again
     for any key but US. Within the call yfinance answers that from memory."""

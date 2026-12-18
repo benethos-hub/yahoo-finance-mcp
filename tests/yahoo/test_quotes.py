@@ -246,6 +246,22 @@ def test_get_quotes_returns_rows(monkeypatch):
     assert {q["symbol"] for q in out["quotes"]} == {"AAPL", "MSFT"}
 
 
+def test_a_get_quotes_row_is_the_compact_set_in_order(monkeypatch):
+    """docs/concept/tools.md names these fields, in this order."""
+    _patch_tickers(monkeypatch, {"ABC.DE": FakeTicker(info=_INFO)})
+    [row] = yahoo.get_quotes(["abc.de"])["quotes"]
+    assert list(row.items()) == [
+        ("symbol", "ABC.DE"),
+        ("currency", "EUR"),
+        ("lastPrice", 101.0),
+        ("previousClose", 102.0),
+        ("open", 103.0),
+        ("dayHigh", 104.0),
+        ("dayLow", 105.0),
+        ("marketCap", 107),
+    ]
+
+
 def test_get_quotes_reports_not_found_per_symbol(monkeypatch):
     _patch_tickers(
         monkeypatch,
@@ -289,20 +305,10 @@ def test_get_quotes_blank_only_raises():
         yahoo.get_quotes(["   ", ""])
 
 
-class _Raising(FakeTicker):
-    """A ticker whose ``info`` raises ``exc``."""
-
-    def __init__(self, exc):
-        super().__init__()
-        self.exc = exc
-
-    @property
-    def info(self):
-        raise self.exc
-
-
 def test_get_quotes_rate_limit(monkeypatch):
-    monkeypatch.setattr(tickers, "get_ticker", lambda s: _Raising(YFRateLimitError()))
+    monkeypatch.setattr(
+        tickers, "get_ticker", lambda s: FakeTicker(info=YFRateLimitError())
+    )
     with pytest.raises(RateLimitError):
         yahoo.get_quotes(["AAPL"])
 
@@ -319,7 +325,7 @@ def test_get_quotes_one_failure_is_a_per_symbol_miss(monkeypatch):
         monkeypatch,
         {
             "AAPL": FakeTicker(info={"regularMarketPrice": 1.0}),
-            "BOOM": _Raising(RuntimeError("simulated")),
+            "BOOM": FakeTicker(info=RuntimeError("simulated")),
         },
     )
     out = yahoo.get_quotes(["AAPL", "BOOM"])
@@ -329,7 +335,7 @@ def test_get_quotes_one_failure_is_a_per_symbol_miss(monkeypatch):
 
 def test_get_quotes_reports_the_failure_when_every_symbol_fails(monkeypatch):
     monkeypatch.setattr(
-        tickers, "get_ticker", lambda s: _Raising(RuntimeError("simulated"))
+        tickers, "get_ticker", lambda s: FakeTicker(info=RuntimeError("simulated"))
     )
     with pytest.raises(ToolError, match=r"Failed to load quotes: unexpected Runtime"):
         yahoo.get_quotes(["AAPL", "MSFT"])
@@ -339,7 +345,7 @@ def test_a_failure_beside_an_unknown_symbol_is_reported(monkeypatch):
     _patch_tickers(
         monkeypatch,
         {
-            "BOOM": _Raising(RuntimeError("simulated")),
+            "BOOM": FakeTicker(info=RuntimeError("simulated")),
             "ZZZZ": FakeTicker(info={"trailingPegRatio": None}),
         },
     )
@@ -358,7 +364,10 @@ def test_a_failure_beside_an_unknown_symbol_is_reported(monkeypatch):
 def test_an_outage_mid_batch_ends_the_call(monkeypatch, exc, text):
     _patch_tickers(
         monkeypatch,
-        {"AAPL": FakeTicker(info={"regularMarketPrice": 1.0}), "MSFT": _Raising(exc)},
+        {
+            "AAPL": FakeTicker(info={"regularMarketPrice": 1.0}),
+            "MSFT": FakeTicker(info=exc),
+        },
     )
     with pytest.raises(ToolError, match=text):
         yahoo.get_quotes(["AAPL", "MSFT"])

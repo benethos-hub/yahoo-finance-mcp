@@ -24,6 +24,7 @@ import pytest
 
 import benethos_yahoo_finance_mcp
 from repo_helpers import workflow_job
+from test_repo_content import tracked
 
 PACKAGE_DIR = Path(benethos_yahoo_finance_mcp.__file__).resolve().parent
 MARKER = PACKAGE_DIR / "py.typed"
@@ -368,6 +369,32 @@ def test_every_path_in_the_layout_block_exists() -> None:
     assert "src/benethos_yahoo_finance_mcp/logbook/_describe.py" in paths
     missing = [p for p in paths if not (_ROOT / p).exists()]
     assert not missing, f"CLAUDE.md names paths that do not exist: {missing}"
+
+
+def test_everything_outside_the_package_is_in_the_layout_block() -> None:
+    """A new folder at the root or a script outside src/ came through unnamed,
+    and scripts/ went into the block by hand. Most scripts stand only in a
+    comment of the block, so a file name counts anywhere in its text."""
+    text = (_ROOT / "CLAUDE.md").read_text(encoding="utf-8")
+    block = text.split("## Project layout", 1)[1].split("```", 2)[1]
+    paths = _layout_paths()
+    files = [path.relative_to(_ROOT).as_posix() for path in tracked()]
+    folders = {name.split("/", 1)[0] for name in files if "/" in name}
+    unnamed = sorted(
+        folder
+        for folder in folders
+        if not any(path.startswith(folder + "/") for path in paths)
+    )
+    unnamed += [
+        name
+        for name in files
+        if name.endswith(".py")
+        and not name.startswith("src/")
+        and Path(name).name != "conftest.py"
+        and not Path(name).name.startswith("test_")
+        and Path(name).name not in block
+    ]
+    assert not unnamed, f"the layout block of CLAUDE.md does not name: {unnamed}"
 
 
 def _unnamed(package: Path, docs: str, layout: set[str]) -> list[str]:
