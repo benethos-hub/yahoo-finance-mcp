@@ -186,6 +186,25 @@ def test_a_failed_call_shows_a_dash_and_ends_nothing(monkeypatch, capsys):
     assert 'get_quote {"symbol": "NOPE"}: -' in capsys.readouterr().out
 
 
+def test_a_failed_size_measurement_keeps_the_verdict(monkeypatch, capsys):
+    def broken(*args, **kwargs):
+        raise RuntimeError("simulated")
+
+    monkeypatch.setattr(smoke, "verdict", lambda run: 0)
+    monkeypatch.setattr(smoke, "sizes", broken)
+    assert smoke.main([]) == 0
+    assert "size measurement failed" in capsys.readouterr().err
+
+
+def test_no_verdict_measures_no_sizes(monkeypatch):
+    def unexpected(*args, **kwargs):
+        raise AssertionError("sizes ran without a verdict")
+
+    monkeypatch.setattr(smoke, "verdict", lambda run: smoke.NO_VERDICT)
+    monkeypatch.setattr(smoke, "sizes", unexpected)
+    assert smoke.main([]) == smoke.NO_VERDICT
+
+
 def test_a_size_is_the_text_block_a_client_receives(monkeypatch, capsys):
     monkeypatch.setattr(smoke, "_pause", 0.0)
     smoke.sizes((("server_status", {}),), server=_Answering("x" * 1234))
