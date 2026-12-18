@@ -164,6 +164,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   answers with an error that says so. It spoke of an empty result, which
   the tool never returns.
 
+- The server's instructions count financial statements and share counts
+  among the data that exists for single stocks only. `get_financials` and
+  `get_shares` answer an ETF or a fund with that error as well, and the
+  list named six kinds of data without them.
+
 ### Fixed
 
 - `previousClose` of `get_quote` and `get_quotes` is the close of the
