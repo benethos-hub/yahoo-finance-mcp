@@ -126,7 +126,9 @@ which, checked in both directions), so a new module needs a line there and a
 new or dropped import changes its row. The same file pins every library to
 its one home module and keeps the environment out of every module but
 `settings.py`, `NO_COLOR` in `logbook/formats.py` excepted. Packages are entered only through their `__init__.py`, so a
-new public name goes into its `__all__`.
+new public name goes into its `__all__`. Inside a package a module imports only
+the package's shared modules, `_base` in `tools/` and `prompts/`, `tickers` in
+`yahoo/`, and the table `SHARED` in `tests/test_layers.py` names them.
 
 **Logging goes through `logbook/`.** No other module imports `logging`. A new
 line is a function in `logbook/lifecycle.py`, `calls.py`, `cache.py` or

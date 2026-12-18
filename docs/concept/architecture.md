@@ -79,4 +79,8 @@ changes its row.
 `__main__` imports `cli`, and only `yahoo` imports yfinance. Packages are
 entered only through their `__init__.py`: a name taken from another package
 must be in its `__all__`, and no import reaches into another package's
-submodules.
+submodules. An attribute chain such as `logbook.calls` reaches only a submodule
+the package exports. Inside a package a module imports only the package's shared
+modules, so one subject never imports another. A library a unit names for the
+type checker only, the SDK in `cli` and `prompts` and starlette in `transport`,
+stands under `if TYPE_CHECKING:` there. `tests/test_layers.py` holds all three.
