@@ -72,8 +72,9 @@ docs/
   CONCEPT.md      # what the server is for and its scope, and where each section is
   concept/        #   one file per topic, the sections under their numbers
   RELEASING.md    # the steps of a release, in order
+  TOOL-SIZES.md   # what each tool's definition and answer cost, the first table written by scripts/
 scripts/
-  sync_tool_sizes.py  # writes the size of each tool definition into concept/tools.md and README
+  sync_tool_sizes.py  # writes the size of each tool definition into docs/TOOL-SIZES.md and README
 containers/
   README.md       # hosting with Docker and Compose
   images/yahoo-finance-mcp/Dockerfile   # build context: the repository root
@@ -164,7 +165,7 @@ exception to `settings.py` being the only module that does.
    and `tests/test_mcpb.py` fails until it has run. A changed docstring
    also changes the size of the tool's definition, which
    `uv run python scripts/sync_tool_sizes.py` writes into
-   `docs/concept/tools.md` and the README, and `tests/test_tool_sizes.py`
+   `docs/TOOL-SIZES.md` and the README, and `tests/test_tool_sizes.py`
    fails until it has run.
    `register_tool` gives it the shared
    `readOnlyHint`/`openWorldHint` pair every tool carries (a test asserts it
@@ -288,7 +289,8 @@ schema diff to read, not a number to rewrite unseen.
   "CONCEPT §4" in the code or in a document names section 4, and the
   overview's table leads to it.
 - **A document is named for its subject.** One that stands directly in
-  `docs/` is written in capitals: `CONCEPT.md`, `RELEASING.md`. One that
+  `docs/` is written in capitals: `CONCEPT.md`, `RELEASING.md`,
+  `TOOL-SIZES.md`. One that
   grows too long becomes an overview, and its parts go into a folder of the
   same name in lowercase beside it: `CONCEPT.md` and `concept/`. A part is
   named in lowercase with hyphens. It starts with the name of its document,

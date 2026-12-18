@@ -14,14 +14,14 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   The descriptions of `get_company_info` and `get_financials` say so, and
   `asset_analysis` names both and leaves price to sales out where they
   differ, instead of guessing from the scale.
-- CONCEPT §7 lists the size of every tool definition, in characters as
-  the server sends it in `tools/list` and in tokens by a simple estimate,
-  the characters divided by four, and the README states the total. The
-  script `scripts/sync_tool_sizes.py` writes both, and a test holds them to
-  the server. This reaches readers of the docs only.
+- `docs/TOOL-SIZES.md` lists the size of every tool definition, in
+  characters as the server sends it in `tools/list` and in tokens by a
+  simple estimate, the characters divided by four, and the README states
+  the total. The script `scripts/sync_tool_sizes.py` writes both, and a
+  test holds them to the server. This reaches readers of the docs only.
 - `tests/smoke.py` ends with the size of each tool's answer, one call
   per tool with its defaults, counted as the text block a client receives.
-  CONCEPT §7 lists them as a measurement of 2026-12-18, from 109
+  `docs/TOOL-SIZES.md` lists them as a measurement of 2026-12-18, from 109
   characters for `server_status` to 47,754 for a year of `get_history`,
   and a release renews them. The section changes no exit code of the run.
 

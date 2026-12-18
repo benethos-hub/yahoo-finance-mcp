@@ -175,7 +175,7 @@ class _Answering:
 
 
 def test_the_sizes_call_every_registered_tool():
-    """One call per tool for the answer sizes in CONCEPT §7."""
+    """One call per tool for the answer sizes in docs/TOOL-SIZES.md."""
     names = {t.name for t in asyncio.run(mcp.list_tools())}
     assert {tool for tool, _ in smoke.SIZE_CALLS} == names
 
