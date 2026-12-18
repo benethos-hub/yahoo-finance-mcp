@@ -2,14 +2,21 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
+from types import SimpleNamespace
 
 import curl_cffi.requests.exceptions as curl_errors
 import pytest
 import requests.exceptions
 
 import smoke
-from benethos_yahoo_finance_mcp.errors import RateLimitError, ToolError
+from benethos_yahoo_finance_mcp.errors import (
+    RateLimitError,
+    SymbolNotFoundError,
+    ToolError,
+)
+from benethos_yahoo_finance_mcp.server import mcp
 from benethos_yahoo_finance_mcp.yahoo import tickers
 
 
@@ -148,3 +155,38 @@ def test_any_other_page_still_ends_the_run(monkeypatch):
     monkeypatch.setattr(smoke, "_empty", [])
     with pytest.raises(ToolError, match="instead of data"):
         smoke.verdict(_page("<html><body>Captcha</body></html>"))
+
+
+class _Refusing:
+    """A server whose every call fails, as the SDK raises a tool's error."""
+
+    async def call_tool(self, name, arguments):
+        raise SymbolNotFoundError(arguments["symbol"])
+
+
+class _Answering:
+    """A server whose every call answers with ``text``."""
+
+    def __init__(self, text):
+        self.text = text
+
+    async def call_tool(self, name, arguments):
+        return SimpleNamespace(content=[SimpleNamespace(text=self.text)])
+
+
+def test_the_sizes_call_every_registered_tool():
+    """One call per tool for the answer sizes in CONCEPT §7."""
+    names = {t.name for t in asyncio.run(mcp.list_tools())}
+    assert {tool for tool, _ in smoke.SIZE_CALLS} == names
+
+
+def test_a_failed_call_shows_a_dash_and_ends_nothing(monkeypatch, capsys):
+    monkeypatch.setattr(smoke, "_pause", 0.0)
+    smoke.sizes((("get_quote", {"symbol": "NOPE"}),), server=_Refusing())
+    assert 'get_quote {"symbol": "NOPE"}: -' in capsys.readouterr().out
+
+
+def test_a_size_is_the_text_block_a_client_receives(monkeypatch, capsys):
+    monkeypatch.setattr(smoke, "_pause", 0.0)
+    smoke.sizes((("server_status", {}),), server=_Answering("x" * 1234))
+    assert "server_status {}: 1,234" in capsys.readouterr().out
