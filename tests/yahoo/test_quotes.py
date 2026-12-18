@@ -246,6 +246,22 @@ def test_get_quotes_returns_rows(monkeypatch):
     assert {q["symbol"] for q in out["quotes"]} == {"AAPL", "MSFT"}
 
 
+def test_a_get_quotes_row_is_the_compact_set_in_order(monkeypatch):
+    """docs/concept/tools.md names these fields, in this order."""
+    _patch_tickers(monkeypatch, {"ABC.DE": FakeTicker(info=_INFO)})
+    [row] = yahoo.get_quotes(["abc.de"])["quotes"]
+    assert list(row.items()) == [
+        ("symbol", "ABC.DE"),
+        ("currency", "EUR"),
+        ("lastPrice", 101.0),
+        ("previousClose", 102.0),
+        ("open", 103.0),
+        ("dayHigh", 104.0),
+        ("dayLow", 105.0),
+        ("marketCap", 107),
+    ]
+
+
 def test_get_quotes_reports_not_found_per_symbol(monkeypatch):
     _patch_tickers(
         monkeypatch,
