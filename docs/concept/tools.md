@@ -24,7 +24,7 @@ these, it describes the server (see the end of the table).
 | `search` | `query` (name/ticker/ISIN, at most 200 characters), `limit` 1-25 (=8) | list of `{symbol, name, exchange, type, sector, industry}` |
 | `get_quote` | `symbol` | `{symbol, currency, exchange, quoteType, lastPrice, previousClose, open, dayHigh, dayLow, lastVolume, marketCap, 50/200d avg, yearHigh/Low, yearChange}` |
 | `get_quotes` | `symbols[]` (≤50) | `{count, quotes[{symbol, currency, lastPrice, previousClose, open, dayHigh, dayLow, marketCap}], not_found[], truncated}` |
-| `get_history` | `symbol`, `period` (=1mo), `interval` (=1d), `start?`, `end?` | `{symbol, interval, period, start, end, count, truncated, rows[]}` (OHLCV, ≤250 rows, tail kept) |
+| `get_history` | `symbol`, `period` (=1mo, at most 100 years), `interval` (=1d), `start?`, `end?` | `{symbol, interval, period, start, end, count, truncated, rows[]}` (OHLCV, ≤250 rows, tail kept) |
 | `get_company_info` | `symbol` | curated profile + key statistics, with `currency` for the price and `financialCurrency` for the statements, plus `resolved_symbol` when the input resolves to a different ticker (i.e. for an ISIN, see §6) |
 | `get_financials` | `symbol`, `statement` (income/balance/cashflow), `freq` (annual/quarterly/ttm — ttm income/cashflow only) | `{symbol, statement, freq, rows[]}` (every line item, columns = period-end dates as `YYYY-MM-DD`, equity-only) |
 | `get_dividends` | `symbol` | `{symbol, dividends[], splits[]}` (both empty for an instrument that never paid or split, an unknown symbol raises) |
@@ -43,14 +43,15 @@ these, it describes the server (see the end of the table).
 | `get_sector` | `key` (sector key, at most 64 characters), `limit` 1-100 (=25) | `{key, name, index_symbol, overview, top_companies[], top_etfs, top_mutual_funds, industries[]}` (module-level, not a symbol) |
 | `get_industry` | `key` (industry key, at most 64 characters), `limit` 1-100 (=25) | `{key, name, index_symbol, sector_key, sector_name, overview, top_companies[], top_performing_companies[], top_growth_companies[]}` (module-level, not a symbol) |
 | `get_market` | `key` (market key, at most 64 characters, =US) | `{key, status, count, indices[{symbol, shortName, fullExchangeName, marketState, regularMarketPrice, regularMarketPreviousClose, regularMarketChange, regularMarketChangePercent}]}` (module-level, `status` only for `US`, null elsewhere) |
-| `screen` | `filters[{field, op, value}]` (up to 10, all must hold), `sort_by` (=market_cap), `sort_desc` (=true), `limit` 1-100 (=25), `offset` 0-9900 (=0) | `{total, count, offset, matches[{symbol, name, exchange, currency, price, change_percent, market_cap, pe_ratio, price_to_book, eps, dividend_yield, change_52w_percent, avg_volume_3m}]}` (empty columns left out, module-level, see §12) |
+| `screen` | `filters[{field, op, value}]` (up to 10, all must hold, a field or text value at most 80 characters), `sort_by` (=market_cap, at most 80 characters), `sort_desc` (=true), `limit` 1-100 (=25), `offset` 0-9900 (=0) | `{total, count, offset, matches[{symbol, name, exchange, currency, price, change_percent, market_cap, pe_ratio, price_to_book, eps, dividend_yield, change_52w_percent, avg_volume_3m}]}` (empty columns left out, module-level, see §12) |
 | `server_status` | `details` (=false) | plain text, one `key: value` per line: `name`, `version`, `transport`, `python`, `mcp`, `uptime_seconds`, and with `details` the lines `details:`, `yfinance` (the installed version, which can differ between two installations of one server version) and `upstream:` with `reachable` (yes/no/unknown), `checked_seconds_ago` (or `never`) and `rate_limited` (yes/no/unknown), no `token_set`, since Yahoo is a public API and takes no key |
 
 `server_status` never asks Yahoo. Its upstream lines say how the last
 request ended, which `yahoo/tickers.py` remembers (`last_answer`): reached
 when an upstream block ran through, ended in `not_found`, yfinance raised
 about the data, Yahoo answered with an HTTP status or held the server off
-with a rate limit, not reached on a network error. `rate_limited` is `yes`
+with a rate limit, not reached on a network error or on the page Yahoo
+serves while it is down. `rate_limited` is `yes`
 when that last answer was a rate limit (yfinance's `YFRateLimitError`, or an
 HTTP 429 that passed it unconverted) and `no` for any other ending, so the
 next answer that comes through sets it back. Yahoo's own text never appears,
@@ -67,7 +68,8 @@ Every tool parameter carries a human-readable description and constraints via
 a precise input schema. Closed sets such as the valid `interval` or
 `statement` values are listed in the parameter's description, not as a schema
 `enum`, and a value outside the set is refused by the tool with a message that
-names the set. The listing goes out without the `title` keys pydantic puts on
+names the set. The one exception is the `op` of a `screen` filter, a schema
+`enum` of the seven operators. The listing goes out without the `title` keys pydantic puts on
 every argument model and field (`_Server.list_tools` strips them), since a
 client shows the tool's own title and the model reads descriptions.
 The description is the docstring without its indentation and its last line

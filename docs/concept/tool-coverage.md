@@ -4,14 +4,17 @@ Part of the [concept](../CONCEPT.md): section 12.
 
 ## 12. Tool coverage: what yfinance offers and what became a tool
 
-Every **working** yfinance method is exposed as an MCP tool, grouped by
-subject rather than one tool per method. "Working" was verified empirically
+Every **working** yfinance method that adds data is exposed as an MCP tool,
+grouped by subject rather than one tool per method. The few left out are
+named below with the reason. "Working" was verified empirically
 (probed live on a stock `AAPL`, an ETF `SPY`, and a crypto pair `BTC-USD`),
 and only methods that return real data were taken. Availability is
-symbol-dependent (equity fields are empty for ETFs/crypto and vice versa) —
-a tool answers that with a `SymbolNotFoundError` whose reason says Yahoo keeps
-the data for single stocks only (`tickers.EQUITY_ONLY_REASON`), so the model
-does not go looking for another ticker. This section keeps the probe results
+symbol-dependent (equity fields are empty for ETFs/crypto and vice versa).
+A tool answers that with a `SymbolNotFoundError` whose reason says why the
+symbol is right and has no such data: single stocks only for the equity
+tools (`tickers.EQUITY_ONLY_REASON`), funds and ETFs only for
+`get_fund_data` (`funds.FUND_ONLY_REASON`), US listings only for
+`get_options`. So the model does not go looking for another ticker. This section keeps the probe results
 and the decisions, so a yfinance bump or a new idea can be checked against
 them.
 

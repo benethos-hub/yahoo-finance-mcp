@@ -67,7 +67,8 @@ prints the same calls with today's numbers at its end, unless Yahoo held
 the run off. A test only holds
 that every tool has a row here and a call in the smoke run.
 
-Each answer goes out twice, as that text block and as `structuredContent`
+Each answer but that of `server_status` goes out twice, as that text block
+and as `structuredContent`
 (`_packed` in `tools/_base.py`), so the whole result is larger, 750
 characters against the 309 of the text block for `get_calendar`. What of it
 reaches the model is up to the client. Claude Desktop hands it the text.

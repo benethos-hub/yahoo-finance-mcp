@@ -32,7 +32,7 @@ Part of the [concept](../CONCEPT.md): sections 5 and 6.
 
 - All `get_*` tools pass the given `symbol` through to yfinance unchanged
   apart from trimming and uppercasing. The server itself resolves nothing
-  (Variant A) and never assembles or rewrites a symbol.
+  and never assembles or rewrites a symbol.
 - A symbol has at most 32 characters, which the schema says (`maxLength`), and
   must have the shape Yahoo uses: letters, digits and `. - ^ = &`, at least
   one letter or digit among them, as in `^GSPC`, `EURUSD=X`, `BRK-B`,
@@ -51,8 +51,8 @@ Part of the [concept](../CONCEPT.md): sections 5 and 6.
   behaviour, not a guarantee** — it did not work at all when this section was
   first written, and it can change back. When the search finds nothing the
   constructor raises, and the tool answers with `SymbolNotFoundError`.
-- A **company name** is not a symbol. Callers resolve one via `search` and pass
-  back the `symbol` it returns.
+- A **name**, of a company or of a fund, is not a symbol. Callers resolve one
+  via `search` and pass back the `symbol` it returns.
 - Every tool echoes the `symbol` it was given, uppercased, so the answer can
   always be matched to the question. `get_company_info` is the one tool that
   also learns Yahoo's resolved ticker, and reports it as `resolved_symbol` when
