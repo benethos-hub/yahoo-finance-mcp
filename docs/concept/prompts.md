@@ -10,9 +10,10 @@ a slash command. Each returns one user message that names the tools to call,
 in which order, and the traps of the data to mind. A prompt asks Yahoo
 nothing and writes no log line, the tool calls it leads to write theirs. The
 five data recipes end with the same rules: currencies are never converted,
-London prices are in pence, the data may be delayed, a missing figure is
-named, and no buy, sell or hold recommendation is given. Judging an
-instrument is left to the person, in line with the read-only scope of §2.
+a price in GBp is in pence and one in GBP in pounds, the data may be
+delayed, a missing figure is named, and no buy, sell or hold
+recommendation is given. Judging an instrument is left to the person, in
+line with the read-only scope of §2.
 
 `dividend_calendar` is the one recipe that converts and forecasts. It
 converts every amount to one currency and forecasts the coming months by

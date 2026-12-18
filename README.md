@@ -198,9 +198,9 @@ the tools. Replace the bracketed placeholders with concrete values.
 
 Seven recipes come with the server. Pick one in the client and fill in its
 arguments, and the model calls the right tools in the right order and minds the
-traps of the data on the way: currencies that are never converted, London
-prices in pence, an ETF that has no balance sheet. Each one gathers and
-reports data and gives no recommendation.
+traps of the data on the way: currencies that are never converted, a London
+price in pence or in pounds by its currency, an ETF that has no balance sheet.
+Each one gathers and reports data and gives no recommendation.
 
 | Prompt | Asks for | What you get |
 |--------|----------|--------------|

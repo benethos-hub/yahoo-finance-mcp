@@ -138,6 +138,10 @@ def test_every_data_recipe_ends_with_the_rules(name):
     text = _placeholders(name)
     assert text.endswith("give no buy, sell or hold recommendation.")
     assert "never converted" in text and "GBp" in text
+    # A London ETF can be quoted in pounds or dollars, CSPX.L is in USD.
+    assert "A price with the currency GBp is in pence" in text
+    assert "and GBP is pounds" in text
+    assert "London listings are in pence" not in text
 
 
 def test_the_arguments_land_in_the_text():

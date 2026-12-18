@@ -96,6 +96,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   other equity-only tools give, which says the symbol is right and has no
   analyst data. It sent the model to the search tool for a symbol that was
   right, SPY, BTC-USD and VWCE.DE alike. Its description says so as well.
+- The rules the five data prompts end with no longer say that London
+  prices are in pence. Many London ETFs are quoted in pounds or dollars,
+  VUSA.L in GBP and CSPX.L and VUSD.L in USD, and a model that followed
+  the rule divided them by 100. The rule now goes by the currency: GBp is
+  pence, GBP is pounds.
 
 ## [0.15.0] - 2026-12-17
 
