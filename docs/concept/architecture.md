@@ -35,7 +35,7 @@ nothing and answers from the process itself.
 
 | Module | Responsibility |
 |--------|----------------|
-| `cli.py` | Command-line parser and `main()`: resolve settings, configure the log and the cache, build the server, hand it to `run_stdio` or `run_http`. |
+| `cli.py` | Command-line parser and `main()`: resolve settings, configure the log and the cache, build the server, hand it to `run_stdio` or `run_http`, which write the start lines. |
 | `__main__.py` | Enables `python -m benethos_yahoo_finance_mcp` (delegates to `cli.main`). |
 | `settings.py` | Every `YF_MCP_*` variable and flag, resolved once into a `Settings` dataclass (flag > env > default), plus the default cache TTLs. The only module that reads the environment, apart from `NO_COLOR`, a terminal convention `logbook/formats.colours_wanted` reads for itself. |
 | `server.py` | The server's identity and instructions, `build_server()`, and the `call_tool` override that logs refused arguments. |
@@ -45,7 +45,7 @@ nothing and answers from the process itself.
 | `cache.py` | Opt-in persistent result cache (SQLite) with per-tool TTLs. Off until `configure(settings)` enables it. |
 | `formatting.py` | Convert pandas/yfinance output to compact, JSON-safe values. |
 | `logbook/` | Every log line, as a function, and the one stderr handler. The only package that imports `logging` (see §4). |
-| `transport/` | `stdio.py`, and `http.py`: the HTTP app with the DNS-rebinding policy and the optional bearer guard in front, the SSE app wrapped so each request is answered once, served by uvicorn. stdio runs none of the HTTP half, though `http.py` is imported either way. `run_http` imports uvicorn where it uses it, which saves stdio nothing, since the SDK's `sse_starlette` has loaded uvicorn already. |
+| `transport/` | `stdio.py`, and `http.py`: each says what it starts, before it serves. `http.py` builds the HTTP app with the DNS-rebinding policy and the optional bearer guard in front, the SSE app wrapped so each request is answered once, served by uvicorn. stdio runs none of the HTTP half, though `http.py` is imported either way. `run_http` imports uvicorn where it uses it, which saves stdio nothing, since the SDK's `sse_starlette` has loaded uvicorn already. |
 | `errors.py` | `ToolError`, `SymbolNotFoundError`, `RateLimitError`. |
 | `py.typed` | PEP 561 marker. Without it a type checker skips the installed package and every annotation in it goes unused. |
 
@@ -70,7 +70,7 @@ changes its row.
 | `tools` | `errors`, `logbook`, `yahoo` |
 | `prompts` | — |
 | `server` | `__init__.py`, `tools`, `prompts`, `logbook` |
-| `transport` | `settings`, `logbook` |
+| `transport` | `__init__.py`, `settings`, `logbook` |
 | `cli` | `__init__.py`, `settings`, `logbook`, `cache`, `server`, `transport` |
 | `__main__` | `cli` |
 <!-- layers:end -->

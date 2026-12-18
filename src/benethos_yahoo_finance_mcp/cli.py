@@ -1,4 +1,4 @@
-"""The command line: parse it, say what is starting, hand over to a transport.
+"""The command line: parse it and hand over to a transport, which says what starts.
 
 Run directly (``python -m benethos_yahoo_finance_mcp``) or via the installed
 ``benethos-yahoo-finance-mcp`` console script. The transport is selectable on
@@ -22,7 +22,6 @@ from .settings import (
     CACHE_MAX_ENTRIES,
     DEFAULT_TTLS,
     LOG_LEVELS,
-    TOKEN_VAR,
     TRANSPORTS,
     Settings,
     SettingsError,
@@ -165,30 +164,11 @@ def main(argv: list[str] | None = None) -> None:
 
 
 def _serve(settings: Settings, server: MCPServer) -> None:
-    """Say what is starting and hand ``server`` to the chosen transport."""
+    """Hand ``server`` to the chosen transport, which says what is starting."""
     if settings.transport == "stdio":
-        lifecycle.starting_stdio(__version__)
-        if settings.bearer_token is not None:
-            lifecycle.token_ignored_under_stdio(TOKEN_VAR)
-        transport.run_stdio(server)
-        return
-
-    lifecycle.starting_http(
-        __version__,
-        settings.transport,
-        settings.host,
-        settings.port,
-        settings.http_path,
-    )
-    if settings.transport == "sse":
-        # A path that was set carries over to streamable-http, the default
-        # does not: /sse becomes /mcp.
-        lifecycle.sse_deprecated(settings.path or "/mcp")
-    if settings.bearer_token is None:
-        lifecycle.port_unguarded(TOKEN_VAR, settings.host, settings.port)
+        transport.run_stdio(server, settings)
     else:
-        lifecycle.token_required()
-    transport.run_http(server, settings)
+        transport.run_http(server, settings)
 
 
 if __name__ == "__main__":

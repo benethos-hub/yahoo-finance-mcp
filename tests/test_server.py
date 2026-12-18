@@ -89,7 +89,7 @@ def test_root_logging_is_ours_not_the_sdks():
     code = (
         "import logging, sys; "
         "from benethos_yahoo_finance_mcp import cli, transport; "
-        "transport.run_stdio = lambda server: None; "
+        "transport.run_stdio = lambda server, settings: None; "
         "cli.main([]); "
         "h = logging.getLogger().handlers; "
         "print(len(h), isinstance(h[0], logging.StreamHandler), "

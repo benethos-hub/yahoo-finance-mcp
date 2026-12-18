@@ -46,7 +46,7 @@ LAYERS: dict[str, set[str]] = {
     "prompts": set(),
     "server": {ROOT, "tools", "prompts", "logbook"},
     # The server comes in as the SDK's type, never as this package's module.
-    "transport": {"settings", "logbook"},
+    "transport": {ROOT, "settings", "logbook"},
     "cli": {ROOT, "settings", "logbook", "cache", "server", "transport"},
     "__main__": {"cli"},
 }
