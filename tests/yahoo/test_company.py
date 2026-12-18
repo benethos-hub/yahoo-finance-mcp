@@ -287,6 +287,7 @@ def test_get_calendar_returns_events(patch_ticker):
 
     cal = {
         "Earnings Date": [datetime.date(2026, 7, 30)],
+        "Is Earnings Date Estimate": True,
         "Earnings Average": 1.89,
         "Ex-Dividend Date": datetime.date(2026, 5, 11),
     }
@@ -295,6 +296,8 @@ def test_get_calendar_returns_events(patch_ticker):
     assert out["symbol"] == "AAPL"
     assert out["calendar"]["Earnings Date"] == ["2026-07-30"]
     assert out["calendar"]["Earnings Average"] == 1.89
+    # Since yfinance 1.9.0, whether Yahoo has the date confirmed yet.
+    assert out["calendar"]["Is Earnings Date Estimate"] is True
 
 
 def test_get_calendar_empty_raises(patch_ticker):

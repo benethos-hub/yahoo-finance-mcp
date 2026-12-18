@@ -32,20 +32,39 @@ them.
 - **Fund/ETF:** `funds_data`, its `fund_operations` included, and from
   `info` the size and returns (`totalAssets`, `ytdReturn`, the three- and
   five-year average returns), probed 2026-11-03 for SPY, QQQ and FFOJX.
-- **Share counts:** `fast_info`'s and `info`'s market cap and the last point
+- **Share counts:** `info`'s market cap and the last point
   of `get_shares_full` rest on one count, market cap divided by price gives
   exactly that count, so comparing them finds nothing. The income
   statement's "Diluted Average Shares" come from the report and are the one
   independent count, 0 to 2 percent apart for SAP.DE, AAPL, ALV.DE, VOW3.DE
   and RHM.DE (measured 2026-11-11). `asset_analysis` checks against it and
   speaks up past ten percent (§7a).
+- **Quotes:** `get_quote` and `get_quotes` read `info`, which asks Yahoo's
+  profile, its quote endpoint and a time series, three requests a symbol.
+  They read `fast_info` before, which yfinance 1.9.0 deprecates, and which
+  cost four to eight requests a symbol and gave a wrong `previousClose` for
+  five of eight kinds of instrument (measured 2026-12-18). `info` gives the
+  previous session's close, Yahoo's own 50- and 200-day averages (up to
+  about one percent from what yfinance computed), a market cap for a coin
+  as well, and for a price in pence (GBp) a market cap in pounds. A mutual
+  fund has no open, day high, day low or volume there, and an index or a
+  currency pair no market cap. `yearChange` is the one figure the server
+  computes: the last price against the first close of a year of unadjusted
+  daily bars, one more request in `get_quote`. Yahoo's own
+  `fiftyTwoWeekChangePercent` had the wrong sign for EURUSD=X (+10.0
+  percent against −8.7 percent from the history) and GBPUSD=X (+4.8
+  against −4.4), and its `52WeekChange` is a percentage for an index and a
+  fraction for a share. The trade-off: every quote now rests on Yahoo's
+  endpoints that need a session key (crumb), where the price fields came
+  from the chart endpoint without one before. When that path fails, the
+  quote fails whole rather than in part. yfinance leaves no choice.
 - **Dividend pay dates:** `calendar` gives a German stock's `Ex-Dividend
   Date` but no `Dividend Date`, SAP.DE and ALV.DE alike (measured
   2026-11-11), so `dividend_calendar` estimates their pay dates at the
   ex-date plus 14 days (§7a).
 - **Any symbol:** `history_metadata`, `isin`.
 - **Crypto (`BTC-USD`):** the existing core paths work — `history`,
-  `fast_info`/`info` (rich), `history_metadata`, `isin` — so `get_quote`,
+  `info` (rich), `history_metadata`, `isin` — so `get_quote`,
   `get_history`, and `get_company_info` already cover crypto. All
   equity-specific methods (analysts, holders, earnings, financials, calendar)
   are empty, so the equity-only tools answer crypto with that error.
@@ -136,7 +155,7 @@ output rather than typing them.)
   detects for another key and reports as no status (older versions raised),
   so `status` is `null` there. The index summary works for all eight, which
   is why the tool leads with it and treats the status as optional.
-  `get_quotes` is backed by per-symbol `fast_info`, since yfinance's
+  `get_quotes` is backed by per-symbol `info`, since yfinance's
   `Tickers` is a convenience wrapper over single tickers, not batching, and
   neither is `yf.download`, see below.
 - **Screener** (`yf.screen` / `EquityQuery`) — **built** as `screen`. The only

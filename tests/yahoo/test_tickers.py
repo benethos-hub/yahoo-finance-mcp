@@ -157,7 +157,7 @@ def _ticker_raising_on(attr, exc):
 
 # (attribute that fails, call that should trigger it)
 _UPSTREAM_CASES = [
-    ("fast_info", lambda: yahoo.get_quote("AAPL")),
+    ("info", lambda: yahoo.get_quote("AAPL")),
     ("info", lambda: yahoo.get_company_info("AAPL")),
     ("income_stmt", lambda: yahoo.get_financials("AAPL")),
     ("dividends", lambda: yahoo.get_dividends("AAPL")),
@@ -332,15 +332,14 @@ def test_the_age_is_counted_in_whole_seconds(monkeypatch):
 
 
 def test_a_rate_limit_in_a_batch_of_quotes_is_remembered(fresh, monkeypatch):
-    """get_quotes reads fast_info outside every upstream block."""
+    """get_quotes reads info outside every upstream block."""
 
-    class Limited:
-        def get(self, field):
+    class Limited(FakeTicker):
+        @property
+        def info(self):
             raise YFRateLimitError()
 
-    monkeypatch.setattr(
-        tickers, "get_ticker", lambda s: FakeTicker(fast_info=Limited())
-    )
+    monkeypatch.setattr(tickers, "get_ticker", lambda s: Limited())
     with pytest.raises(RateLimitError):
         yahoo.get_quotes(["AAPL"])
     assert tickers.last_answer() == (True, 0, True)
@@ -348,7 +347,7 @@ def test_a_rate_limit_in_a_batch_of_quotes_is_remembered(fresh, monkeypatch):
 
 def test_a_batch_of_quotes_that_came_back_reached_yahoo(fresh, monkeypatch):
     monkeypatch.setattr(
-        tickers, "get_ticker", lambda s: FakeTicker(fast_info={"lastPrice": 1.0})
+        tickers, "get_ticker", lambda s: FakeTicker(info={"regularMarketPrice": 1.0})
     )
     yahoo.get_quotes(["AAPL"])
     assert tickers.last_answer() == (True, 0, False)

@@ -5,8 +5,11 @@ yfinance is mocked completely, nothing here reaches the network.
 
 from __future__ import annotations
 
+import json
+
 import pandas as pd
 import pytest
+from curl_cffi.requests.exceptions import ConnectionError as CurlConnectionError
 from yfinance.exceptions import YFRateLimitError
 
 from benethos_yahoo_finance_mcp import yahoo
@@ -81,7 +84,7 @@ def test_history_maps_rate_limit_to_rate_limit_error(monkeypatch):
 
 
 def test_get_quote_returns_fields(patch_ticker):
-    patch_ticker(FakeTicker(fast_info={"lastPrice": 100.0, "currency": "USD"}))
+    patch_ticker(FakeTicker(info={"regularMarketPrice": 100.0, "currency": "USD"}))
     quote = yahoo.get_quote("aapl")
     assert quote["symbol"] == "AAPL"
     assert quote["lastPrice"] == 100.0
@@ -89,9 +92,120 @@ def test_get_quote_returns_fields(patch_ticker):
 
 
 def test_get_quote_without_price_raises(patch_ticker):
-    patch_ticker(FakeTicker(fast_info={"currency": "USD"}))
+    patch_ticker(FakeTicker(info={"currency": "USD"}))
     with pytest.raises(SymbolNotFoundError):
         yahoo.get_quote("nope")
+
+
+# Every key of Ticker.info get_quote reads, each with a value of its own.
+_INFO = {
+    "currency": "EUR",
+    "exchange": "GER",
+    "quoteType": "EQUITY",
+    "regularMarketPrice": 101.0,
+    "regularMarketPreviousClose": 102.0,
+    "regularMarketOpen": 103.0,
+    "regularMarketDayHigh": 104.0,
+    "regularMarketDayLow": 105.0,
+    "regularMarketVolume": 106,
+    "marketCap": 107,
+    "fiftyDayAverage": 108.0,
+    "twoHundredDayAverage": 109.0,
+    "fiftyTwoWeekHigh": 110.0,
+    "fiftyTwoWeekLow": 111.0,
+}
+
+
+def test_get_quote_reads_each_field_from_its_key(patch_ticker):
+    patch_ticker(FakeTicker(info=_INFO))
+    quote = yahoo.get_quote("abc.de")
+    assert quote == {
+        "symbol": "ABC.DE",
+        "currency": "EUR",
+        "exchange": "GER",
+        "quoteType": "EQUITY",
+        "lastPrice": 101.0,
+        "previousClose": 102.0,
+        "open": 103.0,
+        "dayHigh": 104.0,
+        "dayLow": 105.0,
+        "lastVolume": 106,
+        "marketCap": 107,
+        "fiftyDayAverage": 108.0,
+        "twoHundredDayAverage": 109.0,
+        "yearHigh": 110.0,
+        "yearLow": 111.0,
+        "yearChange": None,
+    }
+    # In the order docs/concept/tools.md names them, yearChange last.
+    assert list(quote) == [
+        "symbol",
+        "currency",
+        "exchange",
+        "quoteType",
+        "lastPrice",
+        "previousClose",
+        "open",
+        "dayHigh",
+        "dayLow",
+        "lastVolume",
+        "marketCap",
+        "fiftyDayAverage",
+        "twoHundredDayAverage",
+        "yearHigh",
+        "yearLow",
+        "yearChange",
+    ]
+
+
+def _closes(*values):
+    index = pd.date_range("2025-12-18", periods=len(values), freq="D")
+    return pd.DataFrame({"Close": list(values)}, index=index)
+
+
+def test_year_change_is_the_price_against_the_first_close(patch_ticker):
+    ticker = patch_ticker(
+        FakeTicker(
+            info={"regularMarketPrice": 100.0},
+            history=_closes(float("nan"), 80.0, 90.0),
+        )
+    )
+    assert yahoo.get_quote("abc")["yearChange"] == 0.25
+    assert ticker.history_kwargs == {
+        "period": "1y",
+        "interval": "1d",
+        "auto_adjust": False,
+    }
+
+
+@pytest.mark.parametrize(
+    "history",
+    [pd.DataFrame(), _closes(0.0, 90.0), _closes(float("nan"), float("nan"))],
+    ids=["empty", "zero", "nan"],
+)
+def test_year_change_is_none_where_nothing_can_be_said(patch_ticker, history):
+    patch_ticker(FakeTicker(info={"regularMarketPrice": 100.0}, history=history))
+    quote = yahoo.get_quote("abc")
+    assert quote["lastPrice"] == 100.0
+    assert quote["yearChange"] is None
+
+
+def test_an_unknown_symbol_asks_no_history(patch_ticker):
+    """Measured: an unknown symbol's info holds trailingPegRatio and nothing else."""
+    fake = patch_ticker(FakeTicker(info={"trailingPegRatio": None}))
+    with pytest.raises(SymbolNotFoundError):
+        yahoo.get_quote("zzzz")
+    assert not hasattr(fake, "history_kwargs")
+
+
+def test_a_rate_limit_in_the_year_is_one(patch_ticker):
+    class Throttled(FakeTicker):
+        def history(self, **kwargs):
+            raise YFRateLimitError()
+
+    patch_ticker(Throttled(info={"regularMarketPrice": 100.0}))
+    with pytest.raises(RateLimitError):
+        yahoo.get_quote("abc")
 
 
 # --- get_quotes -----------------------------------------------------------
@@ -104,7 +218,7 @@ def _patch_tickers(monkeypatch, mapping):
 
 def test_get_quotes_unresolvable_isin_is_a_per_symbol_miss(monkeypatch):
     """One bad ISIN must not fail the whole batch."""
-    good = FakeTicker(fast_info={"lastPrice": 1.0})
+    good = FakeTicker(info={"regularMarketPrice": 1.0})
 
     def resolve(symbol):
         if symbol == "ZZ0000000009":
@@ -121,8 +235,8 @@ def test_get_quotes_returns_rows(monkeypatch):
     _patch_tickers(
         monkeypatch,
         {
-            "AAPL": FakeTicker(fast_info={"lastPrice": 100.0, "currency": "USD"}),
-            "MSFT": FakeTicker(fast_info={"lastPrice": 200.0, "currency": "USD"}),
+            "AAPL": FakeTicker(info={"regularMarketPrice": 100.0, "currency": "USD"}),
+            "MSFT": FakeTicker(info={"regularMarketPrice": 200.0, "currency": "USD"}),
         },
     )
     out = yahoo.get_quotes(["aapl", "msft"])
@@ -136,8 +250,8 @@ def test_get_quotes_reports_not_found_per_symbol(monkeypatch):
     _patch_tickers(
         monkeypatch,
         {
-            "AAPL": FakeTicker(fast_info={"lastPrice": 100.0}),
-            "BADSYM": FakeTicker(fast_info={"currency": "USD"}),  # no lastPrice
+            "AAPL": FakeTicker(info={"regularMarketPrice": 100.0}),
+            "BADSYM": FakeTicker(info={"currency": "USD"}),  # no price
         },
     )
     out = yahoo.get_quotes(["AAPL", "BADSYM"])
@@ -149,7 +263,7 @@ def test_get_quotes_reports_not_found_per_symbol(monkeypatch):
 def test_get_quotes_dedupes_and_is_case_insensitive(monkeypatch):
     _patch_tickers(
         monkeypatch,
-        {"AAPL": FakeTicker(fast_info={"lastPrice": 100.0})},
+        {"AAPL": FakeTicker(info={"regularMarketPrice": 100.0})},
     )
     out = yahoo.get_quotes(["aapl", "AAPL", " aapl "])
     assert out["count"] == 1
@@ -158,7 +272,7 @@ def test_get_quotes_dedupes_and_is_case_insensitive(monkeypatch):
 def test_get_quotes_caps_symbols(monkeypatch):
     _patch_tickers(
         monkeypatch,
-        {f"S{i}": FakeTicker(fast_info={"lastPrice": float(i)}) for i in range(10)},
+        {f"S{i}": FakeTicker(info={"regularMarketPrice": float(i)}) for i in range(10)},
     )
     out = yahoo.get_quotes([f"s{i}" for i in range(10)], limit=3)
     assert out["count"] == 3
@@ -175,28 +289,79 @@ def test_get_quotes_blank_only_raises():
         yahoo.get_quotes(["   ", ""])
 
 
-def test_get_quotes_rate_limit(monkeypatch):
-    class Throttled(FakeTicker):
-        @property
-        def fast_info(self):
-            raise YFRateLimitError()
+class _Raising(FakeTicker):
+    """A ticker whose ``info`` raises ``exc``."""
 
-    monkeypatch.setattr(tickers, "get_ticker", lambda s: Throttled())
+    def __init__(self, exc):
+        super().__init__()
+        self.exc = exc
+
+    @property
+    def info(self):
+        raise self.exc
+
+
+def test_get_quotes_rate_limit(monkeypatch):
+    monkeypatch.setattr(tickers, "get_ticker", lambda s: _Raising(YFRateLimitError()))
     with pytest.raises(RateLimitError):
         yahoo.get_quotes(["AAPL"])
 
 
-def test_get_quotes_upstream_miss_is_per_symbol(monkeypatch):
-    class Boom(FakeTicker):
-        @property
-        def fast_info(self):
-            raise RuntimeError("network")
+def test_get_quotes_asks_no_history(monkeypatch):
+    fake = FakeTicker(info={"regularMarketPrice": 1.0})
+    _patch_tickers(monkeypatch, {"AAPL": fake})
+    assert "yearChange" not in yahoo.get_quotes(["AAPL"])["quotes"][0]
+    assert not hasattr(fake, "history_kwargs")
 
-    monkeypatch.setattr(tickers, "get_ticker", lambda s: Boom())
-    out = yahoo.get_quotes(["AAPL"])
-    # A generic error is a per-symbol miss, not a hard failure.
-    assert out["count"] == 0
-    assert out["not_found"] == ["AAPL"]
+
+def test_get_quotes_one_failure_is_a_per_symbol_miss(monkeypatch):
+    _patch_tickers(
+        monkeypatch,
+        {
+            "AAPL": FakeTicker(info={"regularMarketPrice": 1.0}),
+            "BOOM": _Raising(RuntimeError("simulated")),
+        },
+    )
+    out = yahoo.get_quotes(["AAPL", "BOOM"])
+    assert out["count"] == 1
+    assert out["not_found"] == ["BOOM"]
+
+
+def test_get_quotes_reports_the_failure_when_every_symbol_fails(monkeypatch):
+    monkeypatch.setattr(
+        tickers, "get_ticker", lambda s: _Raising(RuntimeError("simulated"))
+    )
+    with pytest.raises(ToolError, match=r"Failed to load quotes: unexpected Runtime"):
+        yahoo.get_quotes(["AAPL", "MSFT"])
+
+
+def test_a_failure_beside_an_unknown_symbol_is_reported(monkeypatch):
+    _patch_tickers(
+        monkeypatch,
+        {
+            "BOOM": _Raising(RuntimeError("simulated")),
+            "ZZZZ": FakeTicker(info={"trailingPegRatio": None}),
+        },
+    )
+    with pytest.raises(ToolError, match="Failed to load quotes"):
+        yahoo.get_quotes(["BOOM", "ZZZZ"])
+
+
+@pytest.mark.parametrize(
+    "exc,text",
+    [
+        (CurlConnectionError("down"), "could not be reached"),
+        (json.JSONDecodeError("Expecting value", "<html>", 0), "instead of data"),
+    ],
+    ids=["network", "outage page"],
+)
+def test_an_outage_mid_batch_ends_the_call(monkeypatch, exc, text):
+    _patch_tickers(
+        monkeypatch,
+        {"AAPL": FakeTicker(info={"regularMarketPrice": 1.0}), "MSFT": _Raising(exc)},
+    )
+    with pytest.raises(ToolError, match=text):
+        yahoo.get_quotes(["AAPL", "MSFT"])
 
 
 # --- get_history ----------------------------------------------------------

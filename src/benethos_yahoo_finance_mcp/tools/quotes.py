@@ -60,7 +60,9 @@ def get_quote(symbol: Symbol) -> dict[str, Any]:
     compare several symbols use `get_quotes`, for past prices `get_history`,
     for valuation and the business profile `get_company_info`. No timestamp
     comes with the price, and Yahoo may show it with the exchange's delay.
-    A cryptocurrency's market cap is null here, `get_company_info` has it.
+    The 52-week change is a fraction, the last price against the close a
+    year earlier. A mutual fund has no open, day high/low or volume. For a
+    price in pence (GBp) the market cap is in pounds.
     """
     return yahoo.get_quote(symbol)
 
@@ -81,8 +83,8 @@ def get_quotes(
     is looked up individually and returns currency, last price, previous close,
     open, day high/low, and market cap. Symbols that return no data are listed
     under `not_found` rather than failing the whole call, and `truncated`
-    is set when more than 50 were passed. A cryptocurrency's market cap is
-    null here, `get_company_info` has it.
+    is set when more than 50 were passed. A mutual fund has no open or day
+    high/low.
     """
     return yahoo.get_quotes(symbols)
 

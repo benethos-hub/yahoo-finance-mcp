@@ -18,7 +18,7 @@ import curl_cffi.requests.exceptions as curl_errors
 import pytest
 from yfinance import cache as yf_cache
 from yfinance import data as yf_data
-from yfinance.exceptions import YFRateLimitError
+from yfinance.exceptions import YFException, YFRateLimitError
 
 import smoke
 from benethos_yahoo_finance_mcp import cache, yahoo
@@ -95,29 +95,28 @@ def test_a_timeout_in_the_history_says_nothing_about_the_versions(
     assert smoke.verdict(lambda: yahoo.get_history("AAPL")) == smoke.NO_VERDICT
 
 
-class _Probe:
-    """A ``fast_info`` that records the fields asked for and raises ``exc``."""
-
-    def __init__(self, exc):
-        self.exc = exc
-        self.asked = []
-
-    def get(self, field):
-        self.asked.append(field)
-        raise self.exc
-
-
 class _Ticker:
-    def __init__(self, exc):
-        self.fast_info = _Probe(exc)
+    """A ticker whose ``info`` counts its reads and raises ``exc`` or answers."""
+
+    def __init__(self, exc=None, info=None):
+        self.exc = exc
+        self.answer = info
+        self.reads = 0
+
+    @property
+    def info(self):
+        self.reads += 1
+        if self.exc is not None:
+            raise self.exc
+        return self.answer
 
 
-def test_reachable_asks_for_previous_close_and_names_an_outage():
-    """``previousClose`` reaches Yahoo and raises a network error, see reachable."""
+def test_reachable_reads_info_and_names_an_outage():
+    """``info`` reaches Yahoo and raises a network error, see reachable."""
     ticker = _Ticker(curl_errors.ConnectionError("down"))
     with pytest.raises(ToolError, match="could not be reached"):
         tickers.reachable(ticker, "Failed to load x")
-    assert ticker.fast_info.asked == ["previousClose"]
+    assert ticker.reads == 1
 
 
 def test_reachable_keeps_a_rate_limit_apart():
@@ -126,8 +125,15 @@ def test_reachable_keeps_a_rate_limit_apart():
 
 
 def test_reachable_lets_an_unknown_symbol_stand():
-    """An unknown symbol raises KeyError there, and the empty answer stands."""
-    assert tickers.reachable(_Ticker(KeyError("currentTradingPeriod")), "x") is None
+    """An unknown symbol gets an almost empty ``info``, and the empty answer stands."""
+    ticker = _Ticker(info={"trailingPegRatio": None})
+    assert tickers.reachable(ticker, "x") is None
+    assert ticker.reads == 1
+
+
+@pytest.mark.parametrize("exc", [KeyError("x"), YFException("simulated")], ids=type)
+def test_reachable_lets_any_other_failure_stand(exc):
+    assert tickers.reachable(_Ticker(exc), "x") is None
 
 
 class _OutagePage:

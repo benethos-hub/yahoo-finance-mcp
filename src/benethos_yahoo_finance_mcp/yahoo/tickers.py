@@ -234,23 +234,24 @@ def reachable(ticker: yf.Ticker, message: str) -> None:
     statements. An outage then reads as an unknown symbol, or as a stock
     that never paid. Its ``raise_errors`` switch for the history is
     deprecated, and the replacement, ``hide_exceptions``, holds for every
-    call at once. So an empty result asks once more, through the one field
-    of ``fast_info`` that reaches Yahoo and raises a network error:
-    ``previousClose``. Most other fields raise the ``KeyError`` of an
-    unknown symbol either way. Measured with yfinance 1.8.0, 2026-12-17.
+    call at once. So an empty result asks once more, through
+    ``Ticker.info``. It asks Yahoo and raises the error of an outage: a
+    network error, a rate limit, or the ``JSONDecodeError`` of the page
+    Yahoo serves while it is down, see :data:`OUTAGE_ERRORS`. An unknown
+    symbol raises nothing there and gets an almost empty dict. Measured
+    with yfinance 1.8.0 and 1.9.0, 2026-12-18.
 
-    While Yahoo is down it answers with a page instead of data, and the same
-    field then raises the ``JSONDecodeError`` of reading it, an outage too,
-    see :data:`OUTAGE_ERRORS`.
+    yfinance keeps ``info`` on the ticker once read, so a ticker that read
+    it before proves nothing here. None of the callers reads it first.
 
-    It costs a request on an empty result only. Anything but an outage or a
-    rate limit leaves the empty result standing.
+    It costs up to three requests, on an empty result only. Anything but an
+    outage or a rate limit leaves the empty result standing.
     """
     try:
-        ticker.fast_info.get("previousClose")
+        _ = ticker.info
     except (YFRateLimitError, *OUTAGE_ERRORS) as exc:
         raise wrap_upstream(exc, message) from exc
-    except Exception:  # noqa: BLE001 - an unknown symbol raises, and is no outage
+    except Exception:  # noqa: BLE001 - any other failure is no outage, and the empty result stands
         return
 
 

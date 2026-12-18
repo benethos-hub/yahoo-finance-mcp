@@ -23,6 +23,55 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   PyPI and uses none of them. The installed packages are the same as
   before, and `pyvenv.cfg` names the new uv. uv only installs the
   packages in the build stage and is not in the image that runs.
+- The second look after an empty answer, which tells an outage from an
+  unknown symbol for the history, the dividends, the share counts and the
+  financial statements, asks Yahoo through the instrument's profile
+  (`Ticker.info`) instead of `fast_info`, which yfinance 1.9.0 deprecates.
+  It costs up to three requests instead of one, and only on an empty
+  answer.
+- `get_quote` and `get_quotes` read the instrument's profile
+  (`Ticker.info`) instead of `fast_info`. No field name and no schema
+  changes, some values do. `marketCap` is there for a coin as well, and for
+  a price in pence (GBp) it is in pounds while `currency` stays `GBp`. A
+  mutual fund has no `open`, `dayHigh`, `dayLow` or `lastVolume` any more,
+  where `fast_info` gave its price three times and a volume of 0. The 50-
+  and 200-day averages are Yahoo's own, up to about one percent from what
+  yfinance computed, and prices lose their float32 noise (408.8 rather
+  than 408.79998779296875). `yearChange` is the last price against the
+  close a year earlier from the unadjusted daily history, the one figure
+  the server computes itself, since Yahoo's own 52-week change carried
+  the wrong sign for EURUSD=X and GBPUSD=X. It costs `get_quote` one
+  request more. A quote now needs three requests a symbol where it needed
+  four to eight, six symbols in `get_quotes` 18 instead of 37.
+- The descriptions of `get_quote` and `get_quotes` no longer send a model
+  to `get_company_info` for a coin's market cap, which both now carry.
+  `get_quote` says that `yearChange` is a fraction against the close a year
+  earlier, both say that a mutual fund has no open or day high/low, and
+  `get_quote` that a price in pence goes with a market cap in pounds. The
+  `asset_analysis` prompt drops the `get_company_info` call for a coin and
+  divides a price in pence by 100 before it derives the share count.
+- yfinance 1.9.0 (was 1.8.0), with the window raised to `~=1.9.0`. It
+  reaches the container image, the pinned Claude Desktop bundle and an
+  installation from the index. The income statement of `get_financials`
+  has six rows more, annual and trailing, among them `Diluted EPS`,
+  `Basic EPS`, `Diluted Average Shares`, `Basic Average Shares` and
+  `Dividend Per Share`, which Yahoo had left empty under their old names
+  (AAPL 33 to 39 rows, MSFT 41 to 47, SAP.DE 46 to 52). Balance sheet
+  and cash flow stay as they were. `get_calendar` carries `Is Earnings
+  Date Estimate`, whether Yahoo has the next report date confirmed yet.
+  1.9.0 deprecates `fast_info` and warns on every use, and this server no
+  longer reads it, so no warning reaches the log.
+
+### Fixed
+
+- `previousClose` of `get_quote` and `get_quotes` is the close of the
+  previous session. `fast_info` gave another value for five of eight kinds
+  of instrument, 439.32 for MSFT where the close was 422.29.
+- `get_quotes` reports the failure when no symbol came back and at least
+  one failed, rather than listing every symbol as not found.
+- `asset_analysis` finds the diluted average shares of the last report
+  again, which its check of the share count holds against the market cap.
+  Under yfinance 1.8.0 the income statement had no such row.
 
 ## [0.15.0] - 2026-12-17
 
