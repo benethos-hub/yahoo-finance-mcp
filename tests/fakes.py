@@ -27,7 +27,11 @@ class FakeTicker:
 
     @property
     def info(self):
-        return self._attrs.get("info", {})
+        # An exception in its place is raised, as Ticker.info raises it.
+        info = self._attrs.get("info", {})
+        if isinstance(info, Exception):
+            raise info
+        return info
 
     @property
     def dividends(self):

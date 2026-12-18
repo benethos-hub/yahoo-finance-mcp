@@ -74,12 +74,7 @@ def test_an_unreachable_yahoo_is_not_an_unknown_symbol(patch_ticker):
     """Measured offline: ``info`` raises curl_cffi's ConnectionError."""
     from curl_cffi.requests.exceptions import ConnectionError as CurlConnectionError
 
-    class Unreachable(FakeTicker):
-        @property
-        def info(self):
-            raise CurlConnectionError("down")
-
-    patch_ticker(Unreachable())
+    patch_ticker(FakeTicker(info=CurlConnectionError("down")))
     with pytest.raises(ToolError) as info:
         yahoo.get_quote("MSFT")
     assert not isinstance(info.value, SymbolNotFoundError)
