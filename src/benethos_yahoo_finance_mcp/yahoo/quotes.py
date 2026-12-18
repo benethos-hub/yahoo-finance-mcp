@@ -232,6 +232,12 @@ def get_quotes(symbols: list[str], *, limit: int = QUOTES_MAX) -> dict[str, Any]
 PERIODS = ("1d", "5d", "1mo", "3mo", "6mo", "1y", "2y", "5y", "10y", "ytd", "max")
 _PERIOD_SHAPE = re.compile(r"[1-9][0-9]*(d|wk|mo|y)")
 
+# The longest count of each unit, 100 years. On 2026-12-18 AAPL answered 100y,
+# 1000y, 40000d, 1200mo and 5000wk alike with its whole history, while 9999y
+# failed inside yfinance (a start year below 1) and 99999999999y came back
+# empty, which read as an unknown symbol. "max" covers anything longer.
+_PERIOD_LONGEST = {"d": 36500, "wk": 5200, "mo": 1200, "y": 100}
+
 # The bar sizes Yahoo serves, a fixed set unlike the periods: 3h, 2d, 2wk and
 # 10m came back empty on 2026-09-30, while 4h, missing from yfinance's own
 # docstring, answered with data. 1h and 60m are the same bars.
@@ -296,10 +302,15 @@ def get_history(
     else:
         end = None
         period = (period or "").strip().lower()
-        if period not in PERIODS and not _PERIOD_SHAPE.fullmatch(period):
+        shape = _PERIOD_SHAPE.fullmatch(period)
+        if period not in PERIODS and (
+            shape is None
+            or int(period[: shape.start(1)]) > _PERIOD_LONGEST[shape.group(1)]
+        ):
             raise ToolError(
                 f"Invalid period {period!r}, expected one of {', '.join(PERIODS)}, "
-                "or a count of d, wk, mo or y such as 7mo."
+                "or a count of d, wk, mo or y such as 7mo, at most 100 years, "
+                "or max for the whole history."
             )
 
     ticker = tickers.get_ticker(symbol)

@@ -31,7 +31,8 @@ Part of the [concept](../CONCEPT.md): section 9.
   because no rows reads as an unknown symbol. That covers `statement` and
   `freq` of `get_financials`, the sector, industry and market keys, and the
   arguments of `get_history`: `interval` from a fixed set, `period` listed or
-  shaped as a count of d, wk, mo or y (Yahoo serves `7mo` and `3y` too), and
+  shaped as a count of d, wk, mo or y (Yahoo serves `7mo` and `3y` too) of at
+  most 100 years, past which yfinance fails or Yahoo answers empty, and
   `start`/`end` as real dates written `YYYY-MM-DD`, with `end` after `start`
   and `start` not after today.
   yfinance's `end` is exclusive, so the same day twice is no day at all, and

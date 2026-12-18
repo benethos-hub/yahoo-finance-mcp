@@ -476,6 +476,10 @@ def test_get_history_empty_range_names_the_range_first(patch_ticker):
     [
         ({"period": "banana"}, "period"),
         ({"period": "0d"}, "period"),
+        ({"period": "101y"}, "period"),
+        ({"period": "9999y"}, "period"),
+        ({"period": "99999999999y"}, "period"),
+        ({"period": "36501d"}, "period"),
         ({"interval": "3d"}, "interval"),
         ({"interval": "2h"}, "interval"),
         ({"start": "01.01.2024"}, "start"),
@@ -521,9 +525,13 @@ def test_a_rejected_period_lists_the_named_ones_and_the_shape(patch_ticker):
         yahoo.get_history("aapl", period="banana")
     assert ", ".join(yahoo.PERIODS) in str(info.value)
     assert "7mo" in str(info.value)
+    assert "at most 100 years" in str(info.value)
 
 
-@pytest.mark.parametrize("period", ["7mo", "3y", "2wk", "100y", "YTD", " 1MO "])
+@pytest.mark.parametrize(
+    "period",
+    ["7mo", "3y", "2wk", "100y", "1200mo", "5200wk", "36500d", "YTD", " 1MO "],
+)
 def test_get_history_passes_any_counted_period(patch_ticker, period):
     """Yahoo serves any count of d, wk, mo or y, not only the listed ones."""
     df = pd.DataFrame({"Close": [1.0]}, index=pd.DatetimeIndex(["2024-01-01"]))
