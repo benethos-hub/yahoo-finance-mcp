@@ -271,6 +271,12 @@ def test_a_description_says_what_it_must(server, tool, phrase):
     assert phrase in (listed.description or "")
 
 
+def test_the_instructions_name_the_currency_of_the_statements():
+    """A market cap or a statement figure is not always in the price's currency."""
+    assert "`financialCurrency` of `get_company_info`" in _INSTRUCTIONS
+    assert "market cap and statement figure is" not in _INSTRUCTIONS
+
+
 def test_the_server_names_its_website(server):
     """The initialize handshake points a client at the repository."""
     assert server.website_url == "https://github.com/benethos-hub/yahoo-finance-mcp"

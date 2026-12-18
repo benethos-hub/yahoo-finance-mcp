@@ -173,6 +173,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   cap beside such a price is in the main unit. Measured 2026-12-18 for
   VOD.L, NPN.JO, TEVA.TA and NBK.KW.
 
+- The server's instructions and the rules the data prompts end with no
+  longer say that every figure is in the instrument's own currency. A
+  market cap beside a price in a subunit is in the main unit, and the
+  statement figures are in `financialCurrency` of `get_company_info`, and
+  both texts now say so.
+
 ## [0.15.0] - 2026-12-17
 
 A minor release, because a tool schema changes: the `key` of

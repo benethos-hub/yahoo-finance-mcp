@@ -55,10 +55,11 @@ Rate limits. Yahoo throttles aggressively and unpredictably. A rate-limit error 
 is temporary and says nothing about the arguments — wait and retry rather than \
 changing the call.
 
-Currencies are never converted. Every price, market cap and statement figure is \
-in the instrument's own currency, reported as `currency` where the tool has it. \
-Comparing `AAPL` with `SAP.DE`, or summing them, means mixing USD and EUR, and \
-nothing in the data will flag that.
+Currencies are never converted. Every price is in the instrument's own \
+currency (`currency`). A market cap beside a price in a subunit (GBp, ZAc, \
+ILA, KWF) is in the main unit, and statement figures are in \
+`financialCurrency` of `get_company_info`. Comparing `AAPL` with `SAP.DE`, or \
+summing them, means mixing USD and EUR, and nothing in the data will flag that.
 
 Results are capped, mostly in silence. Only `get_history`, `get_quotes` and \
 `get_options` report a `truncated` flag, and `screen` reports the `total` \
