@@ -12,7 +12,6 @@ caches live in ``tmp_path``.
 from __future__ import annotations
 
 import json
-import warnings
 
 import curl_cffi.requests.exceptions as curl_errors
 import pytest
@@ -29,6 +28,11 @@ from benethos_yahoo_finance_mcp.errors import (
 )
 from benethos_yahoo_finance_mcp.settings import Settings
 from benethos_yahoo_finance_mcp.yahoo import tickers
+
+# Every test here runs the real yfinance, so a deprecation it starts to warn
+# about on every call, as it did for the quick quote in 1.9.0, turns them red
+# here rather than going unnoticed. yfinance's deprecated raise_errors is one.
+pytestmark = pytest.mark.filterwarnings("error::DeprecationWarning")
 
 OUTAGES = [
     curl_errors.ConnectionError("Failed to connect (simulated)"),
@@ -79,11 +83,8 @@ OUTAGE_CALLS = [
 )
 def test_an_outage_is_reported_as_one(yahoo_down, call, args, exc, warm):
     yahoo_down(exc, warm=warm)
-    with warnings.catch_warnings():
-        # yfinance's deprecated raise_errors would warn here, and is not used.
-        warnings.simplefilter("error", DeprecationWarning)
-        with pytest.raises(ToolError, match="could not be reached"):
-            getattr(yahoo, call)(*args)
+    with pytest.raises(ToolError, match="could not be reached"):
+        getattr(yahoo, call)(*args)
     answer = tickers.last_answer()
     assert answer is not None and answer.reachable is False
 
