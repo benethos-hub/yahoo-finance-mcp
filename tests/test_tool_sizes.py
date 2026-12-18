@@ -53,6 +53,14 @@ def test_every_registered_tool_has_one_row():
     assert _rows(DOC) == names
 
 
+def test_every_registered_tool_has_a_measured_answer():
+    """The answer sizes are a measurement, so only the rows are held."""
+    answers = DOC.split("### What an answer costs", 1)[1]
+    names = {t.name for t in asyncio.run(mcp.list_tools())}
+    measured = set(re.findall(r"^\| `([a-z_]+)` \|", answers, flags=re.MULTILINE))
+    assert measured == names
+
+
 def test_the_tokens_are_the_estimate_and_said_to_be_one():
     assert SYNC.estimate(27_195) == 6_799
     assert "The tokens are an estimate, the characters divided by four" in DOC

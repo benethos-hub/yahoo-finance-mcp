@@ -10,12 +10,14 @@ others.
 """
 
 import argparse
+import asyncio
 import json
 import sys
 import time
 
 import curl_cffi.requests.exceptions
 import requests.exceptions
+from mcp.server.mcpserver.exceptions import ToolError as SdkToolError
 
 from benethos_yahoo_finance_mcp import yahoo
 from benethos_yahoo_finance_mcp.errors import RateLimitError, ToolError
@@ -53,6 +55,67 @@ QUOTE_KINDS = (
 
 _empty: list[str] = []
 _pause = 0.0
+
+
+# One call per tool with its defaults, for the answer sizes in CONCEPT §7,
+# and one history of a year beside the default month.
+SIZE_CALLS = (
+    ("search", {"query": "Microsoft"}),
+    ("get_quote", {"symbol": "MSFT"}),
+    ("get_quotes", {"symbols": ["MSFT", "AAPL", "SAP.DE", "VWCE.DE", "BTC-USD"]}),
+    ("get_history", {"symbol": "MSFT"}),
+    ("get_history", {"symbol": "MSFT", "period": "1y"}),
+    ("get_company_info", {"symbol": "MSFT"}),
+    ("get_financials", {"symbol": "MSFT"}),
+    ("get_dividends", {"symbol": "KO"}),
+    ("get_news", {"symbol": "MSFT"}),
+    ("get_calendar", {"symbol": "MSFT"}),
+    ("get_shares", {"symbol": "MSFT"}),
+    ("get_recommendations", {"symbol": "MSFT"}),
+    ("get_earnings", {"symbol": "MSFT"}),
+    ("get_estimates", {"symbol": "MSFT"}),
+    ("get_upgrades_downgrades", {"symbol": "MSFT"}),
+    ("get_holders", {"symbol": "MSFT"}),
+    ("get_insider_activity", {"symbol": "MSFT"}),
+    ("get_sec_filings", {"symbol": "MSFT"}),
+    ("get_options", {"symbol": "MSFT"}),
+    ("get_fund_data", {"symbol": "SPY"}),
+    ("get_sector", {"key": "technology"}),
+    ("get_industry", {"key": "semiconductors"}),
+    ("get_market", {}),
+    (
+        "screen",
+        {
+            "filters": [
+                {"field": "region", "op": "eq", "value": "us"},
+                {"field": "dividend_yield", "op": "btwn", "value": [3, 4]},
+            ]
+        },
+    ),
+    ("server_status", {}),
+)
+
+
+def sizes(calls=SIZE_CALLS, server=None):
+    """The characters of each answer as the client receives its text block.
+
+    A failed call shows a dash. The section changes no exit code, the sizes
+    are a measurement for the docs and no check.
+    """
+    if server is None:
+        from benethos_yahoo_finance_mcp.server import build_server
+
+        server = build_server()
+    print("\n=== Answer sizes, characters of the text block ===")
+    for tool, arguments in calls:
+        try:
+            result = asyncio.run(server.call_tool(tool, arguments))
+            size = f"{len(result.content[0].text):,}"
+        except SdkToolError:
+            size = "-"
+        print(f"{tool} {json.dumps(arguments)}: {size}")
+        if _pause:
+            time.sleep(_pause)
 
 
 def pause_from(argv):
@@ -285,4 +348,7 @@ def verdict(calls):
 
 if __name__ == "__main__":
     _pause = pause_from(sys.argv[1:])
-    sys.exit(verdict(run))
+    code = verdict(run)
+    if code != NO_VERDICT:
+        sizes()
+    sys.exit(code)

@@ -19,6 +19,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   the characters divided by four, and the README states the total. The
   script `docs/sync_tool_sizes.py` writes both, and a test holds them to
   the server. This reaches readers of the docs only.
+- `tests/smoke.py` ends with the size of each tool's answer, one call
+  per tool with its defaults, counted as the text block a client receives.
+  CONCEPT §7 lists them as a measurement of 2026-12-18, from 109
+  characters for `server_status` to 47,754 for a year of `get_history`,
+  and a release renews them. The section changes no exit code of the run.
 
 ### Changed
 
