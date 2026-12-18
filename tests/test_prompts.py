@@ -45,6 +45,8 @@ RESULT_KEYS = {
     "not_found": yahoo.get_quotes,
     "recommendation_trend": yahoo.get_recommendations,
     "yearChange": yahoo.get_quote,
+    "currency": yahoo.get_company_info,
+    "financialCurrency": yahoo.get_company_info,
 }
 # A key of Yahoo's own that a tool passes through as it came, so it stands in
 # no source here. The tool's description names it instead.
@@ -174,6 +176,12 @@ def test_the_etf_profile_asks_for_a_fund_and_computes_the_one_year_return():
     text = _placeholders("etf_profile")
     assert "The one-year return is never reported, so always compute it." in text
     assert "`yearChange` of `get_quote` is the price alone without" in text
+
+
+def test_the_asset_analysis_leaves_price_to_sales_out_across_currencies():
+    text = _placeholders("asset_analysis")
+    assert "When it differs from `currency`, name both and leave price to" in text
+    assert "check the scale before dividing" not in text
 
 
 def test_the_arguments_land_in_the_text():
