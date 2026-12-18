@@ -165,6 +165,14 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   ended in "unexpected ValueError" inside yfinance, and a count beyond that
   came back empty and read as an unknown symbol.
 
+- Johannesburg (ZAc), Tel Aviv (ILA) and Kuwait (KWF) quote in a subunit
+  as London does in pence, and the texts named GBp alone. The description
+  of `get_quote`, the rules the data prompts end with, `asset_analysis`
+  and `dividend_calendar` now name all four: GBp, ZAc and ILA are
+  hundredths of GBP, ZAR and ILS, KWF thousandths of KWD, and the market
+  cap beside such a price is in the main unit. Measured 2026-12-18 for
+  VOD.L, NPN.JO, TEVA.TA and NBK.KW.
+
 ## [0.15.0] - 2026-12-17
 
 A minor release, because a tool schema changes: the `key` of

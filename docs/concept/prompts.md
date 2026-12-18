@@ -10,7 +10,8 @@ a slash command. Each returns one user message that names the tools to call,
 in which order, and the traps of the data to mind. A prompt asks Yahoo
 nothing and writes no log line, the tool calls it leads to write theirs. The
 five data recipes end with the same rules: currencies are never converted,
-a price in GBp is in pence and one in GBP in pounds, the data may be
+a price in GBp, ZAc or ILA is in hundredths of the main unit and one in KWF
+in thousandths, the data may be
 delayed, a missing figure is named, and no buy, sell or hold
 recommendation is given. Judging an instrument is left to the person, in
 line with the read-only scope of §2.

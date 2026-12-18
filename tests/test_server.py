@@ -260,6 +260,8 @@ def test_a_browse_key_has_a_length_bound(server, tool):
 # otherwise read wrong.
 SAYS = [
     ("get_quotes", "fails only when"),
+    ("get_quote", "GBp, ZAc or ILA is in hundredths of GBP, ZAR or ILS"),
+    ("get_quote", "thousandths of KWD"),
 ]
 
 

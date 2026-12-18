@@ -49,7 +49,9 @@ them.
   five of eight kinds of instrument (measured 2026-12-18). `info` gives the
   previous session's close, Yahoo's own 50- and 200-day averages (up to
   about one percent from what yfinance computed), a market cap for a coin
-  as well, and for a price in pence (GBp) a market cap in pounds. A mutual
+  as well, and for a price in a subunit a market cap in the main unit. GBp,
+  ZAc and ILA are hundredths of GBP, ZAR and ILS, and KWF thousandths of
+  KWD (VOD.L, NPN.JO, TEVA.TA and NBK.KW, measured 2026-12-18). A mutual
   fund has no open, day high, day low or volume there, and an index or a
   currency pair no market cap. `yearChange` is the one figure the server
   computes: the last price against the first close of a year of unadjusted
