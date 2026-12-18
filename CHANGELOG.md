@@ -55,6 +55,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   returns the most recent 250 dividends and splits. It was one sentence,
   and a long payer such as O came back with 250 of 385 dividends without a
   word.
+- The description of `get_history` says that its prices are adjusted for
+  splits and dividends, which `yearChange` of `get_quote` is not, so the
+  two give different changes for the same year. It names `get_quote` for
+  the price right now, the fields of a row, and that the last row is the
+  running session during trading hours.
 - yfinance 1.9.0 (was 1.8.0), with the window raised to `~=1.9.0`. It
   reaches the container image, the pinned Claude Desktop bundle and an
   installation from the index. The income statement of `get_financials`
