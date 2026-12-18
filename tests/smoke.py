@@ -2,11 +2,13 @@
 
 Exits with 1 when a section came back empty, which a changed library or a changed
 Yahoo tends to do without raising anything, and with 3 when Yahoo rate-limits the
-run or does not answer in time, which says nothing about the versions under test.
-Any other failure to reach Yahoo, a refused connection or a broken TLS handshake,
-can come from a new version and still ends the run with 1. ``--pause`` waits that
-many seconds after each call, for a runner that shares its address with many
-others.
+run, does not answer in time or serves its outage page, which says nothing about
+the versions under test. Any other failure to reach Yahoo, a refused connection or
+a broken TLS handshake, can come from a new version and still ends the run with 1.
+After a run with a verdict it prints the characters of each tool's answer through
+the server, for docs/TOOL-SIZES.md, a measurement that changes no exit code.
+``--pause`` waits that many seconds after each call, for a runner that shares its
+address with many others.
 """
 
 import argparse

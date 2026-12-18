@@ -24,6 +24,7 @@ entries the cache keeps are held to settings.py here.
 from __future__ import annotations
 
 import re
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -238,6 +239,15 @@ def test_the_ttl_table_is_the_one_in_settings(document: Path) -> None:
     assert {name: int(n) * _UNIT[unit] for name, _, n, unit in rows} == DEFAULT_TTLS
     assert len(rows) == len(DEFAULT_TTLS)
     assert {name: tool for name, tool, _, _ in rows} == _cached_functions()
+
+
+def test_the_concept_names_every_folder_mypy_reads() -> None:
+    """The testing section says what the type check covers, and scripts/
+    joined the list in pyproject.toml without it."""
+    with (ROOT / "pyproject.toml").open("rb") as handle:
+        folders = tomllib.load(handle)["tool"]["mypy"]["files"]
+    text = (DOCS / "concept" / "testing.md").read_text("utf-8")
+    assert [f for f in folders if f"`{f}/`" not in text] == []
 
 
 # Where a document states the most entries the cache keeps.

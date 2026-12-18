@@ -61,7 +61,8 @@ symbol and on what Yahoo has that day. The table is a measurement and no
 test checks its numbers: one call per tool on 2026-12-18 with the defaults
 of every other argument, counted in characters of the text block a client
 receives, the tokens estimated as above. `uv run python tests/smoke.py`
-prints the same calls with today's numbers at its end. A test only holds
+prints the same calls with today's numbers at its end, unless Yahoo held
+the run off. A test only holds
 that every tool has a row here and a call in the smoke run.
 
 Each answer goes out twice, as that text block and as `structuredContent`

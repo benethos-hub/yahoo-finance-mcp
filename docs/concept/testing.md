@@ -91,11 +91,14 @@ Part of the [concept](../CONCEPT.md): section 10.
   outage page ("Will be right back"), which `test_smoke.py` holds. Any other
   failure to reach Yahoo, a refused connection, a broken TLS handshake or a
   page other than the outage page, can come from a new version of `curl_cffi`
-  or `certifi` and still ends the run with 1.
+  or `certifi` and still ends the run with 1. After a run with a verdict it
+  prints the characters of each tool's answer through the server, for
+  `docs/TOOL-SIZES.md`, a measurement that changes no exit code.
 - Quality gates: ruff (lint + format), mypy (type check), and a coverage floor
   of 80% (the badge in the README shows the current figure). mypy reads
   `src/`, the bundle scripts in `.github/publish/mcpb/`, which run in CI and
-  at every release, and the two checks of the docker job in `containers/`.
+  at every release, the two checks of the docker job in `containers/`, and
+  the tool-size script in `scripts/`.
 - **What the gates cannot see.** The suite mocks yfinance and stops at
   the yahoo package, so a behaviour change in either boundary passes every gate. For
   `yfinance` the answer is `tests/smoke.py` run before and after a bump, with a
