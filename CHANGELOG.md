@@ -118,6 +118,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   no longer promise its removal in a later release. It stays, deprecated,
   for as long as the MCP SDK serves it, as the entry for 0.15.0 says.
 
+- The first step of every data recipe resolves "a name" rather than "a
+  company name" through `search`, since a fund or an ETF has a name but no
+  company behind it.
+
 ### Fixed
 
 - `previousClose` of `get_quote` and `get_quotes` is the close of the

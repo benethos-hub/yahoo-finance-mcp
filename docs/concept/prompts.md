@@ -49,7 +49,7 @@ the person to leave the account number out.
 | `dividend_calendar` | `positions` (any form, symbol and share count each), `year` (empty: the current one), `currency` (empty: EUR) | `get_dividends` each, `get_calendar` for single stocks, `get_quotes` once for every listing's currency and once for the exchange rates, in calls of 50 |
 | `find_symbol` | `query`, `exchange` (empty: the home exchange) | `search` with limit 25, for an ISIN once more by the name of its one match, `get_quotes` once for the currency of every listing, a WKN named as unresolvable |
 
-Each recipe resolves a company name through `search` first. Every argument is
+Each recipe resolves a name through `search` first. Every argument is
 a string, as MCP prompt arguments are. `tests/test_prompts.py` checks every
 tool and field a recipe names against what the server registers and returns,
 and the bundle manifest lists the prompts with their text (see
