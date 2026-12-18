@@ -160,6 +160,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   the tool's input schema read 80, and a client that cached the definition
   sees the new bound after it lists the tools again.
 
+- The description of `get_sec_filings` says that a symbol without filings
+  answers with an error that says so. It spoke of an empty result, which
+  the tool never returns.
+
 ### Fixed
 
 - `previousClose` of `get_quote` and `get_quotes` is the close of the

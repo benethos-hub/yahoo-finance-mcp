@@ -72,7 +72,8 @@ def get_sec_filings(
     Each entry has the filing date, type (e.g. `10-K`, `10-Q`, `8-K`),
     title, the Yahoo EDGAR URL, and exhibit links. Only issuers registered with
     the U.S. SEC file there, so a non-US symbol has none, and neither do ETFs,
-    funds or crypto. An empty result says nothing about the symbol.
+    funds or crypto. Such a symbol answers with an error that says so, which
+    does not mean the symbol is wrong.
     """
     return yahoo.get_sec_filings(symbol, limit=limit)
 

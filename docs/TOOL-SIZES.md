@@ -42,7 +42,7 @@ it, so the estimate gives the order of size and not the bill.
 | `get_upgrades_downgrades` | 324 | 884 | 221 |
 | `get_holders` | 308 | 877 | 219 |
 | `get_insider_activity` | 290 | 867 | 217 |
-| `get_sec_filings` | 325 | 867 | 217 |
+| `get_sec_filings` | 369 | 912 | 228 |
 | `get_options` | 422 | 1,051 | 263 |
 | `get_fund_data` | 531 | 1,080 | 270 |
 | `get_sector` | 399 | 1,045 | 261 |
@@ -50,7 +50,7 @@ it, so the estimate gives the order of size and not the bill.
 | `get_market` | 501 | 1,016 | 254 |
 | `screen` | 1,633 | 3,092 | 773 |
 | `server_status` | 358 | 713 | 178 |
-| **24 tools** | 12,093 | **27,510** | **6,878** |
+| **24 tools** | 12,137 | **27,555** | **6,889** |
 
 The 7 prompts add 2,504 characters in `prompts/list`.
 
