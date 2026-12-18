@@ -187,7 +187,10 @@ exception to `settings.py` being the only module that does.
    constant.
 4. Add unit tests in `tests/yahoo/test_<module>.py` using the `FakeTicker`
    pattern (the `patch_ticker` fixture patches `tickers.get_ticker`, or patch
-   `tickers.yf.Search`). Do not hit the network in tests.
+   `tickers.yf.Search`). Do not hit the network in tests. Add a call to
+   `SIZE_CALLS` in `tests/smoke.py` and a measured row to the answer table
+   in `docs/TOOL-SIZES.md`, its number from the last section of
+   `uv run python tests/smoke.py`.
 
 ## How to add or change a prompt
 

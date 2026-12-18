@@ -177,7 +177,10 @@ class _Answering:
 def test_the_sizes_call_every_registered_tool():
     """One call per tool for the answer sizes in docs/TOOL-SIZES.md."""
     names = {t.name for t in asyncio.run(mcp.list_tools())}
-    assert {tool for tool, _ in smoke.SIZE_CALLS} == names
+    assert {tool for tool, _ in smoke.SIZE_CALLS} == names, (
+        "add a call to SIZE_CALLS in tests/smoke.py and a row to the answer "
+        "table in docs/TOOL-SIZES.md, measured by its last section"
+    )
 
 
 def test_every_size_call_names_only_what_its_tool_takes():
