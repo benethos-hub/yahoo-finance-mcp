@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import hmac
 import ipaddress
+import socket
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
 from urllib.parse import urlsplit
@@ -41,24 +42,49 @@ if TYPE_CHECKING:  # pragma: no cover - imported for typing only
     from ..settings import Settings
 
 
-def _is_loopback(host: str) -> bool:
-    """Whether binding ``host`` keeps the server on this machine.
+def _resolve(name: str) -> list[str]:
+    """The addresses a bind to ``name`` listens on, none when it has none.
+
+    Asked the way the event loop asks before it binds, so the answer is the
+    one the bind gets. A name nothing resolves gives no address here, and
+    the bind that follows reports it.
+    """
+    try:
+        found = socket.getaddrinfo(
+            name, None, type=socket.SOCK_STREAM, flags=socket.AI_PASSIVE
+        )
+    except (OSError, UnicodeError):
+        return []
+    # An IPv6 address may carry its interface after a "%".
+    return sorted({str(info[4][0]).partition("%")[0] for info in found})
+
+
+def _loopback_bind(host: str) -> list[str] | None:
+    """The addresses binding ``host`` listens on when each of them keeps the
+    server on this machine, and ``None`` for an exposed bind.
 
     Decided by address, not by spelling: ``LOCALHOST``, ``127.0.0.2`` and
     ``[::1]`` are loopback as much as ``127.0.0.1``, and each used to count
     as an exposed bind, which turned the DNS-rebinding guard off. So did
     ``localhost.``, the fully qualified spelling, whose trailing dot is
     dropped. An empty host counts too, so it errs towards keeping the guard
-    on. A name is not resolved: one the hosts file points at this machine
-    stays an exposed bind.
+    on. Any other name is resolved: the machine's own name, which Debian's
+    hosts file points at 127.0.1.1, binds loopback, and so do the short
+    spellings a Linux resolver reads as an address, ``127.1`` or
+    ``2130706433``. A name with one address off this machine is exposed.
+    An address needs no lookup and gives an empty list.
     """
     name = host.strip().strip("[]").lower().removesuffix(".")
     if name in ("", "localhost"):
-        return True
+        return []
     try:
-        return ipaddress.ip_address(name).is_loopback
+        return [] if ipaddress.ip_address(name).is_loopback else None
     except ValueError:
-        return False
+        pass
+    addresses = _resolve(name)
+    if addresses and all(ipaddress.ip_address(a).is_loopback for a in addresses):
+        return addresses
+    return None
 
 
 def _hosts_from_origins(origins: Sequence[str]) -> list[str]:
@@ -110,13 +136,16 @@ def transport_security_for(
             allowed_hosts=hosts,
             allowed_origins=origins,
         )
-    if _is_loopback(host):
+    resolved = _loopback_bind(host)
+    if resolved is not None:
         names = ["127.0.0.1", "localhost", "[::1]"]
-        bound = host.strip().strip("[]").lower()
-        if ":" in bound:
-            bound = f"[{bound}]"
-        if bound and bound not in names:
-            names.append(bound)
+        # The host as it was given, and the addresses a name stands for: a
+        # client may use either, and the server listens on the addresses.
+        for bound in [host.strip().strip("[]").lower(), *resolved]:
+            if ":" in bound:
+                bound = f"[{bound}]"
+            if bound and bound not in names:
+                names.append(bound)
         # With a port and without one: on port 80 a client sends no port, and
         # the SDK matches a pattern without ":*" exactly.
         return TransportSecuritySettings(

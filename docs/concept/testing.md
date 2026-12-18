@@ -18,7 +18,10 @@ Part of the [concept](../CONCEPT.md): section 10.
   `test_protocol_revisions.py`, `test_status.py`, `test_transport.py`), and
   the prompts: every tool and
   field a recipe names, their arguments, a pasted bank export, and no share
-  count in any log record (`test_prompts.py`). Three guard the shape of
+  count in any log record (`test_prompts.py`). A bind host that is a name
+  asks the resolver, so `tests/conftest.py` fails every lookup, and a test
+  that binds one says what it resolves to through the fixture `resolves`
+  in `test_transport.py`. Three guard the shape of
   the code: `test_layers.py` the import table in both directions, that every
   library is imported in its one home and that only `settings.py` reads the
   environment (`NO_COLOR` excepted), `test_logbook_catalog.py` that every

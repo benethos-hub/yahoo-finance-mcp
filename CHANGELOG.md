@@ -27,6 +27,16 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- **A bind host that is a name is resolved before the DNS-rebinding guard
+  is decided.** A name whose every address is on this machine binds
+  loopback and now keeps the guard on, as `127.0.0.1` always did: the
+  machine's own name where the hosts file points it at 127.0.1.1, as
+  Debian does, or a short spelling such as `127.1` on Linux. Before, the
+  guard was off for it. The allow-list holds the name as it was given and
+  the addresses it resolves to, so a client that uses either still
+  passes. A client that reaches the server under another name gets
+  HTTP 421 and needs `YF_MCP_ALLOWED_HOSTS`. An address, `localhost`, an
+  exposed bind and a set allow-list behave as before and ask no resolver.
 - Lock refresh: `platformdirs` 4.16.0 (was 4.15.1), under `yfinance`,
   which asks it for the cache folder only. The release refuses a null
   byte in the names it is given and fixes how duplicate and relative

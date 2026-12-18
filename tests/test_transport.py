@@ -9,12 +9,16 @@ from __future__ import annotations
 
 import asyncio
 import re
+import socket
 from typing import Any
 
 import pytest
 
 from benethos_yahoo_finance_mcp import settings, transport
 from benethos_yahoo_finance_mcp.transport import http as http_transport
+
+# Taken before conftest.py replaces it for every test.
+_RESOLVE = http_transport._resolve
 
 
 def _call(app, headers: list[tuple[bytes, bytes]], scope_type: str = "http") -> dict:
@@ -369,10 +373,96 @@ def test_a_loopback_bind_answers_its_own_address(bind, host_header):
     assert _refused(guard, host_header, "http://attacker.example") == 403
 
 
+@pytest.fixture
+def resolves(monkeypatch):
+    """What a name resolves to, filled by the test. A name not in it has no
+    address."""
+    table: dict[str, list[str]] = {}
+    monkeypatch.setattr(http_transport, "_resolve", lambda name: table.get(name, []))
+    return table
+
+
 @pytest.mark.parametrize("host", ["0.0.0.0", "::", "192.168.1.5", "mcp.example"])
-def test_a_bind_off_this_machine_is_exposed(host):
+def test_a_bind_off_this_machine_is_exposed(host, resolves):
+    resolves["mcp.example"] = ["203.0.113.5"]
     ts = http_transport.transport_security_for(host, [], [])
     assert ts.enable_dns_rebinding_protection is False
+
+
+@pytest.mark.parametrize(
+    "bind,addresses,host_header",
+    [
+        # The machine's own name, which Debian's hosts file points at 127.0.1.1.
+        ("myhost", ["127.0.1.1"], "myhost:8000"),
+        ("myhost", ["127.0.1.1"], "127.0.1.1:8000"),
+        ("MyHost.", ["127.0.1.1"], "myhost.:8000"),
+        # A short spelling a Linux resolver reads as an address.
+        ("127.1", ["127.0.0.1"], "127.1:8000"),
+        ("six", ["::1"], "[::1]:8000"),
+        ("both", ["127.0.0.1", "::1"], "both"),
+    ],
+)
+def test_a_name_that_resolves_to_this_machine_keeps_the_guard_on(
+    bind, addresses, host_header, resolves
+):
+    """It answers by the name it was given and by the address it listens on."""
+    from mcp.server.transport_security import TransportSecurityMiddleware
+
+    resolves[bind.lower().removesuffix(".")] = addresses
+    ts = http_transport.transport_security_for(bind, [], [])
+    assert ts.enable_dns_rebinding_protection is True
+    guard = TransportSecurityMiddleware(ts)
+    assert _refused(guard, host_header) is None
+    assert _refused(guard, host_header, f"http://{host_header}") is None
+    assert _refused(guard, "attacker.example:8000") == 421
+
+
+@pytest.mark.parametrize(
+    "addresses",
+    [["127.0.0.1", "192.168.1.5"], ["::1", "2001:db8::5"], []],
+    ids=["one address off this machine", "one of two families", "no address"],
+)
+def test_a_name_with_an_address_off_this_machine_is_exposed(addresses, resolves):
+    resolves["mixed"] = addresses
+    ts = http_transport.transport_security_for("mixed", [], [])
+    assert ts.enable_dns_rebinding_protection is False
+
+
+def test_an_allow_list_asks_no_resolver():
+    """conftest.py fails any lookup, so this passes only without one."""
+    ts = http_transport.transport_security_for("myhost", ["mcp:8000"], [])
+    assert ts.allowed_hosts == ["mcp:8000"]
+
+
+def test_a_name_is_resolved_the_way_the_bind_resolves_it(monkeypatch):
+    asked: list[tuple] = []
+
+    def getaddrinfo(host, port, **kwargs):
+        asked.append((host, port, kwargs))
+        return [
+            (socket.AF_INET6, socket.SOCK_STREAM, 6, "", ("fe80::1%eth0", 0, 0, 2)),
+            (socket.AF_INET, socket.SOCK_STREAM, 6, "", ("127.0.1.1", 0)),
+            (socket.AF_INET, socket.SOCK_STREAM, 6, "", ("127.0.1.1", 0)),
+        ]
+
+    monkeypatch.setattr(socket, "getaddrinfo", getaddrinfo)
+    assert _RESOLVE("myhost") == ["127.0.1.1", "fe80::1"]
+    assert asked == [
+        ("myhost", None, {"type": socket.SOCK_STREAM, "flags": socket.AI_PASSIVE})
+    ]
+
+
+@pytest.mark.parametrize(
+    "error", [socket.gaierror(-2, "unknown"), UnicodeError("idna")]
+)
+def test_a_name_nothing_resolves_has_no_address(monkeypatch, error):
+    """The bind that follows reports it, the guard does not fail first."""
+
+    def getaddrinfo(*args, **kwargs):
+        raise error
+
+    monkeypatch.setattr(socket, "getaddrinfo", getaddrinfo)
+    assert _RESOLVE("no-such-host.invalid") == []
 
 
 def test_transport_security_exposed_bind_disables_protection():
