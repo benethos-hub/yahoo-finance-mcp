@@ -15,7 +15,7 @@ How to work in this repository. Read this before making changes. See
 2. **English in the repo.** All code, comments, docstrings, and docs are in
    English. (Conversation with the user may be in German.)
 3. **stdio is sacred.** stdout carries the MCP JSON-RPC stream. Never `print()`
-   to stdout from server/library code; log to **stderr** only.
+   to stdout from server/library code. Log to **stderr** only.
 4. **Read-only domain.** This server only reads market data. Do not add write
    or trade operations, and do not authenticate to Yahoo or any paid feed (see
    non-goals in docs/CONCEPT.md). Guarding this server's own HTTP port is a different
@@ -180,7 +180,7 @@ exception to `settings.py` being the only module that does.
    the three weakest descriptions lacked.
    Give every parameter an `Annotated[type, Field(description=...)]` (reuse
    the `Symbol` alias for ticker arguments, and `Methodology` in
-   `tools/analysts.py` for the EPS basis); add `ge`/`le` bounds for numeric
+   `tools/analysts.py` for the EPS basis), and add `ge`/`le` bounds for numeric
    limits. A row cap is called `limit`, in the tool and in the yahoo function.
    Its ceiling is a `*_MAX` constant in the yahoo module, exported from
    `yahoo/__init__.py` and used as the schema's `le`, and
@@ -229,10 +229,10 @@ exception to `settings.py` being the only module that does.
 
 ## Verifying
 
-Commands use uv (recommended); the venv interpreter forms
+Commands use uv (recommended). The venv interpreter forms
 (`.venv/Scripts/python.exe -m ...`) work too.
 
-- Tests: `uv run pytest -q` (must stay green; offline).
+- Tests: `uv run pytest -q` (must stay green, offline).
 - Lint + format: `uv run ruff check .` and `uv run ruff format .`
   (CI checks `ruff format --check`).
 - Types: `uv run mypy`.
@@ -281,13 +281,13 @@ schema diff to read, not a number to rewrite unseen.
 
 ## Conventions
 
-- Type hints everywhere; `from __future__ import annotations` at the top.
+- Type hints everywhere, `from __future__ import annotations` at the top.
 - Surface expected failures as `ToolError` subclasses with concise messages —
   never leak a raw traceback to the client. `errors.ToolError` derives from the
   SDK's own `ToolError`, and that is what carries the message: anything else
   raised from a tool is reported to the client as `Error executing tool <name>`
   with the text dropped.
-- Default tool output is compact JSON; keep responses small (row caps) to
+- Default tool output is compact JSON. Keep responses small (row caps) to
   respect the client's token budget.
 - ruff's `BLE` rule is on: a bare `except Exception` carries
   `# noqa: BLE001` with its reason in the comment, and there are nine such
