@@ -73,7 +73,8 @@ docs/
   CONCEPT.md      # what the server is for and its scope, and where each section is
   concept/        #   one file per topic, the sections under their numbers
   RELEASING.md    # the steps of a release, in order
-  TOOL-SIZES.md   # what each tool's definition and answer cost, the first table written by scripts/
+  TOOL-SIZES.md   # what each tool's definition and answer cost, the definition table written by
+                  #   scripts/sync_tool_sizes.py, the answer table measured by tests/smoke.py
 scripts/
   sync_tool_sizes.py  # writes the size of each tool definition into docs/TOOL-SIZES.md and README
 containers/
