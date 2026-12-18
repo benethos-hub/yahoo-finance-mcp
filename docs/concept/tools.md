@@ -81,7 +81,7 @@ the model calls the tool or not, so a longer description costs something in
 each conversation. The table counts each entry of `tools/list` as the
 server sends it, in characters of compact JSON: the name, the title, the
 description, the input and output schema and the hints. That is the number
-`docs/sync_tool_sizes.py` writes and `tests/test_tool_sizes.py` holds, so a
+`scripts/sync_tool_sizes.py` writes and `tests/test_tool_sizes.py` holds, so a
 changed docstring needs the script run again.
 
 The tokens are an estimate, the characters divided by four, a rule of thumb
@@ -89,7 +89,7 @@ for English text. They are no count by a model's tokenizer. A model counts
 in its own tokens, and the client decides how much of a definition reaches
 it, so the estimate gives the order of size and not the bill.
 
-<!-- tool-sizes: written by docs/sync_tool_sizes.py -->
+<!-- tool-sizes: written by scripts/sync_tool_sizes.py -->
 
 | Tool | Description | Definition | Tokens, estimated |
 |------|------------:|-----------:|------------------:|

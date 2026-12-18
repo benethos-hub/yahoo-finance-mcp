@@ -5,7 +5,7 @@ calls a tool or not. This counts each one as the server sends it in
 ``tools/list`` and writes the table between the two markers in
 docs/concept/tools.md, and the total into the README:
 
-    uv run python docs/sync_tool_sizes.py
+    uv run python scripts/sync_tool_sizes.py
 
 The characters are the number the server sends and tests/test_tool_sizes.py
 holds. The tokens beside them are an estimate, the characters divided by
@@ -24,9 +24,9 @@ from typing import Any
 ROOT = Path(__file__).resolve().parent.parent
 TOOLS_DOC = ROOT / "docs" / "concept" / "tools.md"
 README = ROOT / "README.md"
-COMMAND = "uv run python docs/sync_tool_sizes.py"
+COMMAND = "uv run python scripts/sync_tool_sizes.py"
 
-START = "<!-- tool-sizes: written by docs/sync_tool_sizes.py -->"
+START = "<!-- tool-sizes: written by scripts/sync_tool_sizes.py -->"
 END = "<!-- /tool-sizes -->"
 
 # The README's sentence on the total, its numbers written by this script.

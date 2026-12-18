@@ -134,7 +134,7 @@ select = [
 
 [tool.mypy]
 python_version = "3.11"
-files = ["src", ".github/publish/mcpb", "containers", "docs"]
+files = ["src", ".github/publish/mcpb", "containers", "scripts"]
 warn_unused_ignores = true
 warn_redundant_casts = true
 no_implicit_optional = true

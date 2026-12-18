@@ -17,7 +17,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - CONCEPT §7 lists the size of every tool definition, in characters as
   the server sends it in `tools/list` and in tokens by a simple estimate,
   the characters divided by four, and the README states the total. The
-  script `docs/sync_tool_sizes.py` writes both, and a test holds them to
+  script `scripts/sync_tool_sizes.py` writes both, and a test holds them to
   the server. This reaches readers of the docs only.
 - `tests/smoke.py` ends with the size of each tool's answer, one call
   per tool with its defaults, counted as the text block a client receives.
