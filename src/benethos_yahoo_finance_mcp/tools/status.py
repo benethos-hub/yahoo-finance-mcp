@@ -78,6 +78,7 @@ def register(server: MCPServer, transport: str) -> None:
     server.add_tool(
         server_status,
         title="Server status",
+        # Without the docstring's indentation, for the reason in _base.py.
         description=inspect.cleandoc(server_status.__doc__ or ""),
         annotations=_HINTS,
         structured_output=False,
