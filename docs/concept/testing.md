@@ -51,6 +51,10 @@ Part of the [concept](../CONCEPT.md): section 10.
   e-mail address on a domain not reserved for examples and on a path of a
   machine or a user, so CI holds what the hook holds on a clone that
   enabled it. `test_pre_commit.py` runs the hook itself on the same lines.
+  `tests/repo_helpers.py` reads the repository's own files the way several
+  tests need them, a job cut out of a workflow and a script loaded as a
+  module, and `test_repo_helpers.py` checks its workflow reader,
+  `workflow_job`.
   `test_tool_sizes.py` holds the table of tool sizes in
   `docs/TOOL-SIZES.md` and the total in the README to what
   `scripts/sync_tool_sizes.py` would write from the server. It runs in the whole matrix, in `lowest-versions` and in the
