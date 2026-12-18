@@ -9,7 +9,8 @@ need.
 Packages speak to each other only through their ``__init__.py``: a name taken
 from another package must be in that package's ``__all__``, and no import
 reaches into another package's submodules. The yahoo modules can then be
-regrouped without touching a single tool.
+regrouped without touching a single tool. Inside a package a module imports
+only the modules the package shares, so one subject never imports another.
 """
 
 from __future__ import annotations
@@ -247,6 +248,130 @@ def test_every_library_imported_has_a_home():
         if name not in sys.stdlib_module_names and name != PACKAGE.name
     }
     assert outside <= set(LIBRARY_HOMES)
+
+
+# package -> the modules of it that its other modules import, exactly, each
+# importing only those named before it. A subject never imports another
+# subject, so one changes without the next one noticing. The ``__init__`` is
+# left out: it imports whatever it exports.
+SHARED: dict[str, tuple[str, ...]] = {
+    "logbook": ("_describe", "access", "formats"),
+    "prompts": ("_base",),
+    "tools": ("_base",),
+    "transport": (),
+    "yahoo": ("tickers",),
+}
+
+
+def _packages() -> list[str]:
+    return sorted(p.parent.name for p in PACKAGE.glob("*/__init__.py"))
+
+
+def _modules(package: str) -> set[str]:
+    return {p.stem for p in (PACKAGE / package).glob("*.py")} - {"__init__"}
+
+
+def _inside() -> Iterator[tuple[str, str, str, int]]:
+    """``(package, module, module of the same package it imports, line)``."""
+    for path in _sources():
+        here = _module_parts(path)
+        if path.name == "__init__.py" or len(here) != 2:
+            continue
+        package, module = here
+        for target, names, line in _imports(path):
+            if not target or target[0] != package:
+                continue
+            taken = {target[1]} if len(target) > 1 else set(names)
+            for other in taken & _modules(package):
+                yield package, module, other, line
+
+
+def test_every_package_has_a_line_for_its_shared_modules():
+    assert set(SHARED) == set(_packages())
+
+
+def test_inside_a_package_only_its_shared_modules_are_imported():
+    wrong = []
+    for package, module, other, line in _inside():
+        shared = SHARED[package]
+        before = shared[: shared.index(module)] if module in shared else shared
+        if other not in before:
+            wrong.append(f"{package}/{module}.py:{line} imports {other}")
+    assert not wrong, wrong
+
+
+def test_every_shared_module_named_is_imported():
+    """The table describes the imports, so a module nobody shares comes out."""
+    used: dict[str, set[str]] = {package: set() for package in SHARED}
+    for package, _, other, _ in _inside():
+        used[package].add(other)
+    assert used == {package: set(shared) for package, shared in SHARED.items()}
+
+
+# A library a unit names for the type checker only: every import of it there
+# stands under ``if TYPE_CHECKING:``, so the unit runs without it. LIBRARY_HOMES
+# counts these units too, this table says which of them they are.
+TYPING_ONLY = {
+    "mcp": {"cli", "prompts"},
+    "starlette": {"transport"},
+}
+
+
+def _typing_only(library: str) -> set[str]:
+    """The units whose every import of ``library`` is for the checker only."""
+    guarded: dict[str, list[bool]] = {}
+    for path in _sources():
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        checker = {
+            id(inner)
+            for node in ast.walk(tree)
+            if isinstance(node, ast.If)
+            and isinstance(node.test, ast.Name)
+            and node.test.id == "TYPE_CHECKING"
+            for inner in ast.walk(node)
+        }
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                found = [a.name.split(".")[0] for a in node.names]
+            elif isinstance(node, ast.ImportFrom) and not node.level:
+                found = [(node.module or "").split(".")[0]]
+            else:
+                continue
+            if library in found:
+                unit = _unit(path.relative_to(PACKAGE).parts)
+                guarded.setdefault(unit, []).append(id(node) in checker)
+    return {unit for unit, flags in guarded.items() if all(flags)}
+
+
+@pytest.mark.parametrize("library", sorted(LIBRARY_HOMES))
+def test_a_library_for_the_checker_only_is_named_as_such(library):
+    assert _typing_only(library) == TYPING_ONLY.get(library, set())
+
+
+def test_a_submodule_is_reached_only_where_its_package_exports_it():
+    """``transport.http.serve`` passes the import check above, which reads
+    import statements, and is tied to the submodule's name all the same. A
+    package that means its modules to be used that way, as logbook does with
+    ``logbook.calls``, names them in ``__all__``."""
+    exported = {
+        package: set(importlib.import_module(f"{PACKAGE.name}.{package}").__all__)
+        for package in _packages()
+    }
+    reaching = []
+    for path in _sources():
+        unit = _unit(path.relative_to(PACKAGE).parts)
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if not (
+                isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name)
+            ):
+                continue
+            package, module = node.value.id, node.attr
+            if package == unit or package not in exported:
+                continue
+            if module in _modules(package) - exported[package]:
+                where = path.relative_to(PACKAGE).as_posix()
+                reaching.append(f"{where}:{node.lineno} reaches {package}.{module}")
+    assert not reaching, reaching
 
 
 def _subjects(folder: str) -> set[str]:
