@@ -61,18 +61,29 @@ def yahoo_down(tmp_path, monkeypatch):
     yf_cache.set_cache_location(old)
 
 
+# The quote tools read another path than the probe, so they are held apart.
+OUTAGE_CALLS = [
+    ("get_history", ("AAPL",)),
+    ("get_dividends", ("AAPL",)),
+    ("get_shares", ("AAPL",)),
+    ("get_financials", ("AAPL",)),
+    ("get_quote", ("AAPL",)),
+    ("get_quotes", (["AAPL", "MSFT"],)),
+]
+
+
 @pytest.mark.parametrize("warm", [True, False], ids=["warm", "cold"])
 @pytest.mark.parametrize("exc", OUTAGES, ids=type)
 @pytest.mark.parametrize(
-    "call", ["get_history", "get_dividends", "get_shares", "get_financials"]
+    ("call", "args"), OUTAGE_CALLS, ids=[c for c, _ in OUTAGE_CALLS]
 )
-def test_an_outage_is_reported_as_one(yahoo_down, call, exc, warm):
+def test_an_outage_is_reported_as_one(yahoo_down, call, args, exc, warm):
     yahoo_down(exc, warm=warm)
     with warnings.catch_warnings():
         # yfinance's deprecated raise_errors would warn here, and is not used.
         warnings.simplefilter("error", DeprecationWarning)
         with pytest.raises(ToolError, match="could not be reached"):
-            getattr(yahoo, call)("AAPL")
+            getattr(yahoo, call)(*args)
     answer = tickers.last_answer()
     assert answer is not None and answer.reachable is False
 
