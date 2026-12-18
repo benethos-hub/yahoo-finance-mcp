@@ -145,6 +145,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   of answering that none was found. An outage at that step ends the call
   at once, as it does when the quote itself cannot be loaded.
 
+- `get_fund_data` answers a stock, an index, a currency or a coin with the
+  reason that Yahoo carries fund data for funds and ETFs only, instead of
+  sending the model to look up a symbol that was right. An unknown symbol
+  keeps the advice to search.
+
 ## [0.15.0] - 2026-12-17
 
 A minor release, because a tool schema changes: the `key` of
