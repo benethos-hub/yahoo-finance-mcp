@@ -31,7 +31,12 @@ def get_recommendations(symbol: Symbol) -> dict[str, Any]:
     """Get analyst recommendation trends and price targets for a Yahoo symbol.
 
     Returns the buy/hold/sell trend over recent months plus current/high/low/
-    mean/median analyst price targets when available.
+    mean/median analyst price targets when available. Use it for the
+    analysts' view as a whole. For single rating changes by firm use
+    `get_upgrades_downgrades`, for EPS and revenue forecasts `get_estimates`.
+    In the trend, `period` 0m is the current month and -1m the one before.
+    Equity-only: an ETF, fund or crypto symbol answers with an error that
+    says so.
     """
     return yahoo.get_recommendations(symbol)
 
@@ -54,6 +59,10 @@ def get_earnings(
     reported EPS, and surprise %) plus the recent earnings history. Equity-only:
     an ETF, fund or crypto symbol answers with an error that says so.
     `methodology` applies to the history, the calendar has one basis only.
+    For the next date together with the dividend dates use `get_calendar`,
+    for forecasts `get_estimates`. The surprise in `earnings_dates` is in
+    percent, 3.59 for 3.59%, and in `earnings_history` a fraction, 0.0359.
+    `earnings_date` is in New York time for every listing.
     """
     return yahoo.get_earnings(symbol, limit=limit, methodology=methodology)
 
@@ -64,7 +73,9 @@ def get_estimates(symbol: Symbol, methodology: Methodology = None) -> dict[str, 
     Returns earnings and revenue estimates, EPS trend and revisions, and growth
     estimates (small tables keyed by period). Equity-only: an ETF, fund or
     crypto symbol answers with an error that says so. `methodology` applies
-    to the three EPS tables, revenue and growth have one basis only.
+    to the three EPS tables, revenue and growth have one basis only. For
+    reported EPS against the estimate use `get_earnings`, for ratings and
+    price targets `get_recommendations`.
     """
     return yahoo.get_estimates(symbol, methodology=methodology)
 
@@ -83,8 +94,9 @@ def get_upgrades_downgrades(
     """Get recent analyst rating changes (upgrades/downgrades) for a Yahoo symbol.
 
     Each entry is a firm's rating change with the from/to grade and action, most
-    recent first. Equity-only: an ETF, fund or crypto symbol answers with an
-    error that says so.
+    recent first. For the count of all ratings and the price targets use
+    `get_recommendations`. Equity-only: an ETF, fund or crypto symbol answers
+    with an error that says so.
     """
     return yahoo.get_upgrades_downgrades(symbol, limit=limit)
 

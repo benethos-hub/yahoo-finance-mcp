@@ -191,6 +191,7 @@ BOUNDS = [
     ("screen", "offset", None, yahoo.OFFSET_MAX),
     ("get_quotes", None, "more than {} were passed", yahoo.QUOTES_MAX),
     ("get_history", None, "the most recent {} rows", formatting.MAX_ROWS),
+    ("get_dividends", None, "most recent {} of each", formatting.MAX_ROWS),
     ("get_options", None, "up to {} strikes", yahoo.STRIKES_MAX),
 ]
 

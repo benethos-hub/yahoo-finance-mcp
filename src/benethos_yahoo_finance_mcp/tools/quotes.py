@@ -28,7 +28,8 @@ def search(
     query: Annotated[
         str,
         Field(
-            description="Company name, ticker symbol, or ISIN to look up.",
+            description="Company name, ticker symbol, or ISIN to look up. A "
+            "German WKN finds nothing.",
             max_length=yahoo.QUERY_MAX,
         ),
     ],
@@ -107,8 +108,15 @@ def get_history(
 ) -> dict[str, Any]:
     """Get historical OHLCV (open/high/low/close/volume) data for a symbol.
 
-    Query a look-back `period` or an explicit `start`/`end` range. Results
-    are capped at the most recent 250 rows, with `truncated` set when cut.
+    Use it for past prices and for returns or drawdowns over a period, and
+    `get_quote` for the price right now. Query a look-back `period` or an
+    explicit `start`/`end` range. Each row has `date`, `Open`, `High`, `Low`,
+    `Close`, `Volume`, and the `Dividends` and `Stock Splits` of that bar.
+    Prices are adjusted for splits and dividends, so an old close is lower
+    than what was quoted then and a change between two closes includes the
+    dividends. During trading hours the last row is the running session, not
+    a close. Results are capped at the most recent 250 rows, with `truncated`
+    set when cut.
     """
     return yahoo.get_history(
         symbol, period=period, interval=interval, start=start, end=end

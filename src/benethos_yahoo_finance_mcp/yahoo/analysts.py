@@ -19,7 +19,11 @@ _PERIOD_ROWS = 12
 
 @cache.cached("recommendations")
 def get_recommendations(symbol: str) -> dict[str, Any]:
-    """Return analyst recommendation trends and price targets for ``symbol``."""
+    """Return analyst recommendation trends and price targets for ``symbol``.
+
+    Equity-only: an ETF, fund or crypto symbol raises SymbolNotFoundError with
+    ``tickers.EQUITY_ONLY_REASON``.
+    """
     ticker = tickers.get_ticker(symbol)
     with tickers.upstream(f"Failed to load recommendations for {symbol!r}"):
         recs = ticker.recommendations
@@ -32,7 +36,7 @@ def get_recommendations(symbol: str) -> dict[str, Any]:
         recs = recs.set_index("period")
     trend = dataframe_to_records(recs, max_rows=_PERIOD_ROWS, index_name="period")
     if not trend and not targets:
-        raise SymbolNotFoundError(symbol)
+        raise SymbolNotFoundError(symbol, reason=tickers.EQUITY_ONLY_REASON)
 
     return {
         "symbol": tickers.normalize(symbol),

@@ -57,7 +57,16 @@ def get_financials(
 
 
 def get_dividends(symbol: Symbol) -> dict[str, Any]:
-    """Get the dividend and stock-split history for a Yahoo symbol."""
+    """Get the dividend and stock-split history for a Yahoo symbol.
+
+    Use it for what was paid and when. Each dividend is dated by its ex-date,
+    with the amount per share in the instrument's currency, restated for later
+    splits, and each split has its ratio. For the next ex-dividend and pay date
+    use `get_calendar`, for the current yield `get_company_info`. Returns the
+    most recent 250 of each, oldest first. An instrument that never paid
+    answers with empty lists, which is no error. Funds and ETFs list their
+    distributions here too.
+    """
     return yahoo.get_dividends(symbol)
 
 
@@ -78,6 +87,7 @@ def get_news(
     `source` is `ticker` for Yahoo's news on the symbol. When that has none,
     `source` is `search` for the articles Yahoo's search tags with it, which
     have no summary and are rarely found for symbols outside the US.
+    Headlines and summaries only, not the article text.
     """
     return yahoo.get_news(symbol, limit=limit)
 
@@ -86,8 +96,12 @@ def get_calendar(symbol: Symbol) -> dict[str, Any]:
     """Get upcoming corporate-calendar events for a Yahoo symbol.
 
     Returns the next earnings date(s) with analyst estimate ranges and the next
-    dividend / ex-dividend dates. Equity-only: an ETF, fund or crypto symbol
-    answers with an error that says so.
+    dividend / ex-dividend dates. For past reports and their surprises use
+    `get_earnings`, for dividends already paid `get_dividends`. An ex-dividend
+    date in the past is the last one, not the next. `Is Earnings Date
+    Estimate` is true while the earnings date is Yahoo's estimate.
+    Equity-only: an ETF, fund or crypto symbol answers with an error that
+    says so.
     """
     return yahoo.get_calendar(symbol)
 

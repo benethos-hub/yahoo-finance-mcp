@@ -50,6 +50,26 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `get_quote` that a price in pence goes with a market cap in pounds. The
   `asset_analysis` prompt drops the `get_company_info` call for a coin and
   divides a price in pence by 100 before it derives the share count.
+- The description of `get_dividends` says when to use it, what a row
+  holds, which tool has the next dates and the current yield, and that it
+  returns the most recent 250 dividends and splits. It was one sentence,
+  and a long payer such as O came back with 250 of 385 dividends without a
+  word.
+- The description of `get_history` says that its prices are adjusted for
+  splits and dividends, which `yearChange` of `get_quote` is not, so the
+  two give different changes for the same year. It names `get_quote` for
+  the price right now, the fields of a row, and that the last row is the
+  running session during trading hours.
+- Seven descriptions name the tool to take instead, as the others do:
+  `get_recommendations`, `get_upgrades_downgrades`, `get_earnings`,
+  `get_estimates`, `get_calendar`, `get_holders` and
+  `get_insider_activity`. `get_earnings` says that the surprise in
+  `earnings_dates` is in percent and in `earnings_history` a fraction, and
+  that `earnings_date` is in New York time, `get_recommendations` what the
+  periods of its trend mean, `get_calendar` that a past ex-dividend date is
+  the last one and what `Is Earnings Date Estimate` says. `get_news` says
+  it gives no article text, and the `query` of `search` that a German WKN
+  finds nothing.
 - yfinance 1.9.0 (was 1.8.0), with the window raised to `~=1.9.0`. It
   reaches the container image, the pinned Claude Desktop bundle and an
   installation from the index. The income statement of `get_financials`
@@ -72,6 +92,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `asset_analysis` finds the diluted average shares of the last report
   again, which its check of the share count holds against the market cap.
   Under yfinance 1.8.0 the income statement had no such row.
+- `get_recommendations` answers an ETF, a fund or a coin with the error the
+  other equity-only tools give, which says the symbol is right and has no
+  analyst data. It sent the model to the search tool for a symbol that was
+  right, SPY, BTC-USD and VWCE.DE alike. Its description says so as well.
 
 ## [0.15.0] - 2026-12-17
 
