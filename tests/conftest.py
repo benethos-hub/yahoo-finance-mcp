@@ -87,3 +87,16 @@ def no_request_yet(monkeypatch):
     the state has no way back to nothing. ``monkeypatch`` restores it afterwards.
     """
     monkeypatch.setattr(tickers, "_last_answer", None)
+
+
+@pytest.fixture(autouse=True)
+def no_name_is_resolved(monkeypatch):
+    """The suite is offline, and a bind host that is a name asks the resolver.
+    A test that binds one says what it resolves to, as ``resolves`` in
+    test_transport.py does, and any other lookup fails the test here."""
+    from benethos_yahoo_finance_mcp.transport import http
+
+    def refuse(name):
+        raise AssertionError(f"a test asked the resolver for {name!r}")
+
+    monkeypatch.setattr(http, "_resolve", refuse)

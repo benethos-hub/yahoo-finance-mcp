@@ -129,10 +129,17 @@ Part of the [concept](../CONCEPT.md): section 4.
   (`streamable_http_app` / `sse_app`, via `transport.http_app`) as an
   explicit argument: a localhost bind keeps the protective localhost allow-list
   (decided by address, so `LOCALHOST`, `localhost.`, `127.0.0.2` and
-  `[::1]` count, a name is not resolved, and `YF_MCP_HOST` is trimmed
-  first). The list holds `127.0.0.1`, `localhost` and `[::1]` with and
-  without a port, since a client of port 80 sends none, and the bound
-  address when it is another, `127.0.0.2` say, which got 421 before. An
+  `[::1]` count, and `YF_MCP_HOST` is trimmed first). Any other name is
+  resolved the way the bind resolves it and counts as loopback when every
+  address it has is: the machine's own name where the hosts file points it
+  at 127.0.1.1, as Debian's does, or a short spelling such as `127.1` that
+  a Linux resolver reads as an address. A name with one address off this
+  machine, or with none, is an exposed bind. Only such a name asks the
+  resolver, an address, `localhost` and a set allow-list never do. The list
+  holds `127.0.0.1`, `localhost` and `[::1]` with and without a port, since
+  a client of port 80 sends none, and the bound host when it is another,
+  `127.0.0.2` say, which got 421 before, a name together with its
+  addresses. An
   exposed bind accepts any `Host` unless `--allowed-hosts` /
   `--allowed-origins` narrow it (mismatches get HTTP 421). Either list is
   derived from the other when only one is given. stdio has no HTTP
