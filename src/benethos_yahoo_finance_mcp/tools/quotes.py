@@ -84,8 +84,9 @@ def get_quotes(
     is looked up individually and returns currency, last price, previous close,
     open, day high/low, and market cap. Symbols that return no data are listed
     under `not_found` rather than failing the whole call, and `truncated`
-    is set when more than 50 were passed. A mutual fund has no open or day
-    high/low.
+    is set when more than 50 were passed. The call fails only when no quote
+    came back at all and a symbol failed, or when Yahoo is rate-limiting or
+    down. A mutual fund has no open or day high/low.
     """
     return yahoo.get_quotes(symbols)
 

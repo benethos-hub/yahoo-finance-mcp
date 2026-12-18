@@ -109,6 +109,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `get_quote` is the price alone, without distributions, and not that
   return.
 
+- The description of `get_quotes` says when the call fails: only when no
+  quote came back at all and a symbol failed, or when Yahoo is
+  rate-limiting or down. It promised `not_found` without that condition.
+
 ### Fixed
 
 - `previousClose` of `get_quote` and `get_quotes` is the close of the

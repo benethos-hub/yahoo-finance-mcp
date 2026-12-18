@@ -256,6 +256,19 @@ def test_a_browse_key_has_a_length_bound(server, tool):
     assert listed.input_schema["properties"]["key"]["maxLength"] == yahoo.KEY_MAX
 
 
+# What a description must say, a phrase each, for the cases a model would
+# otherwise read wrong.
+SAYS = [
+    ("get_quotes", "fails only when"),
+]
+
+
+@pytest.mark.parametrize("tool,phrase", SAYS)
+def test_a_description_says_what_it_must(server, tool, phrase):
+    [listed] = [t for t in _list_tools(server) if t.name == tool]
+    assert phrase in (listed.description or "")
+
+
 def test_the_server_names_its_website(server):
     """The initialize handshake points a client at the repository."""
     assert server.website_url == "https://github.com/benethos-hub/yahoo-finance-mcp"
