@@ -81,6 +81,14 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   Date Estimate`, whether Yahoo has the next report date confirmed yet.
   1.9.0 deprecates `fast_info` and warns on every use, and this server no
   longer reads it, so no warning reaches the log.
+- The prompts `event_calendar`, `earnings_preview` and `asset_analysis` now
+  read `Is Earnings Date Estimate` from `get_calendar`, which yfinance 1.9.0
+  added, and name a report date that Yahoo only estimated as estimated.
+- `etf_profile` describes its argument as a fund or ETF, with SPY as the
+  example in place of a share, and always computes the one-year return,
+  which Yahoo never reports for a fund. It says that `yearChange` of
+  `get_quote` is the price alone, without distributions, and not that
+  return.
 
 ### Fixed
 
@@ -96,6 +104,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   other equity-only tools give, which says the symbol is right and has no
   analyst data. It sent the model to the search tool for a symbol that was
   right, SPY, BTC-USD and VWCE.DE alike. Its description says so as well.
+- The rules the five data prompts end with no longer say that London
+  prices are in pence. Many London ETFs are quoted in pounds or dollars,
+  VUSA.L in GBP and CSPX.L and VUSD.L in USD, and a model that followed
+  the rule divided them by 100. The rule now goes by the currency: GBp is
+  pence, GBP is pounds.
 
 ## [0.15.0] - 2026-12-17
 

@@ -62,7 +62,8 @@ the closes of `get_history`.
 Then report: a top line with price, market cap and 52-week range, two or three \
 sentences on what the figures show, the multi-year table, the valuation with \
 the own calculations, the analyst picture with the number of buy, hold and \
-sell ratings, the next report date, the headlines with their dates, and a \
+sell ratings, the next report date, named as estimated when `Is Earnings \
+Date Estimate` is true, the headlines with their dates, and a \
 list of gaps and contradictions in the data. Quote beta only when it is \
 plausible, a negative beta or one far above 3 is an artefact. An ex-dividend \
 date in the past in `get_calendar` is the last one, not the next. During \

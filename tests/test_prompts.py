@@ -44,7 +44,11 @@ RESULT_KEYS = {
     "truncated": yahoo.get_history,
     "not_found": yahoo.get_quotes,
     "recommendation_trend": yahoo.get_recommendations,
+    "yearChange": yahoo.get_quote,
 }
+# A key of Yahoo's own that a tool passes through as it came, so it stands in
+# no source here. The tool's description names it instead.
+PASSED_KEYS = {"Is Earnings Date Estimate": "get_calendar"}
 
 
 def _render(name: str, arguments: dict[str, str]) -> str:
@@ -114,7 +118,7 @@ def test_each_argument_is_described_and_only_the_first_is_required():
 @pytest.mark.parametrize("prompt", PROMPTS, ids=lambda p: p.name)
 def test_every_name_in_backticks_is_a_tool_or_a_field_it_has(prompt):
     named = set(re.findall(r"`([^`]+)`", _placeholders(prompt.name)))
-    unknown = named - set(TOOLS) - set(PARAMETERS) - set(RESULT_KEYS)
+    unknown = named - set(TOOLS) - set(PARAMETERS) - set(RESULT_KEYS) - set(PASSED_KEYS)
     assert not unknown
 
 
@@ -122,6 +126,23 @@ def test_every_name_in_backticks_is_a_tool_or_a_field_it_has(prompt):
 def test_a_parameter_a_recipe_names_is_in_those_tools_schemas(field):
     for tool in PARAMETERS[field]:
         assert field in TOOLS[tool].input_schema["properties"], tool
+
+
+@pytest.mark.parametrize("field", sorted(PASSED_KEYS))
+def test_a_passed_key_a_recipe_names_is_in_that_tools_description(field):
+    assert f"`{field}`" in TOOLS[PASSED_KEYS[field]].description
+
+
+@pytest.mark.parametrize(
+    ("name", "sentence"),
+    [
+        ("event_calendar", "`Is Earnings Date Estimate` true means the report date"),
+        ("earnings_preview", "When `Is Earnings Date Estimate` is true, name the date"),
+        ("asset_analysis", "as estimated when `Is Earnings Date Estimate` is true"),
+    ],
+)
+def test_a_recipe_names_an_estimated_report_date_as_such(name, sentence):
+    assert sentence in _placeholders(name)
 
 
 @pytest.mark.parametrize("field", sorted(RESULT_KEYS))
@@ -138,6 +159,21 @@ def test_every_data_recipe_ends_with_the_rules(name):
     text = _placeholders(name)
     assert text.endswith("give no buy, sell or hold recommendation.")
     assert "never converted" in text and "GBp" in text
+    # A London ETF can be quoted in pounds or dollars, CSPX.L is in USD.
+    assert "A price with the currency GBp is in pence" in text
+    assert "and GBP is pounds" in text
+    assert "London listings are in pence" not in text
+
+
+def test_the_etf_profile_asks_for_a_fund_and_computes_the_one_year_return():
+    prompt = next(p for p in PROMPTS if p.name == "etf_profile")
+    [symbol] = prompt.arguments
+    assert symbol.description == (
+        "Yahoo ticker of a fund or ETF such as SPY, an ISIN, or a fund name."
+    )
+    text = _placeholders("etf_profile")
+    assert "The one-year return is never reported, so always compute it." in text
+    assert "`yearChange` of `get_quote` is the price alone without" in text
 
 
 def test_the_arguments_land_in_the_text():

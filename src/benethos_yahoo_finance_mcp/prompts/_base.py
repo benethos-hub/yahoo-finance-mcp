@@ -33,7 +33,8 @@ RESOLVE = (
 # Closes every data recipe, so each one minds the same traps of the data.
 RULES = (
     "Every price and figure is in the instrument's own currency and is never "
-    "converted. Prices of London listings are in pence (GBp). The data comes "
+    "converted. A price with the currency GBp is in pence, as for most London "
+    "shares, and GBP is pounds. The data comes "
     "from Yahoo's unofficial endpoints and may be delayed. Name every figure that "
     "is missing rather than estimating it. Report what the data shows and give "
     "no buy, sell or hold recommendation."

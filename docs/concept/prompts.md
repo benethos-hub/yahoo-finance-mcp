@@ -10,9 +10,10 @@ a slash command. Each returns one user message that names the tools to call,
 in which order, and the traps of the data to mind. A prompt asks Yahoo
 nothing and writes no log line, the tool calls it leads to write theirs. The
 five data recipes end with the same rules: currencies are never converted,
-London prices are in pence, the data may be delayed, a missing figure is
-named, and no buy, sell or hold recommendation is given. Judging an
-instrument is left to the person, in line with the read-only scope of §2.
+a price in GBp is in pence and one in GBP in pounds, the data may be
+delayed, a missing figure is named, and no buy, sell or hold
+recommendation is given. Judging an instrument is left to the person, in
+line with the read-only scope of §2.
 
 `dividend_calendar` is the one recipe that converts and forecasts. It
 converts every amount to one currency and forecasts the coming months by
@@ -43,7 +44,7 @@ the person to leave the account number out.
 | `compare` | `symbols` (comma-separated), `period` (empty: 1y) | `get_quotes`, `get_history` and `get_company_info` for each |
 | `earnings_preview` | `symbol` | `get_calendar`, `get_earnings` (limit 5, the year the history covers), `get_estimates` (one `methodology` for both), `get_upgrades_downgrades`, `get_history` 1y, `get_quote`, `get_options` (US listings only). Beats and misses counted from `earnings_history`, the time of the next report converted from New York time, the reaction to each past report from the close before its day to the close of the session after, the move the options price in from the call and the put closest to the money at the first expiration after the report, the price against its 50- and 200-day averages and over 30 days. No scenarios and no expectation of its own |
 | `event_calendar` | `symbols` (comma-separated), `horizon` (empty: 90 days) | `get_calendar` for each, `get_earnings` for a report within 14 days, for its time of day. A past ex-dividend date stays out, no amount is named |
-| `etf_profile` | `symbol` | `get_fund_data`, `get_quote`, `get_history` 5y monthly when a return is missing, `get_dividends` for whether it distributes and its trailing yield |
+| `etf_profile` | `symbol` | `get_fund_data`, `get_quote`, `get_history` 5y monthly for the one-year return and any other missing, `get_dividends` for whether it distributes and its trailing yield |
 | `dividend_calendar` | `positions` (any form, symbol and share count each), `year` (empty: the current one), `currency` (empty: EUR) | `get_dividends` each, `get_calendar` for single stocks, `get_quotes` once for every listing's currency and once for the exchange rates, in calls of 50 |
 | `find_symbol` | `query`, `exchange` (empty: the home exchange) | `search` with limit 25, for an ISIN once more by the name of its one match, `get_quotes` once for the currency of every listing, a WKN named as unresolvable |
 

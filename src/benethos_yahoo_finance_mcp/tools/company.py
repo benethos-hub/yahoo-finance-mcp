@@ -98,8 +98,9 @@ def get_calendar(symbol: Symbol) -> dict[str, Any]:
     Returns the next earnings date(s) with analyst estimate ranges and the next
     dividend / ex-dividend dates. For past reports and their surprises use
     `get_earnings`, for dividends already paid `get_dividends`. An ex-dividend
-    date in the past is the last one, not the next. `Is Earnings Date
-    Estimate` is true while the earnings date is Yahoo's estimate.
+    date in the past is the last one, not the next.
+    `Is Earnings Date Estimate` is true while the earnings date is Yahoo's
+    estimate.
     Equity-only: an ETF, fund or crypto symbol answers with an error that
     says so.
     """
