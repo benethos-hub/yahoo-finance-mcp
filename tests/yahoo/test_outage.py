@@ -61,7 +61,11 @@ def yahoo_down(tmp_path, monkeypatch):
             yf_cache.get_tz_cache().store("AAPL", "America/New_York")
             assert yf_cache.get_tz_cache().lookup("AAPL") == "America/New_York"
 
+    # yfinance remembers answers for the process, and one an earlier test
+    # left would reach a call here without a request.
+    yf_data.YfData.cache_get.cache_clear()
     yield install
+    yf_data.YfData.cache_get.cache_clear()
     yf_cache.set_cache_location(old)
 
 
