@@ -402,6 +402,17 @@ def test_unknown_symbols_alone_are_no_failure(monkeypatch):
     assert out["not_found"] == ["ZZ0000000001", "ZZ0000000002"]
 
 
+def test_unknown_symbols_cost_one_look_at_yahoo_per_call(monkeypatch):
+    """An outage reads like an unknown symbol, and one look tells them apart."""
+    looks = []
+    monkeypatch.setattr(tickers, "reachable", lambda ticker, msg: looks.append(msg))
+    unknown = FakeTicker(info={"trailingPegRatio": None})
+    _patch_tickers(monkeypatch, {"A": unknown, "B": unknown, "C": unknown})
+    out = yahoo.get_quotes(["A", "B", "C"])
+    assert out["not_found"] == ["A", "B", "C"]
+    assert looks == ["Failed to load quote for 'A'"]
+
+
 def test_a_failed_lookup_beside_a_quote_is_a_miss(monkeypatch):
     good = FakeTicker(info={"regularMarketPrice": 1.0})
 

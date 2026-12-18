@@ -50,15 +50,18 @@ Part of the [concept](../CONCEPT.md): section 9.
   the symbol's last data point, and an unknown symbol second. Without a
   `start` an empty answer is still an unknown symbol.
 - An outage can come back empty as well. yfinance answers a failed request
-  with nothing in its price history and the dividends and splits drawn from
-  it, the share counts and the financial statements, so a network error read
-  as an unknown symbol, as a stock that never paid, which the result cache
-  then kept, or as a fund without statements. An empty answer there asks Yahoo
-  once more before it stands, through `tickers.reachable`: it reads
-  `Ticker.info`, which asks Yahoo and raises the error of an outage, where
-  an unknown symbol only gets an almost empty dict. It costs up to three
-  requests, on an empty answer only. A network error or a rate limit then
-  goes through `wrap_upstream` like any other.
+  with nothing, and with `hide_exceptions`, its default, it catches an HTTP
+  error status at its quote endpoints too, so a network error or a refused
+  session key (crumb) read as an unknown symbol, as a stock that never paid,
+  which the result cache then kept, or as an ETF without single-stock data.
+  Every empty answer that would end in a `SymbolNotFoundError` asks Yahoo
+  once more before it stands, through `tickers.reachable`: it asks Yahoo's
+  quote endpoint `v7/finance/quote` through yfinance's own session, which
+  raises an HTTP status, a network error and the outage page alike, where an
+  unknown symbol gets HTTP 200 and an empty result (measured 2026-12-18). It
+  costs one request, on an empty answer only, and one per `get_quotes` call.
+  An HTTP status, a network error or a rate limit then goes through
+  `wrap_upstream` like any other.
 - Yahoo's own outage is no network error. Its endpoints answer HTTP 200 with
   an HTML page ("Will be right back"), and yfinance either answers with
   nothing or raises the `json.JSONDecodeError` of reading the page as data.

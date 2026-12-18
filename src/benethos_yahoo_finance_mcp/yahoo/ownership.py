@@ -44,6 +44,7 @@ def get_holders(symbol: str, *, limit: int = 25) -> dict[str, Any]:
     institutional_rows = dataframe_to_records(institutional, max_rows=limit, head=True)
     mutualfund_rows = dataframe_to_records(mutualfund, max_rows=limit, head=True)
     if not major_rows and not institutional_rows and not mutualfund_rows:
+        tickers.reachable(ticker, f"Failed to load holders for {symbol!r}")
         raise SymbolNotFoundError(symbol, reason=tickers.EQUITY_ONLY_REASON)
 
     return {
@@ -75,6 +76,7 @@ def get_insider_activity(symbol: str, *, limit: int = 50) -> dict[str, Any]:
     purchases_rows = dataframe_to_records(purchases, max_rows=_SUMMARY_ROWS)
     roster_rows = dataframe_to_records(roster, max_rows=limit, head=True)
     if not transactions_rows and not purchases_rows and not roster_rows:
+        tickers.reachable(ticker, f"Failed to load insider activity for {symbol!r}")
         raise SymbolNotFoundError(symbol, reason=tickers.EQUITY_ONLY_REASON)
 
     return {
@@ -125,6 +127,7 @@ def get_sec_filings(symbol: str, *, limit: int = 25) -> dict[str, Any]:
             }
         )
     if not items:
+        tickers.reachable(ticker, f"Failed to load SEC filings for {symbol!r}")
         raise SymbolNotFoundError(symbol, reason=_NO_SEC_FILINGS_REASON)
 
     return {"symbol": tickers.normalize(symbol), "count": len(items), "filings": items}

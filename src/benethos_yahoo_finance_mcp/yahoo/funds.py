@@ -134,6 +134,7 @@ def get_fund_data(symbol: str, *, limit: int = 25) -> dict[str, Any]:
         and sector_weightings is None
         and not holdings_rows
     ):
+        tickers.reachable(ticker, f"Failed to load fund data for {symbol!r}")
         raise SymbolNotFoundError(symbol, reason=FUND_ONLY_REASON)
     return {
         "symbol": tickers.normalize(symbol),
