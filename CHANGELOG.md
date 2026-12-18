@@ -136,6 +136,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   longer on 3.15. Every description is now the docstring without either,
   the same text on every version. The image runs on 3.15.
 
+- `get_quotes` reports the failure when every symbol failed already while
+  it was looked up, as an ISIN does when Yahoo's search is down, instead
+  of answering that none was found. An outage at that step ends the call
+  at once, as it does when the quote itself cannot be loaded.
+
 ## [0.15.0] - 2026-12-17
 
 A minor release, because a tool schema changes: the `key` of

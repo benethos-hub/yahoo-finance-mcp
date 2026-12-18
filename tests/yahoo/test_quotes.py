@@ -10,7 +10,7 @@ import json
 import pandas as pd
 import pytest
 from curl_cffi.requests.exceptions import ConnectionError as CurlConnectionError
-from yfinance.exceptions import YFRateLimitError
+from yfinance.exceptions import YFException, YFRateLimitError
 
 from benethos_yahoo_finance_mcp import yahoo
 from benethos_yahoo_finance_mcp.errors import (
@@ -362,6 +362,59 @@ def test_an_outage_mid_batch_ends_the_call(monkeypatch, exc, text):
     )
     with pytest.raises(ToolError, match=text):
         yahoo.get_quotes(["AAPL", "MSFT"])
+
+
+def test_a_batch_where_every_lookup_fails_reports_that_failure(monkeypatch):
+    """A lookup that failed is no unknown symbol, so it is not "none found"."""
+
+    def resolve(symbol):
+        exc = YFException("nope")
+        raise tickers.wrap_upstream(exc, f"Failed to resolve {symbol!r}") from exc
+
+    monkeypatch.setattr(tickers, "get_ticker", resolve)
+    with pytest.raises(ToolError, match="Failed to resolve 'ZZ0000000001'") as err:
+        yahoo.get_quotes(["ZZ0000000001", "ZZ0000000002"])
+    assert not isinstance(err.value, SymbolNotFoundError)
+    assert "unexpected" not in str(err.value)
+
+
+def test_an_outage_while_resolving_ends_the_batch_at_once(monkeypatch):
+    calls = []
+
+    def resolve(symbol):
+        calls.append(symbol)
+        exc = CurlConnectionError("down")
+        raise tickers.wrap_upstream(exc, f"Failed to resolve {symbol!r}") from exc
+
+    monkeypatch.setattr(tickers, "get_ticker", resolve)
+    with pytest.raises(ToolError, match="could not be reached"):
+        yahoo.get_quotes(["ZZ0000000001", "ZZ0000000002", "ZZ0000000003"])
+    assert calls == ["ZZ0000000001"]
+
+
+def test_unknown_symbols_alone_are_no_failure(monkeypatch):
+    def resolve(symbol):
+        raise SymbolNotFoundError(symbol)
+
+    monkeypatch.setattr(tickers, "get_ticker", resolve)
+    out = yahoo.get_quotes(["ZZ0000000001", "ZZ0000000002"])
+    assert out["count"] == 0
+    assert out["not_found"] == ["ZZ0000000001", "ZZ0000000002"]
+
+
+def test_a_failed_lookup_beside_a_quote_is_a_miss(monkeypatch):
+    good = FakeTicker(info={"regularMarketPrice": 1.0})
+
+    def resolve(symbol):
+        if symbol == "AAPL":
+            return good
+        exc = YFException("nope")
+        raise tickers.wrap_upstream(exc, f"Failed to resolve {symbol!r}") from exc
+
+    monkeypatch.setattr(tickers, "get_ticker", resolve)
+    out = yahoo.get_quotes(["AAPL", "ZZ0000000001"])
+    assert out["count"] == 1
+    assert out["not_found"] == ["ZZ0000000001"]
 
 
 # --- get_history ----------------------------------------------------------

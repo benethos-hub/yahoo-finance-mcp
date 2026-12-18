@@ -148,9 +148,11 @@ QUOTES_MAX = 50
 def get_quotes(symbols: list[str], *, limit: int = QUOTES_MAX) -> dict[str, Any]:
     """Return compact current quotes for several symbols at once.
 
-    Each symbol is looked up individually; symbols that return no data are
-    reported under ``not_found`` instead of failing the whole call. When no
-    quote came and at least one symbol failed, the call reports that failure.
+    Each symbol is looked up individually, and symbols that return no data
+    are reported under ``not_found`` instead of failing the whole call. When
+    no quote came and at least one symbol failed, the call reports that
+    failure. A rate limit or an outage at any symbol ends the whole call,
+    since every further symbol would end the same way.
     """
     if not symbols:
         raise ToolError("At least one symbol is required.")
@@ -177,10 +179,16 @@ def get_quotes(symbols: list[str], *, limit: int = QUOTES_MAX) -> dict[str, Any]
             ticker = tickers.get_ticker(sym)
         except RateLimitError:
             raise  # every further symbol would hit it too
-        except ToolError:
-            # An ISIN-shaped symbol Yahoo cannot resolve fails already here,
-            # and so does a lookup that failed another way. One symbol does
-            # not cost the batch, which the description promises.
+        except SymbolNotFoundError:
+            # An ISIN-shaped symbol Yahoo cannot resolve fails already here.
+            # One symbol does not cost the batch, which the description
+            # promises.
+            not_found.append(sym)
+            continue
+        except ToolError as exc:
+            if isinstance(exc.__cause__, tickers.OUTAGE_ERRORS):
+                raise  # every further symbol would end the same way
+            failed = failed or exc
             not_found.append(sym)
             continue
         try:
@@ -205,6 +213,8 @@ def get_quotes(symbols: list[str], *, limit: int = QUOTES_MAX) -> dict[str, Any]
     # No quote at all while a symbol failed: "none found" would mislead, the
     # failure is the answer.
     if not quotes and failed is not None:
+        if isinstance(failed, ToolError):
+            raise failed
         raise tickers.wrap_upstream(failed, "Failed to load quotes") from failed
 
     return {
