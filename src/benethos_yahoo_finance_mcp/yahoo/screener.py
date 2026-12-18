@@ -242,6 +242,11 @@ SCREEN_MAX = 100
 # The furthest a page of screen starts, Yahoo's matches end at about 10,000.
 OFFSET_MAX = 9900
 
+# The longest field, alias or text value a filter or the sort takes. The
+# longest field yfinance lists has 70 characters
+# (altmanzscoreusingtheaveragestockinformationforaperiod.lasttwelvemonths).
+SCREEN_TEXT_MAX = 80
+
 
 @cache.cached("screen")
 def screen(

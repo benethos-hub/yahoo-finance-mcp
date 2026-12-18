@@ -64,6 +64,7 @@ from .screener import (
     SCREEN_ALIASES,
     SCREEN_MAX,
     SCREEN_OPERATORS,
+    SCREEN_TEXT_MAX,
     screen,
 )
 from .tickers import SYMBOL_MAX, LastAnswer, forget_requests, last_answer
@@ -89,6 +90,7 @@ __all__ = [
     "SCREEN_ALIASES",
     "SCREEN_MAX",
     "SCREEN_OPERATORS",
+    "SCREEN_TEXT_MAX",
     "SEARCH_MAX",
     "SECTOR_KEYS",
     "SHARES_MAX",

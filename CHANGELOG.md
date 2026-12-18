@@ -122,6 +122,15 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   company name" through `search`, since a fund or an ETF has a name but no
   company behind it.
 
+- `screen` takes a field, a text value and `sort_by` of up to 80
+  characters, up from 64, so every field yfinance lists passes the schema.
+  The longest,
+  `altmanzscoreusingtheaveragestockinformationforaperiod.lasttwelvemonths`
+  with 70 characters, was refused before Yahoo saw it, although Yahoo
+  filters and sorts by it. A schema change: the four `maxLength` values of
+  the tool's input schema read 80, and a client that cached the definition
+  sees the new bound after it lists the tools again.
+
 ### Fixed
 
 - `previousClose` of `get_quote` and `get_quotes` is the close of the
