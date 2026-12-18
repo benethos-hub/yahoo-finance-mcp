@@ -216,7 +216,11 @@ exception to `settings.py` being the only module that does.
    order a client lists them in. After adding or changing a prompt, run
    `uv run python .github/publish/mcpb/sync_manifest.py`, which writes the
    manifest's `prompts` from the server, `tests/test_mcpb.py` fails until
-   it has.
+   it has. A new prompt, or a changed title, description (the docstring of
+   `render`) or argument, also changes the prompts' total in
+   `docs/TOOL-SIZES.md`: run `uv run python scripts/sync_tool_sizes.py`,
+   `tests/test_tool_sizes.py` fails until it has. A changed recipe text does
+   not, `prompts/list` carries no text.
 4. A prompt asks Yahoo nothing and writes no log line. One that takes
    personal data says so in README, CONCEPT §7a and SECURITY.md and keeps it
    out of every tool call, as `dividend_calendar.py` does with share counts.

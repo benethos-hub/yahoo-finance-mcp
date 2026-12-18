@@ -13,7 +13,9 @@ each conversation. The table counts each entry of `tools/list` as the
 server sends it, in characters of compact JSON: the name, the title, the
 description, the input and output schema and the hints. That is the number
 `scripts/sync_tool_sizes.py` writes and `tests/test_tool_sizes.py` holds, so a
-changed docstring needs the script run again.
+changed docstring, parameter or title needs the script run again, and so
+does a prompt with a new name, title, description or argument, for the
+prompts' total below the table.
 
 The tokens are an estimate, the characters divided by four, a rule of thumb
 for English text. They are no count by a model's tokenizer. A model counts
