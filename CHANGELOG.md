@@ -72,6 +72,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `asset_analysis` finds the diluted average shares of the last report
   again, which its check of the share count holds against the market cap.
   Under yfinance 1.8.0 the income statement had no such row.
+- `get_recommendations` answers an ETF, a fund or a coin with the error the
+  other equity-only tools give, which says the symbol is right and has no
+  analyst data. It sent the model to the search tool for a symbol that was
+  right, SPY, BTC-USD and VWCE.DE alike. Its description says so as well.
 
 ## [0.15.0] - 2026-12-17
 

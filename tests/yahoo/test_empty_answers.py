@@ -20,10 +20,14 @@ from benethos_yahoo_finance_mcp.settings import Settings
 from benethos_yahoo_finance_mcp.yahoo import tickers
 from fakes import FakeTicker
 
-# The seven equity-only tools, each with the fake that answers nothing. Their
+# The eight equity-only tools, each with the fake that answers nothing. Their
 # descriptions used to promise an empty answer for ETFs, funds and crypto.
 # get_financials sent SPY to the search tool until 2026-11-09, measured live.
 EQUITY_ONLY = [
+    (
+        "get_recommendations",
+        FakeTicker(recommendations=None, analyst_price_targets=None),
+    ),
     ("get_earnings", FakeTicker(earnings_dates=None, earnings_history=None)),
     (
         "get_estimates",

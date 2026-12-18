@@ -31,7 +31,8 @@ def get_recommendations(symbol: Symbol) -> dict[str, Any]:
     """Get analyst recommendation trends and price targets for a Yahoo symbol.
 
     Returns the buy/hold/sell trend over recent months plus current/high/low/
-    mean/median analyst price targets when available.
+    mean/median analyst price targets when available. Equity-only: an ETF,
+    fund or crypto symbol answers with an error that says so.
     """
     return yahoo.get_recommendations(symbol)
 
