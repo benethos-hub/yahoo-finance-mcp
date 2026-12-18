@@ -6,6 +6,16 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- Lock refresh: `platformdirs` 4.16.0 (was 4.15.1), under `yfinance`,
+  which asks it for the cache folder only. The release refuses a null
+  byte in the names it is given and fixes how duplicate and relative
+  folders from environment variables are handled, none of which
+  yfinance's one call reaches. The cache folder stays where it was. It
+  reaches the container image and the pinned Claude Desktop bundle. An
+  index installation resolves it on its own.
+
 ## [0.15.0] - 2026-12-17
 
 A minor release, because a tool schema changes: the `key` of
