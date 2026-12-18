@@ -19,12 +19,14 @@ moved file goes unnoticed. Checked here, without the network:
 The cache's defaults are written out twice, in the README and in CONCEPT
 §8a, and nothing in the code reads them back. Their TTL tables and the most
 entries the cache keeps are held to settings.py here. So are the bounds the
-tool table of CONCEPT §7 names, to the schemas the server sends.
+tool table of CONCEPT §7 names, to the schemas the server sends, and the
+number of tools and prompts the prose states, to what the server lists.
 """
 
 from __future__ import annotations
 
 import asyncio
+import functools
 import re
 import tomllib
 from pathlib import Path
@@ -301,3 +303,61 @@ def test_the_bounds_in_the_tool_table_are_the_schemas():
 @pytest.mark.parametrize("tool", ["get_sector", "get_industry", "get_market"])
 def test_the_tool_table_names_the_longest_key(tool):
     assert f"at most {yahoo.KEY_MAX} characters" in _tool_rows()[tool]
+
+
+_WORDS = {
+    word: n
+    for n, word in enumerate(
+        "one two three four five six seven eight nine ten eleven twelve".split(), 1
+    )
+}
+_NUMBER = r"(\d+|" + "|".join(_WORDS) + ")"
+
+
+@functools.cache
+def _server_counts() -> dict[str, int]:
+    server = build_server()
+    prompts = asyncio.run(server.list_prompts())
+
+    def text(prompt) -> str:
+        arguments = {a.name: "x" for a in prompt.arguments}
+        [message] = asyncio.run(server.get_prompt(prompt.name, arguments)).messages
+        return message.content.text
+
+    rules = "give no buy, sell or hold recommendation."
+    return {
+        "tools": len(asyncio.run(server.list_tools())),
+        "prompts": len(prompts),
+        "data recipes": sum(text(p).endswith(rules) for p in prompts),
+    }
+
+
+# A count the prose states, the place it stands and how often. A count of
+# the past, such as the tools a change once fixed, is no claim about today
+# and stays out.
+_COUNTS = [
+    ("README.md", r"{} read-only tools", "tools", 1),
+    ("README.md", r"{}(?: built-in)? prompts", "prompts", 2),
+    ("README.md", r"{} recipes come with", "prompts", 1),
+    ("docs/CONCEPT.md", r"the {} prompts", "prompts", 1),
+    ("docs/concept/prompts.md", r"{} prompts in `prompts/`", "prompts", 1),
+    ("docs/concept/prompts.md", r"{} data recipes", "data recipes", 1),
+    ("docs/concept/architecture.md", r"{} read-only tools", "tools", 1),
+    ("docs/concept/architecture.md", r"{} prompts", "prompts", 1),
+    ("docs/concept/tool-coverage.md", r"{} tools registered", "tools", 1),
+]
+
+
+@pytest.mark.parametrize(
+    ("path", "pattern", "what", "places"),
+    _COUNTS,
+    ids=[f"{path}:{pattern.format('n')}" for path, pattern, _, _ in _COUNTS],
+)
+def test_the_prose_counts_what_the_server_has(path, pattern, what, places):
+    text = (ROOT / path).read_text(encoding="utf-8")
+    regex = pattern.format(_NUMBER).replace(" ", r"\s+")
+    found = re.findall(regex, text, flags=re.IGNORECASE)
+    assert len(found) == places, (path, pattern, found)
+    for number in found:
+        count = int(number) if number.isdigit() else _WORDS[number.lower()]
+        assert count == _server_counts()[what], (path, number, what)

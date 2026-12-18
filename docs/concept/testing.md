@@ -34,7 +34,9 @@ Part of the [concept](../CONCEPT.md): section 10.
   changelog excepted (each link and anchor leads somewhere, a document in
   `docs/` is named in capitals, each part of the concept names its document
   and leads back, and the overview lists every part with its sections, each
-  number once), `test_server_json.py` on the MCP Registry
+  number once, the bounds in the tool table of §7 are the schemas', and
+  every count of tools and prompts the prose states is the server's),
+  `test_server_json.py` on the MCP Registry
   entry, `test_mcpb.py` on the Claude Desktop bundle,
   `test_publish_workflow.py` on the release workflow's wiring (which job
   calls which of the organisation's actions, with what, on which event and
