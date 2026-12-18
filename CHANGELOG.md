@@ -45,6 +45,22 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   yfinance's one call reaches. The cache folder stays where it was. It
   reaches the container image and the pinned Claude Desktop bundle. An
   index installation resolves it on its own.
+- Lock refresh: `starlette` 1.11.0 (was 1.10.0), under `mcp`, which
+  serves both HTTP transports through it. The release decodes the text of
+  a multipart form as UTF-8, sorts the `Allow` header of a 405 and turns
+  typed `memoryview` chunks of a streaming response into bytes. The
+  server takes no form and streams no `memoryview`, so its answers stay
+  as they were. `python-multipart` 0.0.37 (was 0.0.36), under `mcp`,
+  skips a preamble before the first boundary and refuses a bare LF in a
+  part header, on forms the server does not take. `protobuf` 7.37.1 (was
+  7.37.0), under `yfinance`, which needs it for its live price stream
+  only, and the server opens none. Its notes name no change for Python.
+  The three reach the container image and the pinned Claude Desktop
+  bundle. An index installation resolves them on its own.
+- typer 0.29.5 (was 0.29.4), which only `mcp[cli]` of the development
+  group pulls in, fixes the validation of `Annotated` parameters, nothing
+  the `mcp` command line uses here. It reaches nobody who installs the
+  project.
 - The container image is built with uv 0.14.0 (was 0.13.17), pinned by
   its index digest. The release marks many changes as breaking: a
   content-addressed cache, system certificates on macOS and Windows, the
