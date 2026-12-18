@@ -19,7 +19,8 @@ Part of the [concept](../CONCEPT.md): sections 5 and 6.
   once before every tool call, so each call asks Yahoo anew and the result
   cache stays the one place a repeat is saved. Within one call yfinance
   keeps what it fetched. A yahoo function called without the tool layer,
-  as `tests/smoke.py` does, keeps yfinance's behaviour.
+  as the sections of `tests/smoke.py` do, keeps yfinance's behaviour. Its
+  answer sizes go through the tool layer.
   requests-cache is **not** usable here — yfinance uses curl_cffi and rejects
   caching sessions — so the result cache operates on our normalized output,
   not on HTTP responses.
