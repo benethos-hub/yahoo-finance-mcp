@@ -50,6 +50,17 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `get_quote` that a price in pence goes with a market cap in pounds. The
   `asset_analysis` prompt drops the `get_company_info` call for a coin and
   divides a price in pence by 100 before it derives the share count.
+- yfinance 1.9.0 (was 1.8.0), with the window raised to `~=1.9.0`. It
+  reaches the container image, the pinned Claude Desktop bundle and an
+  installation from the index. The income statement of `get_financials`
+  has six rows more, annual and trailing, among them `Diluted EPS`,
+  `Basic EPS`, `Diluted Average Shares`, `Basic Average Shares` and
+  `Dividend Per Share`, which Yahoo had left empty under their old names
+  (AAPL 33 to 39 rows, MSFT 41 to 47, SAP.DE 46 to 52). Balance sheet
+  and cash flow stay as they were. `get_calendar` carries `Is Earnings
+  Date Estimate`, whether Yahoo has the next report date confirmed yet.
+  1.9.0 deprecates `fast_info` and warns on every use, and this server no
+  longer reads it, so no warning reaches the log.
 
 ### Fixed
 
@@ -58,6 +69,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   of instrument, 439.32 for MSFT where the close was 422.29.
 - `get_quotes` reports the failure when no symbol came back and at least
   one failed, rather than listing every symbol as not found.
+- `asset_analysis` finds the diluted average shares of the last report
+  again, which its check of the share count holds against the market cap.
+  Under yfinance 1.8.0 the income statement had no such row.
 
 ## [0.15.0] - 2026-12-17
 

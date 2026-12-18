@@ -57,8 +57,10 @@ dependencies = [
     "mcp~=2.3.0",
     # 1.8.0 reaches the ticker's news again, through the GraphQL route Yahoo's
     # site uses since it dropped the old one (ranaroussi/yfinance#3018), and
-    # stops tripping pandas 3.1's deprecation of `inplace` (#3020).
-    "yfinance~=1.8.0",
+    # stops tripping pandas 3.1's deprecation of `inplace` (#3020). 1.9.0
+    # deprecates `fast_info`, which this server no longer reads, and its
+    # income statement carries the per-share rows again.
+    "yfinance~=1.9.0",
     # Imported directly by formatting.py, so named here and not only reached
     # through yfinance.
     "pandas~=3.1.0",
