@@ -22,7 +22,11 @@ from yfinance.exceptions import YFException, YFRateLimitError
 
 import smoke
 from benethos_yahoo_finance_mcp import cache, yahoo
-from benethos_yahoo_finance_mcp.errors import RateLimitError, ToolError
+from benethos_yahoo_finance_mcp.errors import (
+    RateLimitError,
+    SymbolNotFoundError,
+    ToolError,
+)
 from benethos_yahoo_finance_mcp.settings import Settings
 from benethos_yahoo_finance_mcp.yahoo import tickers
 
@@ -136,6 +140,46 @@ def test_reachable_lets_any_other_failure_stand(exc):
     assert tickers.reachable(_Ticker(exc), "x") is None
 
 
+class _Session:
+    """yfinance's session on a ticker, answering or raising ``exc``."""
+
+    def __init__(self, exc=None):
+        self.exc = exc
+        self.asked = []
+
+    def get_raw_json(self, url, params=None):
+        self.asked.append((url, params))
+        if self.exc is not None:
+            raise self.exc
+        return {"quoteResponse": {"result": [], "error": None}}
+
+
+def _with_session(session):
+    ticker = _Ticker(info={"trailingPegRatio": None})
+    ticker._data = session
+    ticker.ticker = "AAPL"
+    return ticker
+
+
+def test_reachable_asks_the_quote_endpoint_not_info():
+    """info swallows an HTTP status, the quote endpoint raises it."""
+    session = _Session()
+    ticker = _with_session(session)
+    assert tickers.reachable(ticker, "x") is None
+    assert ticker.reads == 0
+    [(url, params)] = session.asked
+    assert url.endswith("/v7/finance/quote")
+    assert params["symbols"] == "AAPL"
+
+
+def test_reachable_names_an_http_status():
+    response = type("Response", (), {"status_code": 401})()
+    error = curl_errors.HTTPError("HTTP Error 401: ", response=response)
+    with pytest.raises(ToolError, match="Yahoo answered HTTP 401") as caught:
+        tickers.reachable(_with_session(_Session(error)), "Failed to load x")
+    assert not isinstance(caught.value, SymbolNotFoundError)
+
+
 class _OutagePage:
     """What Yahoo answers every request with while it is down: HTML, HTTP 200."""
 
@@ -241,3 +285,116 @@ def test_reachable_names_the_outage_page():
     ticker = _Ticker(json.JSONDecodeError("Expecting value", "<html>", 0))
     with pytest.raises(ToolError, match="instead of data"):
         tickers.reachable(ticker, "Failed to load x")
+
+
+class _Status:
+    """An answer with an HTTP status and Yahoo's JSON error body."""
+
+    headers: dict[str, str] = {}
+
+    def __init__(self, url, status, body):
+        self.url = url
+        self.status_code = status
+        self.text = json.dumps(body)
+        self.content = self.text.encode()
+
+    def json(self):
+        return json.loads(self.text)
+
+    def raise_for_status(self):
+        if self.status_code >= 400:
+            raise curl_errors.HTTPError(
+                f"HTTP Error {self.status_code}: ", response=self
+            )
+
+
+def _error(code):
+    return {"finance": {"result": None, "error": {"code": code, "description": code}}}
+
+
+def _refused_crumb(url):
+    """The quote endpoints refuse the crumb, the others answer with nothing."""
+    if "/v7/finance/quote" in url or "quoteSummary" in url:
+        return _Status(url, 401, _error("Unauthorized"))
+    if "timeseries" in url:
+        return _Status(url, 200, {"timeseries": {"result": [], "error": None}})
+    return _Status(url, 200, {"chart": {"result": None, "error": None}})
+
+
+def _unavailable(url):
+    return _Status(url, 503, _error("Service Unavailable"))
+
+
+def _unknown_symbol(url):
+    """What Yahoo answers a symbol it does not know, measured 2026-12-18."""
+    if "/v7/finance/quote" in url:
+        return _Status(url, 200, {"quoteResponse": {"result": [], "error": None}})
+    if "timeseries" in url:
+        return _Status(url, 200, {"timeseries": {"result": [], "error": None}})
+    not_found = {"code": "Not Found", "description": "No data found"}
+    if "quoteSummary" in url:
+        body = {"quoteSummary": {"result": None, "error": not_found}}
+        return _Status(url, 404, body)
+    return _Status(url, 404, {"chart": {"result": None, "error": not_found}})
+
+
+@pytest.fixture
+def yahoo_status(tmp_path, monkeypatch):
+    """``serve(answer)``: every request gets ``answer(url)``, caches in tmp_path."""
+    old = yf_cache._TzDBManager.get_location()
+    yf_cache.set_cache_location(str(tmp_path / "yfinance"))
+
+    def install(answer):
+        monkeypatch.setattr(
+            yf_data.YfData,
+            "_make_request",
+            lambda self, url, *args, **kwargs: answer(url),
+        )
+        monkeypatch.setattr(
+            yf_data.YfData,
+            "_get_cookie_and_crumb",
+            lambda self, *a, **k: (None, "basic"),
+        )
+
+    yf_data.YfData.cache_get.cache_clear()
+    yield install
+    yf_data.YfData.cache_get.cache_clear()
+    yf_cache.set_cache_location(old)
+
+
+# get_shares is left out: its series needs a body this fake does not shape,
+# and it fails on that before any status counts.
+STATUS_CALLS = [(call, args) for call, args in PAGE_CALLS if call != "get_shares"]
+
+
+@pytest.mark.parametrize(
+    "answer", [_refused_crumb, _unavailable], ids=["crumb refused", "unavailable"]
+)
+@pytest.mark.parametrize(
+    ("call", "args"), STATUS_CALLS, ids=[c for c, _ in STATUS_CALLS]
+)
+def test_an_error_status_is_no_unknown_symbol(yahoo_status, call, args, answer):
+    """yfinance swallows an HTTP status at its quote endpoints, and the empty
+    answer read as an unknown symbol or as a stock without such data."""
+    yahoo_status(answer)
+    with pytest.raises(ToolError) as caught:
+        getattr(yahoo, call)(*args)
+    assert not isinstance(caught.value, SymbolNotFoundError)
+
+
+@pytest.mark.parametrize(
+    ("call", "args"),
+    [(call, args) for call, args in STATUS_CALLS if call != "get_quotes"],
+    ids=[c for c, _ in STATUS_CALLS if c != "get_quotes"],
+)
+def test_an_unknown_symbol_stays_one(yahoo_status, call, args):
+    yahoo_status(_unknown_symbol)
+    with pytest.raises(SymbolNotFoundError):
+        getattr(yahoo, call)("ZZZZNOTREAL")
+
+
+def test_unknown_symbols_in_a_batch_stay_not_found(yahoo_status):
+    yahoo_status(_unknown_symbol)
+    out = yahoo.get_quotes(["ZZZZNOTREAL", "ZZZZNOTREAL2"])
+    assert out["count"] == 0
+    assert out["not_found"] == ["ZZZZNOTREAL", "ZZZZNOTREAL2"]

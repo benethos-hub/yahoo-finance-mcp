@@ -82,6 +82,7 @@ def get_quote(symbol: str) -> dict[str, Any]:
 
     quote = _quote_row(symbol, info, _QUOTE_FIELDS)
     if quote is None:
+        tickers.reachable(ticker, message)
         raise SymbolNotFoundError(symbol)
 
     with tickers.upstream(message):
@@ -174,6 +175,7 @@ def get_quotes(symbols: list[str], *, limit: int = QUOTES_MAX) -> dict[str, Any]
     quotes: list[dict[str, Any]] = []
     not_found: list[str] = []
     failed: Exception | None = None
+    probed = False
     for sym in cleaned:
         try:
             ticker = tickers.get_ticker(sym)
@@ -206,6 +208,11 @@ def get_quotes(symbols: list[str], *, limit: int = QUOTES_MAX) -> dict[str, Any]
 
         row = _quote_row(sym, info, _QUOTES_FIELDS)
         if row is None:
+            # One look per call tells an outage from unknown symbols, so 50
+            # of them cost one request more, not 50.
+            if not probed:
+                probed = True
+                tickers.reachable(ticker, f"Failed to load quote for {sym!r}")
             not_found.append(sym)
         else:
             quotes.append(row)

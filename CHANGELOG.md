@@ -179,6 +179,15 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   statement figures are in `financialCurrency` of `get_company_info`, and
   both texts now say so.
 
+- An HTTP error status from Yahoo, such as a refused session key (401) or
+  503, no longer reads as an unknown symbol or as an instrument without
+  such data. yfinance swallows the status at its quote endpoints, and 13
+  of the 18 tools that take a symbol answered "no data found" or "single
+  stocks only" for a correct symbol. Every empty answer now asks Yahoo's
+  quote endpoint once more before it stands, which raises the status, and
+  the error names it ("Yahoo answered HTTP 401."). It costs one request on
+  an empty answer, and one per `get_quotes` call.
+
 ## [0.15.0] - 2026-12-17
 
 A minor release, because a tool schema changes: the `key` of

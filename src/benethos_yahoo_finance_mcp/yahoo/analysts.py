@@ -36,6 +36,7 @@ def get_recommendations(symbol: str) -> dict[str, Any]:
         recs = recs.set_index("period")
     trend = dataframe_to_records(recs, max_rows=_PERIOD_ROWS, index_name="period")
     if not trend and not targets:
+        tickers.reachable(ticker, f"Failed to load recommendations for {symbol!r}")
         raise SymbolNotFoundError(symbol, reason=tickers.EQUITY_ONLY_REASON)
 
     return {
@@ -100,6 +101,7 @@ def get_earnings(
     )
     history_rows = dataframe_to_records(history, max_rows=limit, index_name="quarter")
     if not dates_rows and not history_rows:
+        tickers.reachable(ticker, f"Failed to load earnings for {symbol!r}")
         raise SymbolNotFoundError(symbol, reason=tickers.EQUITY_ONLY_REASON)
 
     return {
@@ -145,6 +147,7 @@ def get_estimates(symbol: str, *, methodology: str | None = None) -> dict[str, A
         out[key] = rows
 
     if not have_data:
+        tickers.reachable(ticker, f"Failed to load estimates for {symbol!r}")
         raise SymbolNotFoundError(symbol, reason=tickers.EQUITY_ONLY_REASON)
     return out
 
@@ -171,6 +174,7 @@ def get_upgrades_downgrades(symbol: str, *, limit: int = 50) -> dict[str, Any]:
         df = df.sort_index(ascending=False)
     rows = dataframe_to_records(df, max_rows=limit, index_name="date", head=True)
     if not rows:
+        tickers.reachable(ticker, f"Failed to load upgrades/downgrades for {symbol!r}")
         raise SymbolNotFoundError(symbol, reason=tickers.EQUITY_ONLY_REASON)
 
     return {"symbol": tickers.normalize(symbol), "changes": rows}

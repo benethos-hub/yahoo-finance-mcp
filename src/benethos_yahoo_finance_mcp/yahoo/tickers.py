@@ -230,33 +230,53 @@ def upstream(
     answered(True)
 
 
+# The endpoint reachable() asks. It raises on an HTTP error status, where
+# Ticker.info swallows one, and answers an unknown symbol with HTTP 200 and an
+# empty result: measured for AAPL, VOD.L, ^GSPC, EURUSD=X, BTC-USD, M&M.NS and
+# an invented symbol on 2026-12-18.
+_PROBE_URL = "https://query1.finance.yahoo.com/v7/finance/quote"
+
+
 def reachable(ticker: yf.Ticker, message: str) -> None:
     """Raise the error of an unreachable Yahoo, for a result that came back empty.
 
-    yfinance answers a failed request with nothing in its price history, the
-    dividends and splits drawn from it, the share counts and the financial
-    statements. An outage then reads as an unknown symbol, or as a stock
-    that never paid. Its ``raise_errors`` switch for the history is
-    deprecated, and the replacement, ``hide_exceptions``, holds for every
-    call at once. So an empty result asks once more, through
-    ``Ticker.info``. It asks Yahoo and raises the error of an outage: a
-    network error, a rate limit, or the ``JSONDecodeError`` of the page
-    Yahoo serves while it is down, see :data:`OUTAGE_ERRORS`. An unknown
-    symbol raises nothing there and gets an almost empty dict. Measured
-    with yfinance 1.8.0 and 1.9.0, 2026-12-18.
+    yfinance answers a failed request with nothing: an empty price history,
+    no dividends, shares or statements, and an ``info`` like that of an
+    unknown symbol, since with ``hide_exceptions``, its default, it catches
+    an HTTP error status at the quote endpoints and the network errors of
+    several others. An outage or a refused crumb then reads as an unknown
+    symbol, a stock that never paid, or an ETF without single-stock data.
+    So every empty result asks once more, through Yahoo's quote endpoint
+    with yfinance's own session, see ``_PROBE_URL``. That raises the error
+    of an outage: a network error, an HTTP status, a rate limit, or the
+    ``JSONDecodeError`` of the page Yahoo serves while it is down, see
+    :data:`OUTAGE_ERRORS`. An unknown symbol raises nothing there.
 
-    yfinance keeps ``info`` on the ticker once read, so a ticker that read
-    it before proves nothing here. None of the callers reads it first.
-
-    It costs up to three requests, on an empty result only. Anything but an
-    outage or a rate limit leaves the empty result standing.
+    It costs one request, on an empty result only. A ticker without
+    yfinance's session, as in tests, is asked through ``Ticker.info``
+    instead. Anything but an outage or a rate limit leaves the empty result
+    standing.
     """
     try:
-        _ = ticker.info
+        _probe(ticker)
     except (YFRateLimitError, *OUTAGE_ERRORS) as exc:
         raise wrap_upstream(exc, message) from exc
     except Exception:  # noqa: BLE001 - any other failure is no outage, and the empty result stands
         return
+
+
+def _probe(ticker: yf.Ticker) -> None:
+    """One request to Yahoo for ``ticker`` that raises when Yahoo is down.
+
+    yfinance's session is semi-internal, so a release that moves it falls
+    back to ``Ticker.info``, which raises for a network error and the
+    outage page but not for an HTTP status.
+    """
+    get_raw_json = getattr(getattr(ticker, "_data", None), "get_raw_json", None)
+    if get_raw_json is None:
+        _ = ticker.info
+        return
+    get_raw_json(_PROBE_URL, params={"symbols": ticker.ticker, "formatted": "false"})
 
 
 _DATE_SHAPE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")

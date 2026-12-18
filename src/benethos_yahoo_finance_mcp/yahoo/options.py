@@ -43,6 +43,7 @@ def get_options(
         expirations = list(ticker.options or ())
 
     if not expirations:
+        tickers.reachable(ticker, f"Failed to load options for {symbol!r}")
         raise SymbolNotFoundError(symbol, reason=_NO_OPTIONS_REASON)
 
     if not expiration:

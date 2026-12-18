@@ -79,6 +79,7 @@ def get_company_info(symbol: str) -> dict[str, Any]:
         info = ticker.info or {}
 
     if not info or (info.get("quoteType") is None and info.get("shortName") is None):
+        tickers.reachable(ticker, f"Failed to load company info for {symbol!r}")
         raise SymbolNotFoundError(symbol)
 
     profile: dict[str, Any] = {"symbol": tickers.normalize(symbol)}
@@ -169,6 +170,7 @@ def get_dividends(symbol: str, *, limit: int = MAX_ROWS) -> dict[str, Any]:
     # instrument that never paid or split, BRK-B or BTC-USD, yields empty
     # series. Only the first is an error. Probed live 2026-09-25.
     if dividends is None and splits is None:
+        tickers.reachable(ticker, f"Failed to load dividends for {symbol!r}")
         raise SymbolNotFoundError(symbol)
     # Two empty series are also what an outage leaves, see tickers.reachable.
     if (dividends is None or dividends.empty) and (splits is None or splits.empty):
@@ -296,6 +298,7 @@ def get_calendar(symbol: str) -> dict[str, Any]:
         cal = ticker.calendar
 
     if not cal:
+        tickers.reachable(ticker, f"Failed to load calendar for {symbol!r}")
         raise SymbolNotFoundError(symbol, reason=tickers.EQUITY_ONLY_REASON)
 
     return {"symbol": tickers.normalize(symbol), "calendar": to_jsonable(cal)}

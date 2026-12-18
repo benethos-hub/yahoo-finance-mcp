@@ -61,8 +61,10 @@ them.
   against −4.4), and its `52WeekChange` is a percentage for an index and a
   fraction for a share. The trade-off: every quote now rests on Yahoo's
   endpoints that need a session key (crumb), where the price fields came
-  from the chart endpoint without one before. When that path fails, the
-  quote fails whole rather than in part. yfinance leaves no choice.
+  from the chart endpoint without one before. When that path fails, yfinance
+  answers as for an unknown symbol, and the second look of
+  `tickers.reachable` at the same endpoint turns that into the status Yahoo
+  answered with (§9).
 - **Dividend pay dates:** `calendar` gives a German stock's `Ex-Dividend
   Date` but no `Dividend Date`, SAP.DE and ALV.DE alike (measured
   2026-11-11), so `dividend_calendar` estimates their pay dates at the
