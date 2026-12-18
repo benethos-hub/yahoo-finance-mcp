@@ -50,6 +50,7 @@ from .ownership import (
 )
 from .quotes import (
     INTERVALS,
+    PERIOD_YEARS_MAX,
     PERIODS,
     QUERY_MAX,
     QUOTES_MAX,
@@ -84,6 +85,7 @@ __all__ = [
     "MARKET_KEYS",
     "NEWS_MAX",
     "OFFSET_MAX",
+    "PERIOD_YEARS_MAX",
     "PERIODS",
     "QUERY_MAX",
     "QUOTES_MAX",

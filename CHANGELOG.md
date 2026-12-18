@@ -181,7 +181,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `get_history` refuses a `period` longer than 100 years with the usual
   "Invalid period" error, which now names that bound and `max`. `9999y`
   ended in "unexpected ValueError" inside yfinance, and a count beyond that
-  came back empty and read as an unknown symbol.
+  came back empty and read as an unknown symbol. The description of
+  `period` names the bound as well, so a model learns it before the call.
 
 - Johannesburg (ZAc), Tel Aviv (ILA) and Kuwait (KWF) quote in a subunit
   as London does in pence, and the texts named GBp alone. The description

@@ -243,7 +243,13 @@ _PERIOD_SHAPE = re.compile(r"[1-9][0-9]*(d|wk|mo|y)")
 # 1000y, 40000d, 1200mo and 5000wk alike with its whole history, while 9999y
 # failed inside yfinance (a start year below 1) and 99999999999y came back
 # empty, which read as an unknown symbol. "max" covers anything longer.
-_PERIOD_LONGEST = {"d": 36500, "wk": 5200, "mo": 1200, "y": 100}
+PERIOD_YEARS_MAX = 100
+_PERIOD_LONGEST = {
+    "d": 365 * PERIOD_YEARS_MAX,
+    "wk": 52 * PERIOD_YEARS_MAX,
+    "mo": 12 * PERIOD_YEARS_MAX,
+    "y": PERIOD_YEARS_MAX,
+}
 
 # The bar sizes Yahoo serves, a fixed set unlike the periods: 3h, 2d, 2wk and
 # 10m came back empty on 2026-09-30, while 4h, missing from yfinance's own
@@ -316,8 +322,8 @@ def get_history(
         ):
             raise ToolError(
                 f"Invalid period {period!r}, expected one of {', '.join(PERIODS)}, "
-                "or a count of d, wk, mo or y such as 7mo, at most 100 years, "
-                "or max for the whole history."
+                "or a count of d, wk, mo or y such as 7mo, "
+                f"at most {PERIOD_YEARS_MAX} years, or max for the whole history."
             )
 
     ticker = tickers.get_ticker(symbol)

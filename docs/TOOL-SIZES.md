@@ -29,7 +29,7 @@ it, so the estimate gives the order of size and not the bill.
 | `search` | 287 | 882 | 220 |
 | `get_quote` | 727 | 1,144 | 286 |
 | `get_quotes` | 558 | 1,019 | 255 |
-| `get_history` | 658 | 1,792 | 448 |
+| `get_history` | 658 | 1,814 | 454 |
 | `get_company_info` | 591 | 1,023 | 256 |
 | `get_financials` | 546 | 1,310 | 328 |
 | `get_dividends` | 524 | 957 | 239 |
@@ -50,7 +50,7 @@ it, so the estimate gives the order of size and not the bill.
 | `get_market` | 501 | 1,016 | 254 |
 | `screen` | 1,633 | 3,092 | 773 |
 | `server_status` | 358 | 713 | 178 |
-| **24 tools** | 12,093 | **27,488** | **6,872** |
+| **24 tools** | 12,093 | **27,510** | **6,878** |
 
 The 7 prompts add 2,504 characters in `prompts/list`.
 

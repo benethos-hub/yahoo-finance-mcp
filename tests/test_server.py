@@ -256,6 +256,12 @@ def test_a_browse_key_has_a_length_bound(server, tool):
     assert listed.input_schema["properties"]["key"]["maxLength"] == yahoo.KEY_MAX
 
 
+def test_the_period_names_its_longest_count(server):
+    [listed] = [t for t in _list_tools(server) if t.name == "get_history"]
+    description = listed.input_schema["properties"]["period"]["description"]
+    assert f"at most {yahoo.PERIOD_YEARS_MAX} years" in description
+
+
 def _max_lengths(node) -> list[int]:
     if isinstance(node, dict):
         own = [node["maxLength"]] if "maxLength" in node else []
