@@ -25,15 +25,15 @@ it, so the estimate gives the order of size and not the bill.
 | Tool | Description | Definition | Tokens, estimated |
 |------|------------:|-----------:|------------------:|
 | `search` | 287 | 882 | 220 |
-| `get_quote` | 635 | 1,051 | 263 |
-| `get_quotes` | 446 | 906 | 226 |
+| `get_quote` | 727 | 1,144 | 286 |
+| `get_quotes` | 558 | 1,019 | 255 |
 | `get_history` | 658 | 1,792 | 448 |
 | `get_company_info` | 591 | 1,023 | 256 |
 | `get_financials` | 546 | 1,310 | 328 |
 | `get_dividends` | 524 | 957 | 239 |
 | `get_news` | 403 | 933 | 233 |
 | `get_calendar` | 489 | 920 | 230 |
-| `get_shares` | 249 | 1,126 | 282 |
+| `get_shares` | 335 | 1,213 | 303 |
 | `get_recommendations` | 500 | 942 | 236 |
 | `get_earnings` | 612 | 1,610 | 402 |
 | `get_estimates` | 445 | 1,327 | 332 |
@@ -48,7 +48,7 @@ it, so the estimate gives the order of size and not the bill.
 | `get_market` | 501 | 1,016 | 254 |
 | `screen` | 1,633 | 3,092 | 773 |
 | `server_status` | 358 | 713 | 178 |
-| **24 tools** | 11,803 | **27,195** | **6,799** |
+| **24 tools** | 12,093 | **27,488** | **6,872** |
 
 The 7 prompts add 2,504 characters in `prompts/list`.
 

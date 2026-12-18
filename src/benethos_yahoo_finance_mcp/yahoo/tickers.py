@@ -193,6 +193,7 @@ def upstream(
     *,
     not_found: tuple[type[Exception], ...] = (),
     not_found_status: int | None = None,
+    not_found_reason: str | None = None,
     symbol: str = "",
 ) -> Iterator[None]:
     """Run a block of yfinance calls, normalising whatever it raises.
@@ -204,6 +205,9 @@ def upstream(
     a ``SymbolNotFoundError``, except a rate limit, which keeps its own.
     ``not_found_status`` does the same for one HTTP status of a route that
     answers an unknown symbol with it. Every other status stays an error.
+    ``not_found_reason`` says why such a symbol has no data, and goes with
+    the ``not_found`` exceptions only. A status names an unknown symbol, for
+    which the advice to look it up is right.
 
     A block that ran through, or ended in ``not_found``, reached Yahoo.
 
@@ -216,12 +220,12 @@ def upstream(
         yield
     except Exception as exc:  # noqa: BLE001 - normalize upstream errors
         status = _http_status(exc)
-        missing = isinstance(exc, not_found) or (
-            status is not None and status == not_found_status
-        )
+        no_such_data = isinstance(exc, not_found)
+        missing = no_such_data or (status is not None and status == not_found_status)
         if missing and not isinstance(exc, YFRateLimitError):
             answered(True)
-            raise SymbolNotFoundError(symbol) from exc
+            reason = not_found_reason if no_such_data else None
+            raise SymbolNotFoundError(symbol, reason=reason) from exc
         raise wrap_upstream(exc, message) from exc
     answered(True)
 

@@ -41,8 +41,8 @@ the range of targets, when mean and median lie far apart, and when the ratings \
 in `recommendation_trend` are unanimous.
 - Share count. The market cap divided by the last price gives the share count \
 the price data assumes, the same count `get_shares` reports last. A price in \
-pence (GBp) goes with a market cap in pounds, so divide the price by 100 \
-first. Hold it \
+a subunit goes with a market cap in the main unit, so divide a price in GBp, \
+ZAc or ILA by 100 and one in KWF by 1000 first. Hold it \
 against the diluted average shares of the last fiscal year in the income \
 statement, which come from the report. A year of buybacks or issues moves \
 them a few percent apart. When they differ by more than ten percent, name \

@@ -19,7 +19,10 @@ Part of the [concept](../CONCEPT.md): section 9.
   `tickers.upstream(message)` context manager, which does exactly that. Its
   `not_found=` names the exceptions that mean the symbol simply has no such
   data, yfinance's `YFDataException` for the fund data of a stock say, and
-  those become a `SymbolNotFoundError` instead, a rate limit excepted. The
+  those become a `SymbolNotFoundError` instead, a rate limit excepted.
+  `not_found_reason=` gives such an error its reason in place of the advice
+  to look the symbol up, as `get_fund_data` does for a stock, while the 404
+  its route answers an unknown symbol with keeps the advice. The
   `Ticker` constructor is
   covered as well: an ISIN-shaped string Yahoo cannot resolve raises there
   and becomes a `SymbolNotFoundError`, and in `get_quotes` such a symbol is
@@ -28,7 +31,8 @@ Part of the [concept](../CONCEPT.md): section 9.
   because no rows reads as an unknown symbol. That covers `statement` and
   `freq` of `get_financials`, the sector, industry and market keys, and the
   arguments of `get_history`: `interval` from a fixed set, `period` listed or
-  shaped as a count of d, wk, mo or y (Yahoo serves `7mo` and `3y` too), and
+  shaped as a count of d, wk, mo or y (Yahoo serves `7mo` and `3y` too) of at
+  most 100 years, past which yfinance fails or Yahoo answers empty, and
   `start`/`end` as real dates written `YYYY-MM-DD`, with `end` after `start`
   and `start` not after today.
   yfinance's `end` is exclusive, so the same day twice is no day at all, and

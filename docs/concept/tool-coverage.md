@@ -24,7 +24,10 @@ them.
   `institutional_holders`, `mutualfund_holders`, `insider_purchases`,
   `insider_roster_holders`, `insider_transactions`, `sec_filings`, `calendar`,
   `ttm_income_stmt`, `ttm_cashflow`, `valuation`, `get_shares_full`, and
-  `income_stmt`, empty for SPY and EUNL.DE as well (measured 2026-11-09). The
+  `income_stmt`, empty for SPY and EUNL.DE as well (measured 2026-11-09).
+  `get_shares_full` was measured again on 2026-12-18, empty for SPY,
+  VWCE.DE, VFIAX, BTC-USD and ^GSPC, so `get_shares` answers them with that
+  reason too. The
   four EPS tables among them (`earnings_estimate`, `eps_trend`,
   `eps_revisions`, `earnings_history`) are read through their `get_*`
   methods, which take a `methodology` since yfinance 1.8.0, GAAP or
@@ -46,7 +49,9 @@ them.
   five of eight kinds of instrument (measured 2026-12-18). `info` gives the
   previous session's close, Yahoo's own 50- and 200-day averages (up to
   about one percent from what yfinance computed), a market cap for a coin
-  as well, and for a price in pence (GBp) a market cap in pounds. A mutual
+  as well, and for a price in a subunit a market cap in the main unit. GBp,
+  ZAc and ILA are hundredths of GBP, ZAR and ILS, and KWF thousandths of
+  KWD (VOD.L, NPN.JO, TEVA.TA and NBK.KW, measured 2026-12-18). A mutual
   fund has no open, day high, day low or volume there, and an index or a
   currency pair no market cap. `yearChange` is the one figure the server
   computes: the last price against the first close of a year of unadjusted

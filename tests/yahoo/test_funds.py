@@ -157,16 +157,19 @@ def test_get_fund_data_without_operations_still_answers(patch_ticker):
 
 
 def test_get_fund_data_non_fund_raises_not_found(patch_ticker):
+    """A stock has no fund data, and its symbol was right: no search advice."""
     patch_ticker(FakeTicker(funds_data=YFDataException("No Fund data found.")))
-    with pytest.raises(SymbolNotFoundError):
+    with pytest.raises(SymbolNotFoundError) as info:
         yahoo.get_fund_data("aapl")
+    assert funds.FUND_ONLY_REASON in str(info.value)
+    assert "to look it up" not in str(info.value)
 
 
 def test_get_fund_data_unknown_symbol_raises_not_found(patch_ticker):
     """The fund route answers an unknown symbol with a 404, and it reached Yahoo."""
     error = HTTPError("HTTP Error 404: ", response=SimpleNamespace(status_code=404))
     patch_ticker(FakeTicker(funds_data=error))
-    with pytest.raises(SymbolNotFoundError):
+    with pytest.raises(SymbolNotFoundError, match="Use the 'search' tool"):
         yahoo.get_fund_data("NOSUCHFUND")
     assert tickers.last_answer() == (True, 0, False)
 
@@ -193,7 +196,7 @@ def test_get_fund_data_with_nothing_in_it_raises_not_found(patch_ticker):
         fund_operations=None,
     )
     patch_ticker(FakeTicker(funds_data=hollow, info={"totalAssets": 1.0}))
-    with pytest.raises(SymbolNotFoundError):
+    with pytest.raises(SymbolNotFoundError, match="funds and ETFs only"):
         yahoo.get_fund_data("SPY")
 
 

@@ -148,9 +148,11 @@ QUOTES_MAX = 50
 def get_quotes(symbols: list[str], *, limit: int = QUOTES_MAX) -> dict[str, Any]:
     """Return compact current quotes for several symbols at once.
 
-    Each symbol is looked up individually; symbols that return no data are
-    reported under ``not_found`` instead of failing the whole call. When no
-    quote came and at least one symbol failed, the call reports that failure.
+    Each symbol is looked up individually, and symbols that return no data
+    are reported under ``not_found`` instead of failing the whole call. When
+    no quote came and at least one symbol failed, the call reports that
+    failure. A rate limit or an outage at any symbol ends the whole call,
+    since every further symbol would end the same way.
     """
     if not symbols:
         raise ToolError("At least one symbol is required.")
@@ -177,10 +179,16 @@ def get_quotes(symbols: list[str], *, limit: int = QUOTES_MAX) -> dict[str, Any]
             ticker = tickers.get_ticker(sym)
         except RateLimitError:
             raise  # every further symbol would hit it too
-        except ToolError:
-            # An ISIN-shaped symbol Yahoo cannot resolve fails already here,
-            # and so does a lookup that failed another way. One symbol does
-            # not cost the batch, which the description promises.
+        except SymbolNotFoundError:
+            # An ISIN-shaped symbol Yahoo cannot resolve fails already here.
+            # One symbol does not cost the batch, which the description
+            # promises.
+            not_found.append(sym)
+            continue
+        except ToolError as exc:
+            if isinstance(exc.__cause__, tickers.OUTAGE_ERRORS):
+                raise  # every further symbol would end the same way
+            failed = failed or exc
             not_found.append(sym)
             continue
         try:
@@ -205,6 +213,8 @@ def get_quotes(symbols: list[str], *, limit: int = QUOTES_MAX) -> dict[str, Any]
     # No quote at all while a symbol failed: "none found" would mislead, the
     # failure is the answer.
     if not quotes and failed is not None:
+        if isinstance(failed, ToolError):
+            raise failed
         raise tickers.wrap_upstream(failed, "Failed to load quotes") from failed
 
     return {
@@ -221,6 +231,12 @@ def get_quotes(symbols: list[str], *, limit: int = QUOTES_MAX) -> dict[str, Any]
 # yfinance exports no constant for either set.
 PERIODS = ("1d", "5d", "1mo", "3mo", "6mo", "1y", "2y", "5y", "10y", "ytd", "max")
 _PERIOD_SHAPE = re.compile(r"[1-9][0-9]*(d|wk|mo|y)")
+
+# The longest count of each unit, 100 years. On 2026-12-18 AAPL answered 100y,
+# 1000y, 40000d, 1200mo and 5000wk alike with its whole history, while 9999y
+# failed inside yfinance (a start year below 1) and 99999999999y came back
+# empty, which read as an unknown symbol. "max" covers anything longer.
+_PERIOD_LONGEST = {"d": 36500, "wk": 5200, "mo": 1200, "y": 100}
 
 # The bar sizes Yahoo serves, a fixed set unlike the periods: 3h, 2d, 2wk and
 # 10m came back empty on 2026-09-30, while 4h, missing from yfinance's own
@@ -286,10 +302,15 @@ def get_history(
     else:
         end = None
         period = (period or "").strip().lower()
-        if period not in PERIODS and not _PERIOD_SHAPE.fullmatch(period):
+        shape = _PERIOD_SHAPE.fullmatch(period)
+        if period not in PERIODS and (
+            shape is None
+            or int(period[: shape.start(1)]) > _PERIOD_LONGEST[shape.group(1)]
+        ):
             raise ToolError(
                 f"Invalid period {period!r}, expected one of {', '.join(PERIODS)}, "
-                "or a count of d, wk, mo or y such as 7mo."
+                "or a count of d, wk, mo or y such as 7mo, at most 100 years, "
+                "or max for the whole history."
             )
 
     ticker = tickers.get_ticker(symbol)

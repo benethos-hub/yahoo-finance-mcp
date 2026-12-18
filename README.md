@@ -198,8 +198,9 @@ the tools. Replace the bracketed placeholders with concrete values.
 
 Seven recipes come with the server. Pick one in the client and fill in its
 arguments, and the model calls the right tools in the right order and minds the
-traps of the data on the way: currencies that are never converted, a London
-price in pence or in pounds by its currency, an ETF that has no balance sheet.
+traps of the data on the way: currencies that are never converted, a price
+in pence, cents, agorot or fils by its currency, an ETF that has no balance
+sheet.
 Each one gathers and reports data and gives no recommendation.
 
 | Prompt | Asks for | What you get |
@@ -269,7 +270,7 @@ annotation `readOnlyHint`. Every tool that asks Yahoo also carries
 honours them may run the tools without asking for confirmation each time.
 Each tool also has a short title, such as "Stock screener", that a client may
 show in place of its name.
-The 24 tool definitions come to 27,195 characters, about 6,799 tokens by a simple
+The 24 tool definitions come to 27,488 characters, about 6,872 tokens by a simple
 estimate, and a client loads them in every session.
 [Tool sizes](https://github.com/benethos-hub/yahoo-finance-mcp/blob/main/docs/TOOL-SIZES.md#what-a-tool-costs) lists them by tool.
 

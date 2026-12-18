@@ -28,6 +28,14 @@ _FRACTION_FIELDS = (
 # The most top holdings get_fund_data returns.
 HOLDINGS_MAX = 100
 
+# Yahoo keeps fund data for funds and ETFs only. A stock such as AAPL or a
+# coin such as BTC-USD answers with none, live on 2026-12-18, and the default
+# "look the symbol up" would send the caller after a ticker that was right.
+FUND_ONLY_REASON = (
+    "Yahoo carries fund data for funds and ETFs only, so a stock, index, "
+    "currency or crypto is expected to have none."
+)
+
 
 def _number(value: Any) -> float | None:
     """``value`` as a float, ``None`` for a missing or non-finite value."""
@@ -102,6 +110,7 @@ def get_fund_data(symbol: str, *, limit: int = 25) -> dict[str, Any]:
         f"Failed to load fund data for {symbol!r}",
         not_found=(YFDataException,),
         not_found_status=404,
+        not_found_reason=FUND_ONLY_REASON,
         symbol=symbol,
     ):
         fd = ticker.funds_data
@@ -125,7 +134,7 @@ def get_fund_data(symbol: str, *, limit: int = 25) -> dict[str, Any]:
         and sector_weightings is None
         and not holdings_rows
     ):
-        raise SymbolNotFoundError(symbol)
+        raise SymbolNotFoundError(symbol, reason=FUND_ONLY_REASON)
     return {
         "symbol": tickers.normalize(symbol),
         "description": description,

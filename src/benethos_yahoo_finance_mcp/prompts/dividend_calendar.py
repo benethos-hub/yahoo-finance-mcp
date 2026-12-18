@@ -83,7 +83,8 @@ show what was paid, at today's share count. From the current month on, and \
 for a coming year throughout, the forecast applies.
 - Currency. Amount per share times the shares in the distribution currency, \
 converted at today's rate. EURUSD=X is US dollars per euro, so a dollar amount \
-is divided by it. An amount in GBp is in pence, divide it by 100 first. \
+is divided by it. An amount in GBp, ZAc or ILA is in hundredths, divide it \
+by 100 first, and one in KWF by 1000. \
 Without a rate the amount stays in its own currency and out of the total. \
 Round each payment to cents and add up the rounded payments.
 - Gross. Every amount is before tax, nothing is deducted or estimated.

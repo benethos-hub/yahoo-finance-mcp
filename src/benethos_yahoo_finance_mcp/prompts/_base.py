@@ -32,9 +32,11 @@ RESOLVE = (
 
 # Closes every data recipe, so each one minds the same traps of the data.
 RULES = (
-    "Every price and figure is in the instrument's own currency and is never "
-    "converted. A price with the currency GBp is in pence, as for most London "
-    "shares, and GBP is pounds. The data comes "
+    "Every price is in the instrument's own currency and is never converted, "
+    "and statement figures are in `financialCurrency` of `get_company_info`. "
+    "A price in GBp, ZAc or ILA is in hundredths of GBP, ZAR or ILS, "
+    "as for most London, Johannesburg and Tel Aviv shares, and one in KWF in "
+    "thousandths of KWD. The data comes "
     "from Yahoo's unofficial endpoints and may be delayed. Name every figure that "
     "is missing rather than estimating it. Report what the data shows and give "
     "no buy, sell or hold recommendation."

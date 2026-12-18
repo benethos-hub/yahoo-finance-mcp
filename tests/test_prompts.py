@@ -161,9 +161,12 @@ def test_every_data_recipe_ends_with_the_rules(name):
     text = _placeholders(name)
     assert text.endswith("give no buy, sell or hold recommendation.")
     assert "never converted" in text and "GBp" in text
-    # A London ETF can be quoted in pounds or dollars, CSPX.L is in USD.
-    assert "A price with the currency GBp is in pence" in text
-    assert "and GBP is pounds" in text
+    assert "statement figures are in `financialCurrency`" in text
+    assert "Every price and figure" not in text
+    # A London ETF can be quoted in pounds or dollars, CSPX.L is in USD, so
+    # the unit goes by the currency, not by the exchange.
+    assert "A price in GBp, ZAc or ILA is in hundredths of GBP, ZAR or ILS" in text
+    assert "one in KWF in thousandths of KWD" in text
     assert "London listings are in pence" not in text
 
 
@@ -306,7 +309,8 @@ def test_the_asset_analysis_has_a_branch_for_every_quote_type():
     assert (
         "For CRYPTOCURRENCY call `get_history` with period 1y and interval 1wk" in text
     )
-    assert "A price in pence (GBp) goes with a market cap in pounds" in text
+    assert "A price in a subunit goes with a market cap in the main unit" in text
+    assert "GBp, ZAc or ILA by 100 and one in KWF by 1000" in text
     assert "INDEX, CURRENCY or FUTURE" in text
 
 
@@ -381,6 +385,12 @@ def test_the_dividend_calendar_ends_with_its_own_rules():
     assert text.endswith("Give no buy, sell or hold recommendation and no tax advice.")
     assert "never converted" not in text
     assert "but the instrument, to no tool." in text
+
+
+def test_the_dividend_calendar_divides_an_amount_in_a_subunit():
+    text = _placeholders("dividend_calendar")
+    assert "An amount in GBp, ZAc or ILA is in hundredths" in text
+    assert "and one in KWF by 1000" in text
 
 
 def test_the_dividend_calendar_defaults_to_this_year_in_euros():

@@ -109,6 +109,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `get_quote` is the price alone, without distributions, and not that
   return.
 
+- The description of `get_quotes` says when the call fails: only when no
+  quote came back at all and a symbol failed, or when Yahoo is
+  rate-limiting or down. It promised `not_found` without that condition.
+
 ### Fixed
 
 - `previousClose` of `get_quote` and `get_quotes` is the close of the
@@ -135,6 +139,45 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   definitions were 812 characters longer on 3.11 than they are now and 48
   longer on 3.15. Every description is now the docstring without either,
   the same text on every version. The image runs on 3.15.
+
+- `get_quotes` reports the failure when every symbol failed already while
+  it was looked up, as an ISIN does when Yahoo's search is down, instead
+  of answering that none was found. An outage at that step ends the call
+  at once, as it does when the quote itself cannot be loaded.
+
+- `get_fund_data` answers a stock, an index, a currency or a coin with the
+  reason that Yahoo carries fund data for funds and ETFs only, instead of
+  sending the model to look up a symbol that was right. An unknown symbol
+  keeps the advice to search.
+
+- `get_shares` answers an ETF, a fund, an index or a coin with the reason
+  that Yahoo keeps the series for single stocks only, as the other
+  single-stock tools do, instead of sending the model to look the symbol
+  up. Measured 2026-12-18 for SPY, VWCE.DE, VFIAX, BTC-USD and ^GSPC.
+
+- A line another library logs with arguments that do not fit its
+  placeholders goes to stderr as written. The filter that makes such lines
+  printable formatted it unguarded, and logging hands a filter's error to
+  the library that logged, so its own call failed.
+
+- `get_history` refuses a `period` longer than 100 years with the usual
+  "Invalid period" error, which now names that bound and `max`. `9999y`
+  ended in "unexpected ValueError" inside yfinance, and a count beyond that
+  came back empty and read as an unknown symbol.
+
+- Johannesburg (ZAc), Tel Aviv (ILA) and Kuwait (KWF) quote in a subunit
+  as London does in pence, and the texts named GBp alone. The description
+  of `get_quote`, the rules the data prompts end with, `asset_analysis`
+  and `dividend_calendar` now name all four: GBp, ZAc and ILA are
+  hundredths of GBP, ZAR and ILS, KWF thousandths of KWD, and the market
+  cap beside such a price is in the main unit. Measured 2026-12-18 for
+  VOD.L, NPN.JO, TEVA.TA and NBK.KW.
+
+- The server's instructions and the rules the data prompts end with no
+  longer say that every figure is in the instrument's own currency. A
+  market cap beside a price in a subunit is in the main unit, and the
+  statement figures are in `financialCurrency` of `get_company_info`, and
+  both texts now say so.
 
 ## [0.15.0] - 2026-12-17
 
