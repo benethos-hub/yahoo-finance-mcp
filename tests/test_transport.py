@@ -540,3 +540,79 @@ def test_origins_alone_let_a_matching_request_through():
         TransportSecurityMiddleware(ts).validate_request(request, is_post=True)
     )
     assert response is None
+
+
+# --- what a transport says when it starts ------------------------------------
+
+# argv, the token, and how each line of the start begins, in order.
+STARTS = [
+    ([], None, ["Starting Yahoo Finance MCP server {v} (stdio)"]),
+    (
+        [],
+        "invented",  # pragma: allowlist secret
+        ["Starting Yahoo Finance MCP server {v} (stdio)", "YF_MCP_BEARER_TOKEN is set"],
+    ),
+    (
+        ["--transport", "streamable-http"],
+        None,
+        [
+            "Starting Yahoo Finance MCP server {v} (streamable-http) "
+            "on http://127.0.0.1:8000/mcp",
+            "No YF_MCP_BEARER_TOKEN set: anything that can reach 127.0.0.1:8000",
+        ],
+    ),
+    (
+        ["--transport", "streamable-http", "--host", "0.0.0.0", "--port", "9000"],
+        "invented",  # pragma: allowlist secret
+        [
+            "Starting Yahoo Finance MCP server {v} (streamable-http) "
+            "on http://0.0.0.0:9000/mcp",
+            "Bearer token required",
+        ],
+    ),
+    (
+        ["--transport", "sse", "--path", "/yf"],
+        None,
+        [
+            "Starting Yahoo Finance MCP server {v} (sse) on http://127.0.0.1:8000/yf",
+            "The sse transport is deprecated",
+            "No YF_MCP_BEARER_TOKEN set: anything that can reach 127.0.0.1:8000",
+        ],
+    ),
+]
+
+
+@pytest.mark.parametrize(("argv", "token", "starts"), STARTS)
+def test_a_transport_says_what_it_starts(monkeypatch, caplog, argv, token, starts):
+    """The lines are the transport's, in this order, before anything is served.
+    The command line writes none of them, so it is not asked here."""
+    from mcp.server.mcpserver import MCPServer
+
+    from benethos_yahoo_finance_mcp import __version__, cli
+    from benethos_yahoo_finance_mcp.server import build_server
+
+    for name in ("YF_MCP_HOST", "YF_MCP_PORT", "YF_MCP_PATH", "YF_MCP_TRANSPORT"):
+        monkeypatch.delenv(name, raising=False)
+    if token is None:
+        monkeypatch.delenv(settings.TOKEN_VAR, raising=False)
+    else:
+        monkeypatch.setenv(settings.TOKEN_VAR, token)
+    # How many lines were written when the serving began.
+    served: list[int] = []
+    monkeypatch.setattr(
+        MCPServer, "run", lambda self, **kw: served.append(len(caplog.records))
+    )
+    monkeypatch.setattr(
+        http_transport, "serve", lambda app, **kw: served.append(len(caplog.records))
+    )
+    resolved = cli.parse_settings(argv)
+    run = transport.run_stdio if resolved.transport == "stdio" else transport.run_http
+    with caplog.at_level("INFO", logger="benethos_yahoo_finance_mcp"):
+        run(build_server(resolved.transport), resolved)
+    lines = [
+        r.getMessage() for r in caplog.records if r.name == "benethos_yahoo_finance_mcp"
+    ]
+    assert len(lines) == len(starts), lines
+    for line, start in zip(lines, starts, strict=True):
+        assert line.startswith(start.format(v=__version__)), line
+    assert served == [len(starts)]

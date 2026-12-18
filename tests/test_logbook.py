@@ -158,7 +158,7 @@ def test_an_answer_from_the_result_cache_says_so(
 
 def test_an_unusable_environment_value_is_reported(monkeypatch, caplog):
     monkeypatch.setenv("YF_MCP_PORT", "eighty")
-    monkeypatch.setattr(transport, "run_stdio", lambda server: None)
+    monkeypatch.setattr(transport, "run_stdio", lambda server, settings: None)
     with caplog.at_level(logging.WARNING):
         cli.main([])
     messages = [r.getMessage() for r in _ours(caplog)]
@@ -167,9 +167,12 @@ def test_an_unusable_environment_value_is_reported(monkeypatch, caplog):
 
 def test_the_start_line_names_the_version(monkeypatch, caplog):
     """A log handed in with a bug report says which release wrote it."""
+    from mcp.server.mcpserver import MCPServer
+
     from benethos_yahoo_finance_mcp import __version__
 
-    monkeypatch.setattr(transport, "run_stdio", lambda server: None)
+    # The transport writes the line, so it runs and only the SDK's loop is replaced.
+    monkeypatch.setattr(MCPServer, "run", lambda self, **kwargs: None)
     with caplog.at_level(logging.INFO):
         cli.main([])
     messages = [r.getMessage() for r in _ours(caplog)]

@@ -30,7 +30,9 @@ from urllib.parse import urlsplit
 
 from mcp.server.transport_security import TransportSecuritySettings
 
-from ..logbook import access
+from .. import __version__
+from ..logbook import access, lifecycle
+from ..settings import TOKEN_VAR
 
 if TYPE_CHECKING:  # pragma: no cover - imported for typing only
     from mcp.server.mcpserver import MCPServer
@@ -261,7 +263,24 @@ def http_app(
 
 
 def run_http(server: MCPServer, settings: Settings) -> None:
-    """Build the app the settings describe and serve it until interrupted."""
+    """Say what is starting, build the app the settings describe and serve it
+    until interrupted. The lines come first, so a start that fails while the
+    app is built has already said what it was starting."""
+    lifecycle.starting_http(
+        __version__,
+        settings.transport,
+        settings.host,
+        settings.port,
+        settings.http_path,
+    )
+    if settings.transport == "sse":
+        # A path that was set carries over to streamable-http, the default
+        # does not: /sse becomes /mcp.
+        lifecycle.sse_deprecated(settings.path or "/mcp")
+    if settings.bearer_token is None:
+        lifecycle.port_unguarded(TOKEN_VAR, settings.host, settings.port)
+    else:
+        lifecycle.token_required()
     app = http_app(
         server,
         transport=settings.transport,
