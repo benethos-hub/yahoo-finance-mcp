@@ -6,6 +6,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-18
+
 ### Added
 
 - `get_company_info` returns `financialCurrency`, the currency the
@@ -22,7 +24,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `tests/smoke.py` ends with the size of each tool's answer, one call
   per tool with its defaults, counted as the text block a client receives.
   `docs/TOOL-SIZES.md` lists them as a measurement of 2026-12-18, from 109
-  characters for `server_status` to 47,754 for a year of `get_history`,
+  characters for `server_status` to 47,738 for a year of `get_history`,
   and a release renews them. The section changes no exit code of the run.
 
 ### Changed
@@ -45,6 +47,22 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   yfinance's one call reaches. The cache folder stays where it was. It
   reaches the container image and the pinned Claude Desktop bundle. An
   index installation resolves it on its own.
+- Lock refresh: `starlette` 1.11.0 (was 1.10.0), under `mcp`, which
+  serves both HTTP transports through it. The release decodes the text of
+  a multipart form as UTF-8, sorts the `Allow` header of a 405 and turns
+  typed `memoryview` chunks of a streaming response into bytes. The
+  server takes no form and streams no `memoryview`, so its answers stay
+  as they were. `python-multipart` 0.0.37 (was 0.0.36), under `mcp`,
+  skips a preamble before the first boundary and refuses a bare LF in a
+  part header, on forms the server does not take. `protobuf` 7.37.1 (was
+  7.37.0), under `yfinance`, which needs it for its live price stream
+  only, and the server opens none. Its notes name no change for Python.
+  The three reach the container image and the pinned Claude Desktop
+  bundle. An index installation resolves them on its own.
+- typer 0.29.5 (was 0.29.4), which only `mcp[cli]` of the development
+  group pulls in, fixes the validation of `Annotated` parameters, nothing
+  the `mcp` command line uses here. It reaches nobody who installs the
+  project.
 - The container image is built with uv 0.14.0 (was 0.13.17), pinned by
   its index digest. The release marks many changes as breaking: a
   content-addressed cache, system certificates on macOS and Windows, the
@@ -141,6 +159,15 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   filters and sorts by it. A schema change: the four `maxLength` values of
   the tool's input schema read 80, and a client that cached the definition
   sees the new bound after it lists the tools again.
+
+- The description of `get_sec_filings` says that a symbol without filings
+  answers with an error that says so. It spoke of an empty result, which
+  the tool never returns.
+
+- The server's instructions count financial statements and share counts
+  among the data that exists for single stocks only. `get_financials` and
+  `get_shares` answer an ETF or a fund with that error as well, and the
+  list named six kinds of data without them.
 
 ### Fixed
 
@@ -3234,7 +3261,8 @@ First public release.
   (~90%), wired into CI; Dependabot for pip and GitHub Actions updates.
 - Unit test suite (yfinance mocked, offline) and GitHub Actions CI.
 
-[Unreleased]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.15.0...HEAD
+[Unreleased]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.16.0...HEAD
+[0.16.0]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.14.5...v0.15.0
 [0.14.5]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.14.4...v0.14.5
 [0.14.4]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.14.3...v0.14.4

@@ -298,6 +298,11 @@ def test_the_instructions_name_the_currency_of_the_statements():
     assert "market cap and statement figure is" not in _INSTRUCTIONS
 
 
+def test_the_instructions_count_statements_and_shares_as_equity_only():
+    """`get_financials` and `get_shares` answer a fund with that error too."""
+    assert "statement and share-count data exist for equities only" in _INSTRUCTIONS
+
+
 def test_the_server_names_its_website(server):
     """The initialize handshake points a client at the repository."""
     assert server.website_url == "https://github.com/benethos-hub/yahoo-finance-mcp"

@@ -270,7 +270,7 @@ annotation `readOnlyHint`. Every tool that asks Yahoo also carries
 honours them may run the tools without asking for confirmation each time.
 Each tool also has a short title, such as "Stock screener", that a client may
 show in place of its name.
-The 24 tool definitions come to 27,510 characters, about 6,878 tokens by a simple
+The 24 tool definitions come to 27,555 characters, about 6,889 tokens by a simple
 estimate, and a client loads them in every session.
 [Tool sizes](https://github.com/benethos-hub/yahoo-finance-mcp/blob/main/docs/TOOL-SIZES.md#what-a-tool-costs) lists them by tool.
 
@@ -572,7 +572,7 @@ on demand from
    }
    ```
 
-   Pin a version for stability with `benethos-yahoo-finance-mcp==0.15.0`. To
+   Pin a version for stability with `benethos-yahoo-finance-mcp==0.16.0`. To
    enable the optional result cache, add an `env` block, e.g.
    `"env": { "YF_MCP_CACHE": "1" }` (see [Caching](#caching)).
 
@@ -826,7 +826,7 @@ The examples publish the port on the loopback address only. Drop the
 `127.0.0.1:` prefix only behind a reverse proxy that authenticates, or at the
 very least with `YF_MCP_BEARER_TOKEN` set.
 
-Pin a version for anything you depend on — `:0.15.0` for an exact release, `:0.15`
+Pin a version for anything you depend on — `:0.16.0` for an exact release, `:0.16`
 to follow its patch releases. `:latest` moves with every release, and `:edge` is
 built from `main` on demand and is not a release at all.
 

@@ -44,8 +44,9 @@ Four tools are the exceptions: `get_sector`, `get_industry` and `get_market` \
 take a key, not a ticker, and `screen` takes filters and finds the symbols \
 itself.
 
-Missing data is normal. Analyst, holder, earnings, insider, filing and \
-calendar data exist for equities only, and for an ETF, fund or crypto those \
+Missing data is normal. Analyst, holder, earnings, insider, filing, \
+calendar, statement and share-count data exist for equities only, and for an \
+ETF, fund or crypto those \
 tools answer with an error that says so, which does not mean the symbol is \
 wrong. `get_fund_data` is the reverse and fails for anything that is not a \
 fund. An empty field usually means the instrument has no such data, not that \
