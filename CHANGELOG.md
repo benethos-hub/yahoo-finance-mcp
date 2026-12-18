@@ -113,6 +113,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   quote came back at all and a symbol failed, or when Yahoo is
   rate-limiting or down. It promised `not_found` without that condition.
 
+- The start warning of the `sse` transport, the README and CONCEPT §4
+  no longer promise its removal in a later release. It stays, deprecated,
+  for as long as the MCP SDK serves it, as the entry for 0.15.0 says.
+
 ### Fixed
 
 - `previousClose` of `get_quote` and `get_quotes` is the close of the

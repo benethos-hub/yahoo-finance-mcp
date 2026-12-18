@@ -379,6 +379,8 @@ def test_serving_sse_says_it_is_deprecated(monkeypatch, caplog):
     assert record.levelname == "WARNING"
     assert "streamable-http" in record.getMessage()
     assert "/mcp" in record.getMessage()
+    # It stays for as long as the SDK serves it, no removal is promised.
+    assert "removed" not in record.getMessage()
 
 
 def test_the_sse_warning_names_the_path_it_carries_over(monkeypatch, caplog):

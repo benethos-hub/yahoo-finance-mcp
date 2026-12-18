@@ -46,9 +46,9 @@ def starting_http(
 
 def sse_deprecated(path: str) -> None:
     _log.warning(
-        "The sse transport is deprecated by the MCP specification and will be "
-        "removed in a later release. Serve streamable-http instead, which "
-        "clients reach on %s.",
+        "The sse transport is deprecated by the MCP specification and stays, "
+        "deprecated, for as long as the MCP SDK serves it. Serve "
+        "streamable-http instead, which clients reach on %s.",
         path,
     )
 
