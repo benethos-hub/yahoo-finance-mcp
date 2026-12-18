@@ -73,3 +73,52 @@ client shows the tool's own title and the model reads descriptions.
 The description is the docstring without its indentation and its last line
 end, the same text on every Python version. The SDK would take the
 docstring as it stands, which keeps the indentation before Python 3.13.
+
+### What a tool costs
+
+Every client loads the definition of every tool in every session, whether
+the model calls the tool or not, so a longer description costs something in
+each conversation. The table counts each entry of `tools/list` as the
+server sends it, in characters of compact JSON: the name, the title, the
+description, the input and output schema and the hints. That is the number
+`docs/sync_tool_sizes.py` writes and `tests/test_tool_sizes.py` holds, so a
+changed docstring needs the script run again.
+
+The tokens are an estimate, the characters divided by four, a rule of thumb
+for English text. They are no count by a model's tokenizer. A model counts
+in its own tokens, and the client decides how much of a definition reaches
+it, so the estimate gives the order of size and not the bill.
+
+<!-- tool-sizes: written by docs/sync_tool_sizes.py -->
+
+| Tool | Description | Definition | Tokens, estimated |
+|------|------------:|-----------:|------------------:|
+| `search` | 287 | 882 | 220 |
+| `get_quote` | 635 | 1,051 | 263 |
+| `get_quotes` | 446 | 906 | 226 |
+| `get_history` | 658 | 1,792 | 448 |
+| `get_company_info` | 591 | 1,023 | 256 |
+| `get_financials` | 546 | 1,310 | 328 |
+| `get_dividends` | 524 | 957 | 239 |
+| `get_news` | 403 | 933 | 233 |
+| `get_calendar` | 489 | 920 | 230 |
+| `get_shares` | 249 | 1,126 | 282 |
+| `get_recommendations` | 500 | 942 | 236 |
+| `get_earnings` | 612 | 1,610 | 402 |
+| `get_estimates` | 445 | 1,327 | 332 |
+| `get_upgrades_downgrades` | 324 | 884 | 221 |
+| `get_holders` | 308 | 877 | 219 |
+| `get_insider_activity` | 290 | 867 | 217 |
+| `get_sec_filings` | 325 | 867 | 217 |
+| `get_options` | 422 | 1,051 | 263 |
+| `get_fund_data` | 531 | 1,080 | 270 |
+| `get_sector` | 399 | 1,045 | 261 |
+| `get_industry` | 327 | 924 | 231 |
+| `get_market` | 501 | 1,016 | 254 |
+| `screen` | 1,633 | 3,092 | 773 |
+| `server_status` | 358 | 713 | 178 |
+| **24 tools** | 11,803 | **27,195** | **6,799** |
+
+The 7 prompts add 2,504 characters in `prompts/list`.
+
+<!-- /tool-sizes -->

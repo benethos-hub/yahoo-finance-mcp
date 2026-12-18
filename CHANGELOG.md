@@ -14,6 +14,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   The descriptions of `get_company_info` and `get_financials` say so, and
   `asset_analysis` names both and leaves price to sales out where they
   differ, instead of guessing from the scale.
+- CONCEPT §7 lists the size of every tool definition, in characters as
+  the server sends it in `tools/list` and in tokens by a simple estimate,
+  the characters divided by four, and the README states the total. The
+  script `docs/sync_tool_sizes.py` writes both, and a test holds them to
+  the server. This reaches readers of the docs only.
 
 ### Changed
 

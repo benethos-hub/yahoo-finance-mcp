@@ -72,6 +72,7 @@ docs/
   CONCEPT.md      # what the server is for and its scope, and where each section is
   concept/        #   one file per topic, the sections under their numbers
   RELEASING.md    # the steps of a release, in order
+  sync_tool_sizes.py  # writes the size of each tool definition into concept/tools.md and README
 containers/
   README.md       # hosting with Docker and Compose
   images/yahoo-finance-mcp/Dockerfile   # build context: the repository root
@@ -159,7 +160,11 @@ exception to `settings.py` being the only module that does.
    manifest in `.github/publish/mcpb/` lists every tool with the first
    sentence of its docstring. `uv run python
    .github/publish/mcpb/sync_manifest.py` writes that list from the server,
-   and `tests/test_mcpb.py` fails until it has run.
+   and `tests/test_mcpb.py` fails until it has run. A changed docstring
+   also changes the size of the tool's definition, which
+   `uv run python docs/sync_tool_sizes.py` writes into
+   `docs/concept/tools.md` and the README, and `tests/test_tool_sizes.py`
+   fails until it has run.
    `register_tool` gives it the shared
    `readOnlyHint`/`openWorldHint` pair every tool carries (a test asserts it
    for all of them, `server_status` excepted) and its log line. The
@@ -258,6 +263,10 @@ trusting the suite. `tests/test_tools_integration.py` is where that happens,
 and it now asserts the message text as well.
 `tests/test_protocol_revisions.py` does the same over HTTP, with the SDK's
 own client on each protocol revision it speaks, behind the bearer guard.
+`tests/test_tool_sizes.py` turns red when a new `mcp` or `pydantic` writes
+a tool's definition differently, since the table it holds counts the
+definitions as the server sends them. A red run there after a bump is the
+schema diff to read, not a number to rewrite unseen.
 
 ## Conventions
 

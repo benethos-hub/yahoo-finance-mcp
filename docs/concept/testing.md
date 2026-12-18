@@ -51,6 +51,12 @@ Part of the [concept](../CONCEPT.md): section 10.
   e-mail address on a domain not reserved for examples and on a path of a
   machine or a user, so CI holds what the hook holds on a clone that
   enabled it. `test_pre_commit.py` runs the hook itself on the same lines.
+  `test_tool_sizes.py` holds the table of tool sizes in §7 and the total
+  in the README to what `docs/sync_tool_sizes.py` would write from the
+  server. It runs in the whole matrix, in `lowest-versions` and in the
+  daily check, so a new `mcp` or `pydantic` that writes a schema
+  differently turns it red, the comparison of schemas a bump used to need
+  by hand.
 - **The daily check.** `.github/workflows/freshness.yml` calls the
   organisation's reusable `freshness.yml` (`docs/freshness.md` in
   `benethos-hub/.github`) and adds one job of its own, the form that document
