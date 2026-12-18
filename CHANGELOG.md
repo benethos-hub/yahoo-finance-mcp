@@ -24,7 +24,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `tests/smoke.py` ends with the size of each tool's answer, one call
   per tool with its defaults, counted as the text block a client receives.
   `docs/TOOL-SIZES.md` lists them as a measurement of 2026-12-18, from 109
-  characters for `server_status` to 47,754 for a year of `get_history`,
+  characters for `server_status` to 47,738 for a year of `get_history`,
   and a release renews them. The section changes no exit code of the run.
 
 ### Changed
