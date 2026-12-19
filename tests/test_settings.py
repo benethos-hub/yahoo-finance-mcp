@@ -30,6 +30,39 @@ def test_the_flag_wins_over_the_environment():
     assert resolved.host == "a"
 
 
+@pytest.mark.parametrize(
+    ("flag", "variable", "flag_value", "env_value", "attr"),
+    [
+        ("host", "YF_MCP_HOST", "127.0.0.1", "0.0.0.0", "host"),
+        ("path", "YF_MCP_PATH", "/flag", "/env", "path"),
+        (
+            "allowed_hosts",
+            "YF_MCP_ALLOWED_HOSTS",
+            "flag.example:*",
+            "env.example:*",
+            "allowed_hosts",
+        ),
+        (
+            "allowed_origins",
+            "YF_MCP_ALLOWED_ORIGINS",
+            "https://flag.example",
+            "https://env.example",
+            "allowed_origins",
+        ),
+        ("log_level", "YF_MCP_LOG_LEVEL", "DEBUG", "ERROR", "log_level"),
+    ],
+    ids=["host", "path", "allowed_hosts", "allowed_origins", "log_level"],
+)
+def test_each_flag_wins_over_its_environment_variable(
+    flag, variable, flag_value, env_value, attr
+):
+    """A Compose .env must not overrule --allowed-hosts without a word."""
+    both = load_settings({flag: flag_value}, {variable: env_value})
+    resolved = getattr(both, attr)
+    assert resolved == getattr(load_settings({flag: flag_value}, {}), attr)
+    assert resolved != getattr(load_settings({}, {variable: env_value}), attr)
+
+
 def test_a_port_of_zero_on_the_command_line_is_given_not_missing():
     assert load_settings({"port": 0}, {"YF_MCP_PORT": "9000"}).port == 0
 
