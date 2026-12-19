@@ -6,6 +6,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- **README:** the settings section says that an unusable `YF_MCP_PORT`
+  under stdio falls back with a warning, as the table row above it implies.
+
 ## [0.17.0] - 2026-12-19
 
 ### Added

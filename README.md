@@ -772,7 +772,9 @@ An environment value that cannot be used for the cache switch, the log
 level, the cache size or a TTL falls back to its default, the cache switch
 to off, and the log says so in a `WARNING`, as
 it does for a `YF_MCP_CACHE_TTL_<NAME>` whose name is no cache name. The
-same value given as a flag stops the start.
+same value given as a flag stops the start. Under stdio, which binds no
+port, an unusable `YF_MCP_PORT` falls back with a `WARNING` as well, while
+an HTTP start stops on it.
 
 Logging always goes to stderr, so under stdio stdout stays reserved for the
 JSON-RPC protocol. At `INFO` every tool call but `server_status` leaves one
