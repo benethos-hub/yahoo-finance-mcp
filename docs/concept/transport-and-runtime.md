@@ -36,7 +36,7 @@ Part of the [concept](../CONCEPT.md): section 4.
     status in colour and the client.
   - **Levels.** ERROR only from the SDK, with a traceback, for an exception
     that is not a `ToolError`. WARNING for a tool call that raised, a Yahoo
-    rate limit, arguments a schema refused, a cache file that failed, an
+    rate limit, arguments a schema or the tool refused, a cache file that failed, an
     unguarded port, a token under stdio, an unusable setting, a start on
     `sse`, a yfinance constant that is missing, and an exception nobody
     planned for while asking Yahoo, the one WARNING with a traceback. INFO for
