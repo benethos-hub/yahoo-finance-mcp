@@ -814,9 +814,10 @@ line is plain text.
 > works on its own as well, and either list is derived from the other when
 > only one is given. Only the port may be a wildcard, `localhost:*`. A host
 > such as `*` or `*.example.com`, or an origin such as `http://*`, stops the
-> start, since no client sends that name. The origin of a browser extension, `moz-extension://*`
-> for every Firefox extension, names no host and needs `--allowed-hosts`
-> beside it, or the server does not start. The image and both compose files
+> start, since no client sends that name. The origin of a browser
+> extension, `moz-extension://*` for every Firefox extension, names no
+> host. A list of such origins alone needs `--allowed-hosts` beside it, or
+> the server does not start. The image and both compose files
 > in `containers/` set the
 > list for you: `localhost:*,127.0.0.1:*,[::1]:*,benethos-yahoo-finance-mcp:*`.
 > Without it a web page whose domain an attacker points at 127.0.0.1 could call
