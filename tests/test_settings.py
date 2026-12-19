@@ -237,12 +237,14 @@ def test_an_unusable_variable_other_than_the_port_only_records_under_http():
     }
 
 
-def test_an_environment_port_out_of_range_names_the_variable():
-    """It named --port, a flag nobody had set, and under stdio went unrecorded."""
-    env = {"YF_MCP_PORT": "70000"}
+@pytest.mark.parametrize("raw", ["70000", "0"])
+def test_an_environment_port_out_of_range_names_the_variable(raw):
+    """It named --port, a flag nobody had set, and under stdio went unrecorded.
+    Port 0 would bind a random port, which an HTTP start must not do."""
+    env = {"YF_MCP_PORT": raw}
     with pytest.raises(SettingsError, match="YF_MCP_PORT must be a whole number"):
         load_settings({"transport": "streamable-http"}, env)
-    assert load_settings({}, env).ignored == (("YF_MCP_PORT", "70000"),)
+    assert load_settings({}, env).ignored == (("YF_MCP_PORT", raw),)
 
 
 def test_a_path_without_a_leading_slash_is_a_settings_error():
