@@ -77,6 +77,10 @@ Part of the [concept](../CONCEPT.md): sections 8 and 8a.
   `--cache-ttl <NAME>=<SECONDS>` (`YF_MCP_CACHE_TTL_<NAME>`). A TTL of `0`
   bypasses the cache for that tool, reading included, so an entry stored
   under an earlier TTL is not served.
+- On Linux and macOS the server creates its cache folder with mode 0700 and
+  the file with 0600, and yfinance's own folder with 0700, since both name
+  every symbol looked up. Folders above them, and a folder or file that
+  exists already, keep their own modes. Windows ignores the modes.
 - Only successful, non-empty returns are cached. Exceptions propagate and are
   never cached, and empty results are not pinned for the TTL. Empty means a
   falsy value, a search with no matches say, or a dict whose `count` is 0,

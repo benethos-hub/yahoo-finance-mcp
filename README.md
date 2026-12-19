@@ -1058,6 +1058,7 @@ Cache names (used for `--cache-ttl <NAME>=<SECONDS>` and
 
 - Off by default. Enable with `--cache` or `YF_MCP_CACHE=1`.
 - Location: the OS user cache directory, or `--cache-dir` / `YF_MCP_CACHE_DIR`.
+  On Linux and macOS only its owner can read the folder and the file.
   The file grows with what it holds and shrinks again after expired entries
   are swept. A file made by an earlier version is rewritten once at start.
 - Size: at most 10 000 entries, the most recently written kept, set with
