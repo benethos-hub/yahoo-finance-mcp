@@ -81,12 +81,12 @@ Part of the [concept](../CONCEPT.md): section 9.
 - Yahoo's own outage is no network error. Its endpoints answer HTTP 200 with
   an HTML page ("Will be right back"), and yfinance either answers with
   nothing or raises the `json.JSONDecodeError` of reading the page as data.
-  `tickers.OUTAGE_ERRORS` names both kinds, and a search that answered
-  without results (`SearchFailed`), `reachable`, `get_quote` and
-  `get_quotes` take either as an outage, and `wrap_upstream` turns the
-  decode error into "Yahoo answered with a page instead of data and may be
-  down", without the page's text. `get_quotes` ends the whole call on
-  either, as on a rate limit, since every further symbol would end the same
+  `tickers.OUTAGE_ERRORS` names both kinds and a third, `SearchFailed`, the
+  cause of a search that answered with nothing to read. `get_quote` and
+  `get_quotes` take each as an outage, `reachable` the first two, and
+  `wrap_upstream` turns the decode error into "Yahoo answered with a page
+  instead of data and may be down", without the page's text. `get_quotes`
+  ends the whole call on any of them, as on a rate limit, since every further symbol would end the same
   way. Any other failure costs only its symbol, unless no quote came at
   all: the call then reports that failure rather than listing every symbol
   as not found. Before, eleven tools reported an unexpected
