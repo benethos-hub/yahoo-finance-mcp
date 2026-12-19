@@ -205,7 +205,7 @@ Each one gathers and reports data and gives no recommendation.
 
 | Prompt | Asks for | What you get |
 |--------|----------|--------------|
-| Asset analysis | a symbol | price, market cap and range, the distance to every analyst target, a check of the share count behind the market cap, revenue, earnings and shares over several years, P/E with its basis or, for a loss, price to sales where the statements are in the price's currency, the next report, its date named as estimated where Yahoo only estimates it, a split or stock dividend announced for the coming month, and the headlines. Facts and own calculations, no outlook and no case for or against. For an ETF the fund profile, for an index, a currency or a future the price, its range, the averages and the drawdown |
+| Asset analysis | a symbol | price, market cap and range, the distance to every analyst target, a check of the share count behind the market cap, revenue, earnings and shares over several years, P/E with its basis or, for a loss, price to sales where the statements are in the price's currency, the next report, its date named as estimated where Yahoo only estimates it, a split or stock dividend announced from the day before to about a month ahead, and the headlines. Facts and own calculations, no outlook and no case for or against. For an ETF the fund profile, for an index, a currency or a future the price, its range, the averages and the drawdown |
 | Compare instruments | symbols, a period (=1y) | one table: performance rebased to 100, drawdown, market cap, P/E and dividend yield, each on one basis |
 | Earnings preview | a symbol | the next report date with its time of day, named as estimated where Yahoo only estimates it, and what is expected, beats and misses over the last four reports and how the share price reacted to each, the move the options price in for a US listing, how the estimates moved, recent rating changes, where the price stands against its averages. No scenarios and no expectation of its own |
 | Event calendar | symbols, a horizon (=90 days) | the coming report and dividend dates by date, a report date named as estimated where Yahoo only estimates it, with the time of day for a report close at hand and the entries without a date, and the splits and stock dividends announced for the coming month, a split with its ratio and a stock dividend with its percent |
@@ -302,7 +302,7 @@ estimate, and a client loads them in every session.
 | `get_holders` | Ownership breakdown (insider/institutional %, top institutional and mutual-fund holders). |
 | `get_insider_activity` | Insider transactions, 6-month purchases/sales summary, and current roster. |
 | `get_sec_filings` | Recent SEC filings (type, date, title, EDGAR/exhibit links). |
-| `get_calendar` | Upcoming earnings and dividend / ex-dividend dates with estimate ranges, and the dividends, splits and stock dividends announced for about the coming month, a dividend without its amount. |
+| `get_calendar` | Upcoming earnings and dividend / ex-dividend dates with estimate ranges, and the dividends, splits and stock dividends announced from the day before to about a month ahead, a dividend without its amount. |
 | `get_shares` | Shares-outstanding history (date → shares), the last 18 months unless a start date is given. |
 | `get_fund_data` | Fund/ETF profile: overview, expense ratio, size and returns, asset-class & sector weightings, top holdings. |
 | `get_sector` | Browse a market sector by key: overview, top companies/ETFs/funds, industries. |
