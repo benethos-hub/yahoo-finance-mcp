@@ -203,7 +203,7 @@ jobs:
       # rendered with its profile https, so Caddy is checked as well. Caddy is
       # the one exception to the loopback rule: it exists to answer on 443
       # from everywhere, and it may publish that port and no other.
-      - name: Compose files are valid, loopback only, and what their folder says
+      - name: Compose files are valid, without capabilities, loopback only, and what their folder says
         run: |
           set -euo pipefail
           docker compose -f containers/development/compose.yaml config --format json \

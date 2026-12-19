@@ -268,8 +268,9 @@ Part of the [concept](../CONCEPT.md): section 4.
   for `/tmp` and for `yfinance`'s cookie and time zone cache in the home
   directory, and cap the log Docker keeps of the container at 5 files of
   10 MB, since uvicorn writes a line per request and Docker's default keeps
-  everything. CI asserts the loopback port, the read-only root, that
-  development builds and that production pulls the published image.
+  everything. CI asserts the loopback port, the read-only root, no
+  capability and no new privileges in any service, that development builds
+  and that production pulls the published image.
   The same holds for the README: every `docker run` it shows publishes its
   port on `127.0.0.1`, since the image binds every interface, and
   `tests/test_readme.py` fails on one that does not.
