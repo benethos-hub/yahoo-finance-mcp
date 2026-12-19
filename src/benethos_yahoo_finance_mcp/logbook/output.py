@@ -13,8 +13,6 @@ from __future__ import annotations
 
 import logging
 import sys
-from collections.abc import Iterator
-from contextlib import contextmanager
 
 from . import access, formats
 from ._describe import PACKAGE, one_line
@@ -109,22 +107,3 @@ def configure(level: str) -> None:
     for name in SILENT:
         logging.getLogger(name).setLevel(logging.CRITICAL)
     access.configure(level)
-
-
-@contextmanager
-def untouched_root() -> Iterator[None]:
-    """Undo whatever the block does to the root logger's handlers and level.
-
-    The SDK's ``MCPServer`` constructor calls ``logging.basicConfig`` with a
-    RichHandler of its own. On a root logger that has a handler already that
-    does nothing, but a server built before :func:`configure` ran, or built by
-    a program that logs nowhere, would get Rich's layout for every line after
-    it, wrapped to a terminal width a container log does not have.
-    """
-    root = logging.getLogger()
-    handlers, level = list(root.handlers), root.level
-    try:
-        yield
-    finally:
-        root.handlers[:] = handlers
-        root.setLevel(level)

@@ -170,16 +170,16 @@ def build_server(transport: str = "stdio") -> MCPServer:
     more. The transport is only reported, by ``server_status``, whose uptime
     starts here.
     """
-    # The constructor installs a RichHandler on the root logger if it has
-    # none, see logbook.output.untouched_root.
-    with logbook.output.untouched_root():
-        server = _Server(
-            name="benethos-yahoo-finance-mcp",
-            title="Unofficial Yahoo Finance MCP Server",
-            version=__version__,
-            instructions=_INSTRUCTIONS,
-            website_url="https://github.com/benethos-hub/yahoo-finance-mcp",
-        )
+    server = _Server(
+        name="benethos-yahoo-finance-mcp",
+        title="Unofficial Yahoo Finance MCP Server",
+        version=__version__,
+        instructions=_INSTRUCTIONS,
+        website_url="https://github.com/benethos-hub/yahoo-finance-mcp",
+        # Left at its default the constructor calls logging.basicConfig with
+        # a RichHandler of its own. The log is logbook.output's alone.
+        log_level=None,
+    )
     register_tools(server, transport)
     register_prompts(server)
     return server

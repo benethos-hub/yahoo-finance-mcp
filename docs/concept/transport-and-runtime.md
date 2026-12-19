@@ -16,10 +16,11 @@ Part of the [concept](../CONCEPT.md): section 4.
     serves it.
 - **Logging:** always to stderr, one handler, installed by `cli.main` through
   `logbook.output.configure` and never at import, so under stdio stdout
-  carries JSON-RPC only. `build_server` takes back the `RichHandler` the SDK's
-  constructor installs, so a program that imports the package keeps its own
-  logging. Every line is a function in `logbook/` (`lifecycle`, `calls`,
-  `cache`, `upstream`), and nothing else imports `logging`, which
+  carries JSON-RPC only. `build_server` builds the SDK's server with
+  `log_level=None`, so its constructor installs no `RichHandler` and a
+  program that imports the package keeps its own logging. Every line is a
+  function in `logbook/` (`lifecycle`, `calls`, `cache`, `upstream`), and
+  nothing else imports `logging`, which
   `tests/test_logbook_catalog.py` checks along with the parameter vocabulary.
   - **How a line looks** (`logbook/formats.py`). Every line names its
     source short: `server`, `tools`, `yahoo`, `cache`, `uvicorn`, `http`, and
