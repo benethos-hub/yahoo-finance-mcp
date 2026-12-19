@@ -324,8 +324,9 @@ def test_the_last_answer_names_its_fields(no_request_yet):
 
 
 def test_the_age_is_counted_in_whole_seconds(monkeypatch):
-    now = tickers.time.monotonic()
-    monkeypatch.setattr(tickers, "_last_answer", (True, False, now - 17.9))
+    # A set clock: a stall of the real one past 0.1 s would read 18.
+    monkeypatch.setattr(tickers.time, "monotonic", lambda: 1000.0)
+    monkeypatch.setattr(tickers, "_last_answer", (True, False, 1000.0 - 17.9))
     assert tickers.last_answer() == (True, 17, False)
 
 

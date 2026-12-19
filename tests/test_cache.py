@@ -6,6 +6,7 @@ import os
 import sqlite3
 import stat
 import time
+from datetime import date
 
 import pytest
 
@@ -47,11 +48,14 @@ def test_result_cache_miss(tmp_path):
         rc.close()
 
 
-def test_result_cache_expiry(tmp_path):
+def test_result_cache_expiry(tmp_path, monkeypatch):
     rc = cache.ResultCache(tmp_path / "c.sqlite")
+    now = time.time()
     try:
-        rc.set("k", "x", ttl=0.05)
-        time.sleep(0.07)
+        monkeypatch.setattr(cache.time, "time", lambda: now)
+        rc.set("k", "x", ttl=60)
+        assert rc.get("k") == (True, "x")
+        monkeypatch.setattr(cache.time, "time", lambda: now + 61)
         assert rc.get("k") == (False, None)
     finally:
         rc.close()
@@ -254,6 +258,8 @@ def test_a_foreign_lock_waits_the_timeout_and_gives_up(tmp_path):
         with pytest.raises(sqlite3.OperationalError, match="locked"):
             rc.set("k", {"ok": True}, ttl=60)
         waited = time.monotonic() - started
+        # Measured about 1.1 s (CONCEPT §8a). The upper bound leaves a slow
+        # runner room and still catches a wait without its timeout.
         assert cache.LOCK_TIMEOUT <= waited + 0.05 < 2
     finally:
         holder.rollback()
@@ -589,3 +595,61 @@ def test_the_cache_is_readable_by_its_owner_only(tmp_path):
         cache.configure(Settings())
     assert stat.S_IMODE(folder.stat().st_mode) == 0o700
     assert stat.S_IMODE((folder / "cache.sqlite").stat().st_mode) == 0o600
+
+
+def test_a_stored_value_that_is_no_json_reads_as_a_miss(tmp_path):
+    rc = cache.ResultCache(tmp_path / "c.sqlite")
+    try:
+        with rc._conn:
+            rc._conn.execute(
+                "INSERT INTO cache (key, expires_at, value) VALUES (?, ?, ?)",
+                ("k", time.time() + 60, "{not json"),
+            )
+        assert rc.get("k") == (False, None)
+    finally:
+        rc.close()
+
+
+def test_a_value_that_is_no_json_is_not_stored(tmp_path, caplog):
+    rc = cache.ResultCache(tmp_path / "c.sqlite")
+    try:
+        with caplog.at_level("DEBUG", logger="benethos_yahoo_finance_mcp.cache"):
+            rc.set("k", object(), 60)
+        count = rc._conn.execute("SELECT COUNT(*) FROM cache").fetchone()[0]
+        assert count == 0
+        assert "not JSON-serializable" in caplog.text
+    finally:
+        rc.close()
+
+
+def test_a_cache_that_fails_its_first_sweep_is_closed_and_left_off(
+    tmp_path, monkeypatch
+):
+    """The file was opened, so it is closed again, or Windows keeps it held."""
+    closed: list[object] = []
+    close = cache.ResultCache.close
+
+    def failing_sweep(self):
+        raise sqlite3.OperationalError("disk I/O error")
+
+    def counted_close(self):
+        closed.append(self)
+        close(self)
+
+    monkeypatch.setattr(cache.ResultCache, "purge_expired", failing_sweep)
+    monkeypatch.setattr(cache.ResultCache, "close", counted_close)
+    try:
+        cache.configure(Settings(cache_enabled=True, cache_dir=tmp_path))
+        assert cache._enabled is False
+        assert cache._cache is None
+        assert len(closed) == 1
+        (tmp_path / "cache.sqlite").unlink()
+    finally:
+        cache.configure(Settings())
+
+
+def test_a_value_of_another_type_goes_into_the_key_as_its_text():
+    key = cache._make_key
+    assert key("history", (date(2026, 1, 2),), {}) == key(
+        "history", ("2026-01-02",), {}
+    )

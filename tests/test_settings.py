@@ -30,6 +30,39 @@ def test_the_flag_wins_over_the_environment():
     assert resolved.host == "a"
 
 
+@pytest.mark.parametrize(
+    ("flag", "variable", "flag_value", "env_value", "attr"),
+    [
+        ("host", "YF_MCP_HOST", "127.0.0.1", "0.0.0.0", "host"),
+        ("path", "YF_MCP_PATH", "/flag", "/env", "path"),
+        (
+            "allowed_hosts",
+            "YF_MCP_ALLOWED_HOSTS",
+            "flag.example:*",
+            "env.example:*",
+            "allowed_hosts",
+        ),
+        (
+            "allowed_origins",
+            "YF_MCP_ALLOWED_ORIGINS",
+            "https://flag.example",
+            "https://env.example",
+            "allowed_origins",
+        ),
+        ("log_level", "YF_MCP_LOG_LEVEL", "DEBUG", "ERROR", "log_level"),
+    ],
+    ids=["host", "path", "allowed_hosts", "allowed_origins", "log_level"],
+)
+def test_each_flag_wins_over_its_environment_variable(
+    flag, variable, flag_value, env_value, attr
+):
+    """A Compose .env must not overrule --allowed-hosts without a word."""
+    both = load_settings({flag: flag_value}, {variable: env_value})
+    resolved = getattr(both, attr)
+    assert resolved == getattr(load_settings({flag: flag_value}, {}), attr)
+    assert resolved != getattr(load_settings({}, {variable: env_value}), attr)
+
+
 def test_a_port_of_zero_on_the_command_line_is_given_not_missing():
     assert load_settings({"port": 0}, {"YF_MCP_PORT": "9000"}).port == 0
 
@@ -193,12 +226,25 @@ def test_a_port_out_of_range_under_http_is_a_settings_error():
     assert load_settings({"transport": "stdio", "port": 0}, {}).port == 0
 
 
-def test_an_environment_port_out_of_range_names_the_variable():
-    """It named --port, a flag nobody had set, and under stdio went unrecorded."""
-    env = {"YF_MCP_PORT": "70000"}
+def test_an_unusable_variable_other_than_the_port_only_records_under_http():
+    """Only the port and the transport stop a start among the values from_env
+    reads. A loud log level or a TTL of no kind of data is recorded."""
+    env = {"YF_MCP_LOG_LEVEL": "loud", "YF_MCP_CACHE_TTL_QUOTEZ": "5"}
+    resolved = load_settings({"transport": "streamable-http"}, env)
+    assert set(resolved.ignored) == {
+        ("YF_MCP_LOG_LEVEL", "loud"),
+        ("YF_MCP_CACHE_TTL_QUOTEZ", "5"),
+    }
+
+
+@pytest.mark.parametrize("raw", ["70000", "0"])
+def test_an_environment_port_out_of_range_names_the_variable(raw):
+    """It named --port, a flag nobody had set, and under stdio went unrecorded.
+    Port 0 would bind a random port, which an HTTP start must not do."""
+    env = {"YF_MCP_PORT": raw}
     with pytest.raises(SettingsError, match="YF_MCP_PORT must be a whole number"):
         load_settings({"transport": "streamable-http"}, env)
-    assert load_settings({}, env).ignored == (("YF_MCP_PORT", "70000"),)
+    assert load_settings({}, env).ignored == (("YF_MCP_PORT", raw),)
 
 
 def test_a_path_without_a_leading_slash_is_a_settings_error():
