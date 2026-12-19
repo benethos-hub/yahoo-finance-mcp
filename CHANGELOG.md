@@ -99,6 +99,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   with a warning, and in the container image that ended the server at
   once on its closed stdin, so the container restarted it in a silent
   loop.
+- The description of `get_calendar` says that `announced` starts the
+  day before, so an entry dated before today has passed. It read as the
+  coming month, and an announced split of yesterday as one to come.
 
 ### Fixed
 
