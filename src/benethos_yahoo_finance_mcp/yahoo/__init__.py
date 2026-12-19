@@ -71,6 +71,7 @@ from .screener import (
 from .tickers import (
     SYMBOL_MAX,
     LastAnswer,
+    SearchFailed,
     forget_requests,
     last_answer,
     private_cache_folder,
@@ -100,6 +101,7 @@ __all__ = [
     "SCREEN_OPERATORS",
     "SCREEN_TEXT_MAX",
     "SEARCH_MAX",
+    "SearchFailed",
     "SECTOR_KEYS",
     "SHARES_MAX",
     "STRIKES_MAX",

@@ -20,6 +20,7 @@ import time
 import curl_cffi.requests.exceptions
 import requests.exceptions
 from mcp.server.mcpserver.exceptions import ToolError as SdkToolError
+from yfinance.exceptions import YFDataException
 
 from benethos_yahoo_finance_mcp import yahoo
 from benethos_yahoo_finance_mcp.errors import RateLimitError, ToolError
@@ -41,6 +42,9 @@ TIMEOUTS = (
 # down. yfinance raises the JSONDecodeError of reading it as data, and the
 # exception keeps the page as its ``doc``.
 OUTAGE_PAGE = "Will be right back"
+# What yfinance raises where it sees that page itself, the market summary
+# among other places.
+YF_DOWN = "YAHOO! FINANCE IS CURRENTLY DOWN"
 
 # One quote per kind of instrument, since the fields differ by kind: a fund
 # has no open, an index no market cap, a London price is in pence.
@@ -327,12 +331,21 @@ def timed_out(exc):
 def yahoo_down(exc):
     """Whether Yahoo's outage page stands anywhere in the causes of ``exc``.
 
-    Only that page. Any other answer that is no JSON can come from a new
-    version of ``curl_cffi`` and ends the run like any other failure.
+    Only that page, in the three forms it takes: the decode error of reading
+    it as data, yfinance's own sentence for it, and a search that came back
+    empty with Yahoo counted as not reached. A search that answered with an
+    error body reached Yahoo and is no outage. Any other answer that is no
+    JSON can come from a new version of ``curl_cffi`` and ends the run like
+    any other failure.
     """
     while exc is not None:
         if isinstance(exc, json.JSONDecodeError) and OUTAGE_PAGE in exc.doc:
             return True
+        if isinstance(exc, YFDataException) and YF_DOWN in str(exc):
+            return True
+        if isinstance(exc, yahoo.SearchFailed):
+            answer = yahoo.last_answer()
+            return answer is not None and not answer.reachable
         exc = exc.__cause__
     return False
 
