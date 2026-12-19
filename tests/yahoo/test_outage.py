@@ -69,15 +69,31 @@ def yahoo_down(tmp_path, monkeypatch):
     yf_cache.set_cache_location(old)
 
 
-# The quote tools read another path than the probe, so they are held apart.
-OUTAGE_CALLS = [
+# Every tool that asks Yahoo for one symbol's data, and get_quotes for several.
+# Measured 2026-12-17 with yfinance 1.8.0: the first five read the page as an
+# unknown symbol or a stock that never paid, the rest as an unexpected
+# JSONDecodeError, and get_quotes listed every symbol under not_found.
+PAGE_CALLS = [
     ("get_history", ("AAPL",)),
     ("get_dividends", ("AAPL",)),
     ("get_shares", ("AAPL",)),
     ("get_financials", ("AAPL",)),
     ("get_quote", ("AAPL",)),
     ("get_quotes", (["AAPL", "MSFT"],)),
+    ("get_company_info", ("AAPL",)),
+    ("get_calendar", ("AAPL",)),
+    ("get_recommendations", ("AAPL",)),
+    ("get_earnings", ("AAPL",)),
+    ("get_estimates", ("AAPL",)),
+    ("get_upgrades_downgrades", ("AAPL",)),
+    ("get_holders", ("AAPL",)),
+    ("get_insider_activity", ("AAPL",)),
+    ("get_sec_filings", ("AAPL",)),
+    ("get_options", ("AAPL",)),
+    ("get_fund_data", ("AAPL",)),
 ]
+# Every one of them, and the news, which fall back to the search.
+OUTAGE_CALLS = [*PAGE_CALLS, ("get_news", ("AAPL",))]
 
 
 @pytest.mark.parametrize("warm", [True, False], ids=["warm", "cold"])
@@ -85,7 +101,7 @@ OUTAGE_CALLS = [
 @pytest.mark.parametrize(
     ("call", "args"), OUTAGE_CALLS, ids=[c for c, _ in OUTAGE_CALLS]
 )
-def test_an_outage_is_reported_as_one(yahoo_down, call, args, exc, warm):
+def test_an_outage_is_reported_as_one(yahoo_down, real_search, call, args, exc, warm):
     yahoo_down(exc, warm=warm)
     with pytest.raises(ToolError, match="could not be reached"):
         getattr(yahoo, call)(*args)
@@ -178,31 +194,6 @@ def yahoo_page(tmp_path, monkeypatch):
     yf_cache.set_cache_location(old)
 
 
-# Every tool that asks Yahoo for one symbol's data, and get_quotes for several.
-# Measured 2026-12-17 with yfinance 1.8.0: the first five read the page as an
-# unknown symbol or a stock that never paid, the rest as an unexpected
-# JSONDecodeError, and get_quotes listed every symbol under not_found.
-PAGE_CALLS = [
-    ("get_history", ("AAPL",)),
-    ("get_dividends", ("AAPL",)),
-    ("get_shares", ("AAPL",)),
-    ("get_financials", ("AAPL",)),
-    ("get_quote", ("AAPL",)),
-    ("get_quotes", (["AAPL", "MSFT"],)),
-    ("get_company_info", ("AAPL",)),
-    ("get_calendar", ("AAPL",)),
-    ("get_recommendations", ("AAPL",)),
-    ("get_earnings", ("AAPL",)),
-    ("get_estimates", ("AAPL",)),
-    ("get_upgrades_downgrades", ("AAPL",)),
-    ("get_holders", ("AAPL",)),
-    ("get_insider_activity", ("AAPL",)),
-    ("get_sec_filings", ("AAPL",)),
-    ("get_options", ("AAPL",)),
-    ("get_fund_data", ("AAPL",)),
-]
-
-
 @pytest.mark.parametrize("warm", [True, False], ids=["warm", "cold"])
 @pytest.mark.parametrize(("call", "args"), PAGE_CALLS, ids=[c for c, _ in PAGE_CALLS])
 def test_the_outage_page_is_reported_as_an_outage(yahoo_page, call, args, warm):
@@ -274,11 +265,17 @@ def _error(code):
 
 
 def _refused_crumb(url):
-    """The quote endpoints refuse the crumb, the others answer with nothing."""
+    """The quote endpoints refuse the crumb, the others answer with nothing.
+
+    Nothing at the share series is one result without a series, as Yahoo
+    answers a symbol it has none for (measured 2026-12-19). An empty list of
+    results, which Yahoo does not send, made yfinance raise an IndexError.
+    """
     if "/v7/finance/quote" in url or "quoteSummary" in url:
         return _Status(url, 401, _error("Unauthorized"))
     if "timeseries" in url:
-        return _Status(url, 200, {"timeseries": {"result": [], "error": None}})
+        nothing = {"meta": {"symbol": ["AAPL"], "type": ["annualBasicAverageShares"]}}
+        return _Status(url, 200, {"timeseries": {"result": [nothing], "error": None}})
     return _Status(url, 200, {"chart": {"result": None, "error": None}})
 
 
@@ -351,6 +348,7 @@ def test_an_error_status_is_no_unknown_symbol(yahoo_status, call, args, answer):
     with pytest.raises(ToolError) as caught:
         getattr(yahoo, call)(*args)
     assert not isinstance(caught.value, SymbolNotFoundError)
+    assert "unexpected" not in str(caught.value)
 
 
 @pytest.mark.parametrize(
@@ -414,6 +412,7 @@ def test_an_error_status_at_the_search_is_no_empty_search(
     with pytest.raises(ToolError) as caught:
         getattr(yahoo, call)(*args)
     assert not isinstance(caught.value, SymbolNotFoundError)
+    assert "unexpected" not in str(caught.value)
     assert "instead of results" in str(caught.value)
     # Yahoo answered, with an error.
     last = tickers.last_answer()
