@@ -344,12 +344,9 @@ def test_the_oldest_tested_python_is_the_floor_everywhere():
     )
 
 
-_ROOT = PACKAGE_DIR.parent.parent
-
-
 def _layout_paths() -> list[str]:
     """Every path the "Project layout" block of CLAUDE.md names, by its indent."""
-    text = (_ROOT / "CLAUDE.md").read_text(encoding="utf-8")
+    text = (REPO / "CLAUDE.md").read_text(encoding="utf-8")
     block = text.split("## Project layout", 1)[1].split("```", 2)[1]
     paths, parents = [], []
     for line in block.splitlines():
@@ -366,7 +363,7 @@ def _layout_paths() -> list[str]:
 def test_every_path_in_the_layout_block_exists() -> None:
     paths = _layout_paths()
     assert "src/benethos_yahoo_finance_mcp/logbook/_describe.py" in paths
-    missing = [p for p in paths if not (_ROOT / p).exists()]
+    missing = [p for p in paths if not (REPO / p).exists()]
     assert not missing, f"CLAUDE.md names paths that do not exist: {missing}"
 
 
@@ -374,10 +371,10 @@ def test_everything_outside_the_package_is_in_the_layout_block() -> None:
     """A new folder at the root or a script outside src/ came through unnamed,
     and scripts/ went into the block by hand. Most scripts stand only in a
     comment of the block, so a file name counts anywhere in its text."""
-    text = (_ROOT / "CLAUDE.md").read_text(encoding="utf-8")
+    text = (REPO / "CLAUDE.md").read_text(encoding="utf-8")
     block = text.split("## Project layout", 1)[1].split("```", 2)[1]
     paths = _layout_paths()
-    files = [path.relative_to(_ROOT).as_posix() for path in tracked()]
+    files = [path.relative_to(REPO).as_posix() for path in tracked()]
     folders = {name.split("/", 1)[0] for name in files if "/" in name}
     unnamed = sorted(
         folder
@@ -427,9 +424,9 @@ def _unnamed(package: Path, docs: str, layout: set[str]) -> list[str]:
 
 def test_every_module_is_named_in_claude_md_or_the_concept() -> None:
     """A module nobody names is one a contributor will not find the rules of."""
-    files = [_ROOT / "CLAUDE.md", *sorted((_ROOT / "docs").rglob("*.md"))]
+    files = [REPO / "CLAUDE.md", *sorted((REPO / "docs").rglob("*.md"))]
     docs = "".join(path.read_text(encoding="utf-8") for path in files)
-    prefix = PACKAGE_DIR.relative_to(_ROOT).as_posix() + "/"
+    prefix = PACKAGE_DIR.relative_to(REPO).as_posix() + "/"
     layout = {p.removeprefix(prefix) for p in _layout_paths() if p.startswith(prefix)}
     unnamed = _unnamed(PACKAGE_DIR, docs, layout)
     assert not unnamed, f"named in neither CLAUDE.md nor docs/: {unnamed}"

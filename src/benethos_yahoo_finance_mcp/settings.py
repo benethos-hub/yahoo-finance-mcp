@@ -26,6 +26,8 @@ LOG_LEVELS = ("DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL")
 TRANSPORTS = ("stdio", "streamable-http", "sse")
 # Where streamable-http serves without --path, read by the SSE warning too.
 STREAMABLE_HTTP_PATH = "/mcp"
+# Where sse serves without --path.
+SSE_PATH = "/sse"
 
 # There is deliberately no command-line flag for the token. An argument is
 # visible in the process list to every other user on the machine and lands in
@@ -122,7 +124,7 @@ class Settings:
         """The URL path an HTTP transport serves on, defaulted per transport."""
         if self.path:
             return self.path
-        return "/sse" if self.transport == "sse" else STREAMABLE_HTTP_PATH
+        return SSE_PATH if self.transport == "sse" else STREAMABLE_HTTP_PATH
 
 
 def load_settings(
@@ -235,8 +237,9 @@ def load_settings(
         bearer_token=token_from(env),
         ignored=tuple(ignored),
     )
-    # The port is the one environment value that does not fall back: a
-    # server that silently moved to 8000 would listen on the wrong port, and
+    # Of the values from_env parses, the transport and the port do not fall
+    # back, the transport above. The port: a server that silently moved to
+    # 8000 would listen on the wrong port, and
     # the image's healthcheck, which reads the same variable, would fail for
     # good. Only an HTTP transport binds it, so stdio does not trip over a
     # stray value and only records it.
