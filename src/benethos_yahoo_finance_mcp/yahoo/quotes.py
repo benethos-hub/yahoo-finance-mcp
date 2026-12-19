@@ -205,7 +205,12 @@ def get_quotes(symbols: list[str], *, limit: int = QUOTES_MAX) -> dict[str, Any]
                 exc, f"Failed to load quote for {sym!r}"
             ) from exc
         except Exception as exc:  # noqa: BLE001 - one symbol does not cost the batch
-            failed = failed or exc
+            # Wrapped at once, so the fault reaches the log even when another
+            # symbol answers and the call succeeds. The first one only, one
+            # line per call.
+            if failed is None:
+                failed = tickers.wrap_upstream(exc, "Failed to load quotes")
+                failed.__cause__ = exc
             not_found.append(sym)
             continue
         tickers.answered(True)
@@ -224,9 +229,7 @@ def get_quotes(symbols: list[str], *, limit: int = QUOTES_MAX) -> dict[str, Any]
     # No quote at all while a symbol failed: "none found" would mislead, the
     # failure is the answer.
     if not quotes and failed is not None:
-        if isinstance(failed, ToolError):
-            raise failed
-        raise tickers.wrap_upstream(failed, "Failed to load quotes") from failed
+        raise failed
 
     return {
         "count": len(quotes),

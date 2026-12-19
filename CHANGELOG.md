@@ -78,6 +78,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   in the server. `get_shares` answered "unexpected KeyError" and logged a
   traceback, now it reports an error status as on every other tool, or
   that Yahoo's answer held no share series.
+- A fault in code at one symbol of `get_quotes` is logged when another
+  symbol answers, too. It stayed a symbol not found, and nothing reached
+  the operator's log.
 
 ### Security
 
