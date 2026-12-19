@@ -87,6 +87,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `get_history` with `limit` answered the default period as if asked for
   it. A client that sends extra keys now gets an error. The tool
   definitions are the same byte for byte.
+- An unusable `YF_MCP_TRANSPORT`, `http` or `streamable_http` for
+  instance, stops the start with a message that names the variable and
+  the three values it takes, under every transport. It fell back to stdio
+  with a warning, and in the container image that ended the server at
+  once on its closed stdin, so the container restarted it in a silent
+  loop.
 
 ### Fixed
 
@@ -108,6 +114,22 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - A fault in code at one symbol of `get_quotes` is logged when another
   symbol answers, too. It stayed a symbol not found, and nothing reached
   the operator's log.
+
+- An allowed host with a scheme, a path or no name before its port,
+  `http://localhost:8000` or `localhost:8000/mcp`, and an http or https
+  origin without a host, `http://:8000`, stop the start with a message.
+  They were taken as given, and since no client sends such a `Host`,
+  every request got HTTP 421.
+
+- An allowed origin with an unbalanced bracket, `http://[::1` say, stops
+  the start with the message every malformed origin gets. It ended the
+  start with a traceback and exit 1. The message now says the scheme is
+  written in lower case, since `HTTP://localhost:8000` read as a form
+  that was wrong.
+
+- `--host [::1]` binds the IPv6 loopback address under Linux too. The
+  brackets went to the resolver, which knows no such name there, and the
+  server failed after its start lines. Windows bound it as it was.
 
 ### Security
 

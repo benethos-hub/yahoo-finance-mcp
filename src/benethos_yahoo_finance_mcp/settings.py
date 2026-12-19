@@ -86,8 +86,8 @@ _WEB_SCHEMES = ("http://", "https://")
 class SettingsError(ValueError):
     """A value that cannot be used, from a flag, or from the environment where
     ignoring it would change what the server guards or where it listens
-    (port, path, origins, hosts, cache directory). The message is written for
-    the user."""
+    (transport, port, path, origins, hosts, cache directory). The message is
+    written for the user."""
 
 
 @dataclass(frozen=True)
@@ -136,9 +136,9 @@ def load_settings(
     takes the raw ``<NAME>=<SECONDS>`` items. Raises :class:`SettingsError`
     for a value that cannot be used, from a flag, or from the environment
     where ignoring it would change what the server guards or where it listens
-    (port, path, origins, hosts, cache directory). The port and an origin list
-    with no http or https origin stop an HTTP start only. Any other unusable
-    environment value falls back to the default and is recorded in
+    (transport, port, path, origins, hosts, cache directory). The port and an
+    origin list with no http or https origin stop an HTTP start only. Any other
+    unusable environment value falls back to the default and is recorded in
     :attr:`Settings.ignored`, because a variable set somewhere out of sight
     should not stop the server.
     """
@@ -162,6 +162,16 @@ def load_settings(
     transport = given("transport") or from_env(
         "YF_MCP_TRANSPORT", _choice(TRANSPORTS, str.lower), Settings.transport
     )
+    # The transport cannot fall back: it says where the server listens, and in
+    # the image an unusable value started stdio, which ended at once on the
+    # closed stdin, and the container restarted it in a silent loop. Whether
+    # an HTTP start was meant cannot be told from the value, so every start
+    # stops.
+    for variable, raw in ignored:
+        if variable == "YF_MCP_TRANSPORT":
+            raise SettingsError(
+                f"YF_MCP_TRANSPORT must be one of {', '.join(TRANSPORTS)}, got {raw!r}"
+            )
     log_level = given("log_level") or from_env(
         "YF_MCP_LOG_LEVEL", _choice(LOG_LEVELS, str.upper), Settings.log_level
     )
@@ -208,7 +218,7 @@ def load_settings(
 
     settings = Settings(
         transport=transport,
-        host=(given("host") or env.get("YF_MCP_HOST") or "").strip() or Settings.host,
+        host=_bind_host(given("host") or env.get("YF_MCP_HOST")),
         port=port,
         path=given("path") or env.get("YF_MCP_PATH") or None,
         allowed_hosts=split_csv(
@@ -255,6 +265,14 @@ def load_settings(
                 "host. Only the port may be :*, localhost:* for instance. To "
                 "accept any Host, leave both lists empty, an exposed bind "
                 "such as 0.0.0.0 then has the guard off"
+            )
+        # A Host header is a name and a port, nothing else. A scheme, a path or
+        # no name at all is a Host no client sends, so every request got 421.
+        if _not_a_host(allowed):
+            raise SettingsError(
+                f"invalid allowed host {allowed!r} in --allowed-hosts or "
+                "YF_MCP_ALLOWED_HOSTS, expected host[:port] such as "
+                "localhost:8000, without a scheme or a path"
             )
     # Starlette asserts on a route path without a leading slash, which ended
     # the server with an AssertionError after its start line.
@@ -364,19 +382,32 @@ def origins_from(value: str | None) -> tuple[str, ...]:
     query, a fragment, a user name), stops the start: ignoring the whole list
     would switch the guard off for an exposed bind, which is worse. It comes
     from ``--allowed-origins`` or ``YF_MCP_ALLOWED_ORIGINS``, and the message
-    names both. An http or https origin with a ``*`` in its host stops the
+    names both. An http or https origin without a host, ``http://:8000``
+    say, stops the start, since it derived the host ``:8000`` no client
+    sends. One with a ``*`` in its host stops the
     start too: the SDK takes only ``:*`` at the end for any port, so
     ``http://*`` derived the host ``*`` and every request got 421.
     """
     origins = []
     for item in split_csv(value):
         origin = item.rstrip("/")
-        parts = urlsplit(origin)
+        malformed = SettingsError(
+            f"invalid allowed origin {item!r} in --allowed-origins or "
+            "YF_MCP_ALLOWED_ORIGINS, expected scheme://host[:port] in lower "
+            "case such as http://localhost:8000"
+        )
+        try:
+            parts = urlsplit(origin)
+        except ValueError:
+            # An unbalanced bracket of an IPv6 address, http://[::1 say.
+            raise malformed from None
         if origin != f"{parts.scheme}://{parts.netloc}" or "@" in parts.netloc:
+            raise malformed
+        if origin.startswith(_WEB_SCHEMES) and not parts.hostname:
             raise SettingsError(
                 f"invalid allowed origin {item!r} in --allowed-origins or "
-                "YF_MCP_ALLOWED_ORIGINS, expected scheme://host[:port] such as "
-                "http://localhost:8000"
+                "YF_MCP_ALLOWED_ORIGINS, it names no host. Expected "
+                "scheme://host[:port] such as http://localhost:8000"
             )
         if origin.startswith(_WEB_SCHEMES) and _wildcard_host(parts.netloc):
             raise SettingsError(
@@ -405,6 +436,29 @@ def hosts_from_origins(origins: Sequence[str]) -> list[str]:
         if netloc and netloc not in hosts:
             hosts.append(netloc)
     return hosts
+
+
+def _bind_host(value: str | None) -> str:
+    """The address to bind, an IPv6 address without the brackets of a URL.
+
+    ``[::1]`` is how a URL writes it, but the resolver under Linux knows no
+    such name, so uvicorn failed after the start lines while Windows bound
+    it. The guard puts the brackets back for the Host it allows.
+    """
+    host = (value or "").strip() or Settings.host
+    if host.startswith("[") and host.endswith("]"):
+        return host[1:-1]
+    return host
+
+
+def _not_a_host(host: str) -> bool:
+    """Whether ``host`` cannot be a Host header: no name before its port, or a
+    scheme, a path, a user name or a blank in it."""
+    return (
+        host.startswith(":")
+        or any(c in host for c in "/@")
+        or any(c.isspace() for c in host)
+    )
 
 
 def _wildcard_host(host: str) -> bool:

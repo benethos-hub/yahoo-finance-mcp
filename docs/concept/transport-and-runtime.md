@@ -112,12 +112,17 @@ Part of the [concept](../CONCEPT.md): section 4.
   falls back to its default with a warning in the log, and so does a
   `YF_MCP_CACHE_TTL_<NAME>` whose name is no cached kind of data, which is
   then not used at all. A flag value that cannot be used is a usage error.
-  Some values stop every start, stdio included: a path without a leading
+  Some values stop every start, stdio included: a transport that is none of
+  the three, since it says where the server listens and in the image an
+  unusable one started stdio, which ended at once on the closed stdin and
+  restarted in a silent loop, a path without a leading
   `/`, an origin that is not `scheme://host[:port]`, since an allow-list
   ignored would turn the guard off for an exposed bind, a `*` in an
   allowed host or in the host of an http or https origin other than `:*`
   for any port, since the SDK knows no other wildcard and every request
-  would get 421, and a cache that is on without a home directory to keep
+  would get 421, an allowed host with a scheme, a path, a user name or no
+  name before its port and an http or https origin without a host, for the
+  same reason, and a cache that is on without a home directory to keep
   it in. Two more stop an HTTP start only, as a usage error. A port that is
   no whole number from 1 to 65535, from the flag or the environment, since
   a server that silently moved to 8000 would listen on the wrong port while
@@ -146,7 +151,9 @@ Part of the [concept](../CONCEPT.md): section 4.
   (`streamable_http_app` / `sse_app`, via `transport.http_app`) as an
   explicit argument: a localhost bind keeps the protective localhost allow-list
   (decided by address, so `LOCALHOST`, `localhost.`, `127.0.0.2` and
-  `[::1]` count, and `YF_MCP_HOST` is trimmed first). Any other name is
+  `[::1]` count, and `YF_MCP_HOST` is trimmed first, an IPv6 address
+  bound without its brackets, which the Linux resolver does not read).
+  Any other name is
   resolved the way the bind resolves it and counts as loopback when every
   address it has is: the machine's own name where the hosts file points it
   at 127.0.1.1, as Debian's does, or a short spelling such as `127.1` that

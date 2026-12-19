@@ -754,7 +754,7 @@ setting and has none. Precedence is
 | Flag | Env var | Default | Description |
 |------|---------|---------|-------------|
 | `--version` | — | — | Print the version and exit. The same value the server reports in the MCP handshake and `server_status` answers. |
-| `--transport` | `YF_MCP_TRANSPORT` | `stdio` | `stdio`, `streamable-http`, or `sse` (deprecated, see [Compatible clients](#compatible-clients)). |
+| `--transport` | `YF_MCP_TRANSPORT` | `stdio` | `stdio`, `streamable-http`, or `sse` (deprecated, see [Compatible clients](#compatible-clients)). Anything else stops the start, from the flag and from the variable alike. |
 | `--host` | `YF_MCP_HOST` | `127.0.0.1` | Bind host for HTTP transports (`0.0.0.0` for remote). |
 | `--port` | `YF_MCP_PORT` | `8000` | Port for HTTP transports, 1 to 65535. Anything else stops an HTTP start, from the flag and from the variable alike. |
 | `--path` | `YF_MCP_PATH` | `/mcp` (`/sse` for sse) | URL path for HTTP transports, starting with `/`. Anything else stops the start. |
@@ -817,7 +817,9 @@ line is plain text.
 > works on its own as well, and either list is derived from the other when
 > only one is given. Only the port may be a wildcard, `localhost:*`. A host
 > such as `*` or `*.example.com`, or an origin such as `http://*`, stops the
-> start, since no client sends that name. The origin of a browser
+> start, since no client sends that name, and so does a host with a scheme
+> or a path, `http://localhost:8000` or `localhost:8000/mcp`, or an origin
+> without a host, `http://:8000`. The origin of a browser
 > extension, `moz-extension://*` for every Firefox extension, names no
 > host. A list of such origins alone needs `--allowed-hosts` beside it, or
 > the server does not start. The image and both compose files
