@@ -87,9 +87,9 @@ Part of the [concept](../CONCEPT.md): section 9.
   as not found. Before, eleven tools reported an unexpected
   `JSONDecodeError` with a traceback in the log, and the rest an unknown
   symbol or a stock that never paid. `server_status` reads the request as
-  not reached. `search`, `get_news` and `get_market` pass on yfinance's own
-  text for the page, `*** YAHOO! FINANCE IS CURRENTLY DOWN! ***`, which says
-  the same.
+  not reached, and so does every tool that reads Yahoo's search, `search`,
+  an ISIN and the news. `get_market` passes on yfinance's own text for the
+  page, `*** YAHOO! FINANCE IS CURRENTLY DOWN! ***`, which says the same.
   yfinance's own switch, `raise_errors`, is deprecated, and its replacement
   `hide_exceptions` holds for every call at once.
 - `ToolError` derives from the SDK's own `ToolError`, and that is what carries

@@ -69,7 +69,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `get_news` answered no news, where yfinance had read Yahoo's error body
   as an empty search. Each now reports that the search answered with an
   error, and `get_quotes` ends the call as on any other outage. A search
-  that finds nothing still answers an empty list.
+  that finds nothing still answers an empty list. The page Yahoo serves
+  while it is down reads at the search as it does at every other tool,
+  "a page instead of data", and `server_status` counts it as not reached,
+  where `search`, an ISIN and the news passed on yfinance's
+  `*** YAHOO! FINANCE IS CURRENTLY DOWN! ***` and counted it as reached.
 
 ### Security
 

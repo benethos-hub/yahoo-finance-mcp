@@ -387,3 +387,22 @@ def test_an_empty_search_and_an_unknown_isin_stay_what_they_are(
     assert len(searches) == 1
     assert yahoo.search("qzxvwqzxvw") == []
     assert yahoo.get_news("ZZZZNOTREAL")["count"] == 0
+
+
+@pytest.mark.parametrize(
+    ("call", "args"),
+    [c for c in SEARCH_CALLS if c[0] != "get_quotes"],
+    ids=[c for c, _ in SEARCH_CALLS if c != "get_quotes"],
+)
+def test_the_outage_page_at_the_search_is_reported_as_an_outage(
+    yahoo_page, real_search, call, args
+):
+    """yfinance raises its own text in capitals for the page at the search,
+    which read as an answer, where every other tool reports the page."""
+    yahoo_page(warm=True)
+    tickers.answered(True)
+    with pytest.raises(ToolError, match="instead of data") as caught:
+        getattr(yahoo, call)(*args)
+    assert "CURRENTLY DOWN" not in str(caught.value)
+    last = tickers.last_answer()
+    assert last is not None and last.reachable is False

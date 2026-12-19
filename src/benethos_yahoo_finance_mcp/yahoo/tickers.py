@@ -18,7 +18,7 @@ from datetime import date
 from typing import Any, NamedTuple
 
 import yfinance as yf
-from yfinance.exceptions import YFException, YFRateLimitError
+from yfinance.exceptions import YFDataException, YFException, YFRateLimitError
 
 from .. import logbook
 from ..errors import RateLimitError, SymbolNotFoundError, ToolError
@@ -255,9 +255,14 @@ def searched(query: str, message: str, **kwargs: Any) -> yf.Search:
     cause, which counts among :data:`OUTAGE_ERRORS`.
     """
     with upstream(message):
-        result = yf.Search(query, **kwargs)
-    response = result.response or {}
-    if "quotes" in response:
+        try:
+            result: yf.Search | None = yf.Search(query, **kwargs)
+        except YFDataException:
+            # What yfinance raises at the search for Yahoo's page, in
+            # capitals, and only for it. A rate limit is no YFDataException.
+            result = None
+    response = (result.response or {}) if result is not None else {}
+    if result is not None and "quotes" in response:
         return result
     if not response:
         answered(False)
@@ -396,5 +401,10 @@ def get_ticker(symbol: str) -> yf.Ticker:
     except ValueError as exc:
         searched(key, f"Failed to resolve {key!r}", max_results=1)
         raise SymbolNotFoundError(key) from exc
+    except YFDataException:
+        # The search behind an ISIN raises it for Yahoo's page only, see
+        # searched().
+        answered(False)
+        raise ToolError(f"Failed to resolve {key!r}: {_PAGE}") from SearchFailed()
     except Exception as exc:  # noqa: BLE001 - normalize what the constructor raises
         raise wrap_upstream(exc, f"Failed to resolve {key!r}") from exc
