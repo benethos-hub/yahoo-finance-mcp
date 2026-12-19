@@ -557,3 +557,43 @@ def test_get_shares_holds_its_ceiling(patch_ticker):
     patch_ticker(FakeTicker(shares_full=pd.Series(range(300), index=idx)))
     out = yahoo.get_shares("aapl", limit=10_000)
     assert out["count"] == yahoo.SHARES_MAX
+
+
+class _ActionsFail(FakeTicker):
+    """A ticker whose announced actions raise ``error`` when read."""
+
+    def __init__(self, error, **attrs):
+        super().__init__(**attrs)
+        self._attrs["error"] = error
+
+    @property
+    def corporate_actions(self):
+        raise self._attrs["error"]
+
+
+def test_get_calendar_keeps_its_calendar_when_the_list_cannot_be_read(patch_ticker):
+    """yfinance raises for a 200 without the module, and the whole call failed
+    as "Failed to load calendar" with the calendar it had read."""
+    error = YFDataException("Failed to parse json response from Yahoo Finance")
+    patch_ticker(_ActionsFail(error, calendar={"Earnings Average": 1.0}))
+    out = yahoo.get_calendar("XXX")
+    assert out["calendar"] == {"Earnings Average": 1.0}
+    assert out["announced"] == []
+
+
+def test_get_calendar_still_ends_on_a_rate_limit_at_the_list(patch_ticker):
+    patch_ticker(_ActionsFail(YFRateLimitError(), calendar={"Earnings Average": 1.0}))
+    with pytest.raises(RateLimitError):
+        yahoo.get_calendar("XXX")
+
+
+@pytest.mark.parametrize("ratio", ["inf:1", "nan:1", "1e400:1"])
+def test_get_calendar_passes_on_a_ratio_that_is_no_finite_number(patch_ticker, ratio):
+    """int() raised outside the try, and the calendar was lost with it."""
+    actions = _actions((pd.Timestamp("2026-12-30"), "SPLIT", None, ratio, "x"))
+    patch_ticker(
+        FakeTicker(calendar={"Earnings Average": 1.0}, corporate_actions=actions)
+    )
+    out = yahoo.get_calendar("XXX")
+    assert out["calendar"] == {"Earnings Average": 1.0}
+    assert out["announced"] == [{"date": "2026-12-30", "type": "SPLIT", "ratio": ratio}]

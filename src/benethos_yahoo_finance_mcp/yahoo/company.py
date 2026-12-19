@@ -305,11 +305,14 @@ def _ratio(value: Any) -> str | None:
         return None
     parts = []
     for part in value.split(":"):
+        # "nan" and "inf" pass float() and fail int(), and either failure
+        # leaves the ratio as Yahoo wrote it.
         try:
             number = round(float(part), 4)
-        except ValueError:
+            whole = int(number)
+        except (ValueError, OverflowError):
             return value
-        parts.append(str(int(number)) if number == int(number) else str(number))
+        parts.append(str(whole) if number == whole else str(number))
     return ":".join(parts)
 
 
@@ -355,12 +358,21 @@ def get_calendar(symbol: str) -> dict[str, Any]:
     a calendar but with an announced action answers with the list alone.
     """
     ticker = tickers.get_ticker(symbol)
-    with tickers.upstream(f"Failed to load calendar for {symbol!r}"):
+    message = f"Failed to load calendar for {symbol!r}"
+    with tickers.upstream(message):
         cal = ticker.calendar
-        announced = _announced(ticker.corporate_actions)
+    # The list is an addition to the calendar, so an answer for it yfinance
+    # cannot read, a 200 without the module say, leaves the calendar standing.
+    # A rate limit or an outage still ends the call.
+    with tickers.upstream(message):
+        try:
+            actions = ticker.corporate_actions
+        except YFDataException:
+            actions = None
+    announced = _announced(actions)
 
     if not cal and not announced:
-        tickers.reachable(ticker, f"Failed to load calendar for {symbol!r}")
+        tickers.reachable(ticker, message)
         raise SymbolNotFoundError(symbol, reason=tickers.EQUITY_ONLY_REASON)
 
     return {
