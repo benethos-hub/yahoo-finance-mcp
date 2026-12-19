@@ -5,6 +5,9 @@ Part of the [concept](../CONCEPT.md): sections 5 and 6.
 ## 5. Data source rules
 
 - Single source: `yfinance`. No other provider, no direct HTTP scraping.
+  The one URL the server names itself is Yahoo's quote endpoint, which
+  `tickers.reachable` asks through yfinance's own session after an empty
+  answer, to tell an outage from a missing symbol (§9).
 - One cache layer: successful tool **results** are cached persistently with
   per-tool TTLs (see §8a). `yahoo.tickers.get_ticker` builds a new
   `yf.Ticker` for every call and shares none. The SDK runs the sync tools in
@@ -41,7 +44,9 @@ Part of the [concept](../CONCEPT.md): sections 5 and 6.
   one letter or digit among them, as in `^GSPC`, `EURUSD=X`, `BRK-B`,
   `M&M.NS`. `yahoo.tickers.get_ticker` answers
   anything else with `SymbolNotFoundError` before yfinance is asked, since the
-  symbol goes into the path of Yahoo's URLs. 128 symbols from 25 live
+  symbol goes into the path of Yahoo's URLs. A symbol that is empty after
+  trimming is refused with a `ToolError` that asks for one, and so are an
+  empty search query and an empty sector, industry or market key. 128 symbols from 25 live
   searches across markets, futures, currencies and crypto all fit, checked
   2026-09-30.
 - In practice that accepts both a **Yahoo ticker** (`AAPL`, `SAP.DE`) and a
