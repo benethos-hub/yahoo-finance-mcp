@@ -103,7 +103,8 @@ Part of the [concept](../CONCEPT.md): section 10.
   required check, and a pull request runs neither.
 - `tests/smoke.py` is an ad-hoc **live** check against Yahoo, and it is not part of
   the pytest suite (no `test_*` functions, so it is not collected). It exits
-  with 1 when a section or one of its lists comes back empty and with 3 when
+  with 1 when a section or one of its lists comes back empty, `announced` of
+  `get_calendar` excepted, which is empty on most days, and with 3 when
   Yahoo rate-limits the run, does not answer in time or answers with its
   outage page ("Will be right back"), which `test_smoke.py` holds. Any other
   failure to reach Yahoo, a refused connection, a broken TLS handshake or a

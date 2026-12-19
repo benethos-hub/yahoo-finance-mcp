@@ -30,6 +30,12 @@ def test_an_empty_field_is_named():
     assert smoke.empty_fields(section) == ["rows", "extra"]
 
 
+def test_nothing_announced_is_no_missing_field():
+    """get_calendar's `announced` is empty on most days, its calendar is not."""
+    assert smoke.empty_fields({"calendar": {"x": 1}, "announced": []}) == []
+    assert smoke.empty_fields({"calendar": {}, "announced": []}) == ["calendar"]
+
+
 def test_a_null_figure_is_not_a_missing_section():
     """Yahoo leaves single figures out, as a market's status outside the US."""
     assert smoke.empty_fields({"key": "EUROPE", "status": None, "indices": [1]}) == []

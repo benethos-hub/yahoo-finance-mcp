@@ -13,11 +13,13 @@ from __future__ import annotations
 import asyncio
 import json
 
+import pandas as pd
 import pytest
 import yfinance
 
 from benethos_yahoo_finance_mcp import yahoo
 from benethos_yahoo_finance_mcp.errors import SymbolNotFoundError, ToolError
+from fakes import FakeTicker
 
 # Minimal valid arguments to invoke each tool (one per registered tool). Optional
 # parameters are omitted; required ones use a representative value.
@@ -435,3 +437,22 @@ def test_an_overlong_browse_key_is_refused_by_the_schema(call_tool, monkeypatch,
 def test_a_browse_key_of_the_usual_length_passes_the_schema(call_tool, monkeypatch):
     monkeypatch.setattr(yahoo, "get_sector", lambda *a, **k: {"ok": True})
     assert not call_tool("get_sector", {"key": "technology"}).is_error
+
+
+def test_get_calendar_brings_the_announced_list_through_the_sdk(
+    call_tool, patch_ticker
+):
+    """The list rides in the structured result and in the text block alike."""
+    actions = pd.DataFrame(
+        [(pd.Timestamp("2026-12-30"), "SPLIT", None, "5:1", "XXX announces a split")],
+        columns=["Date", "Type", "Amount", "Ratio", "Description"],
+    ).set_index("Date")
+    patch_ticker(
+        FakeTicker(calendar={"Earnings Average": 1.0}, corporate_actions=actions)
+    )
+    result = call_tool("get_calendar", {"symbol": "XXX"})
+    announced = [{"date": "2026-12-30", "type": "SPLIT", "ratio": "5:1"}]
+    assert not result.is_error
+    assert result.structured_content["announced"] == announced
+    (block,) = result.content
+    assert json.loads(block.text)["announced"] == announced

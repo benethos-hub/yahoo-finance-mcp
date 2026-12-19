@@ -34,7 +34,7 @@ it, so the estimate gives the order of size and not the bill.
 | `get_financials` | 546 | 1,310 | 328 |
 | `get_dividends` | 524 | 957 | 239 |
 | `get_news` | 403 | 933 | 233 |
-| `get_calendar` | 489 | 920 | 230 |
+| `get_calendar` | 685 | 1,119 | 280 |
 | `get_shares` | 335 | 1,213 | 303 |
 | `get_recommendations` | 500 | 942 | 236 |
 | `get_earnings` | 612 | 1,610 | 402 |
@@ -50,7 +50,7 @@ it, so the estimate gives the order of size and not the bill.
 | `get_market` | 501 | 1,016 | 254 |
 | `screen` | 1,633 | 3,092 | 773 |
 | `server_status` | 358 | 713 | 178 |
-| **24 tools** | 12,137 | **27,555** | **6,889** |
+| **24 tools** | 12,333 | **27,754** | **6,938** |
 
 The 7 prompts add 2,504 characters in `prompts/list`.
 
@@ -69,8 +69,8 @@ that every tool has a row here and a call in the smoke run.
 
 Each answer but that of `server_status` goes out twice, as that text block
 and as `structuredContent`
-(`_packed` in `tools/_base.py`), so the whole result is larger, 750
-characters against the 309 of the text block for `get_calendar`. What of it
+(`_packed` in `tools/_base.py`), so the whole result is larger, 776
+characters against the 321 of the text block for `get_calendar`. What of it
 reaches the model is up to the client. Claude Desktop hands it the text.
 
 | Tool | Call | Characters | Tokens, estimated |
@@ -84,7 +84,7 @@ reaches the model is up to the client. Claude Desktop hands it the text.
 | `get_financials` | MSFT | 6,639 | 1,660 |
 | `get_dividends` | KO | 14,171 | 3,543 |
 | `get_news` | MSFT | 4,837 | 1,209 |
-| `get_calendar` | MSFT | 309 | 77 |
+| `get_calendar` | MSFT | 321 | 80 |
 | `get_shares` | MSFT | 2,889 | 722 |
 | `get_recommendations` | MSFT | 427 | 107 |
 | `get_earnings` | MSFT | 1,908 | 477 |
