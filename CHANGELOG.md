@@ -142,6 +142,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   nothing" and `server_status` called Yahoo reachable. An empty sector,
   industry or market now asks Yahoo once more before it says so.
 
+- `get_market` reports Yahoo's outage page as an outage, "Yahoo answered
+  with a page instead of data and may be down", with `server_status`
+  reading Yahoo as not reached. It passed on yfinance's own sentence,
+  `*** YAHOO! FINANCE IS CURRENTLY DOWN! ***`, and counted Yahoo as
+  reachable. The same holds wherever yfinance raises that sentence.
+
 ### Security
 
 - The result cache is readable by its owner only on Linux and macOS: the

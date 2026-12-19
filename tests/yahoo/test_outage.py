@@ -214,6 +214,19 @@ def test_the_outage_page_is_reported_as_an_outage(yahoo_page, call, args, warm):
     assert answer is not None and answer.reachable is False
 
 
+def test_yfinances_own_outage_sentence_is_an_outage(yahoo_page):
+    """yfinance raises "*** YAHOO! FINANCE IS CURRENTLY DOWN! ***" where it sees
+    the page itself, the market summary among five places, and its text went
+    to the model with Yahoo counted as reachable."""
+    yahoo_page(warm=False)
+    tickers.answered(True)
+    with pytest.raises(ToolError, match="instead of data") as caught:
+        yahoo.get_market("US")
+    assert "CURRENTLY DOWN" not in str(caught.value)
+    answer = tickers.last_answer()
+    assert answer is not None and answer.reachable is False
+
+
 def test_the_outage_page_is_not_kept_as_a_stock_that_never_paid(yahoo_page, tmp_path):
     cache.configure(Settings(cache_enabled=True, cache_dir=tmp_path / "results"))
     try:
