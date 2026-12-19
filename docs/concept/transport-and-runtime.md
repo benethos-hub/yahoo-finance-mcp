@@ -152,7 +152,10 @@ Part of the [concept](../CONCEPT.md): section 4.
   addresses. An
   exposed bind accepts any `Host` unless `--allowed-hosts` /
   `--allowed-origins` narrow it (a `Host` that does not match gets HTTP
-  421, an `Origin` that does not match 403). Either list is
+  421, an `Origin` that does not match 403). The SDK compares both
+  without regard to case, takes `:*` at the end of an entry for any port
+  of digits, and refuses a request that carries two `Host` or two `Origin`
+  headers. Either list is
   derived from the other when only one is given. stdio has no HTTP
   surface and is handed no transport options at all. The image sets
   `YF_MCP_ALLOWED_HOSTS` to the loopback names and the compose service name,

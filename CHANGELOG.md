@@ -16,10 +16,20 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   over stdio, streamable HTTP in each protocol mode and SSE, and is the
   same: the tool definitions byte for byte, the prompts, the answer to
   `initialize`, every result and error text otherwise, the JSON-RPC
-  error codes and the log lines. Under the 2026-07-28 revision a refused
-  prompt is now answered with HTTP 200 instead of 400, its JSON-RPC
-  error unchanged. The SDK drops the schema titles it generated itself,
+  error codes and this server's own log lines. Under the 2026-07-28
+  revision a refused prompt is now answered with HTTP 200 instead of 400,
+  its JSON-RPC error unchanged. The SDK drops the schema titles it generated itself,
   so the server strips only the one left, `ScreenFilter` of `screen`.
+- With `mcp` 2.4.0 the `Host` and `Origin` guard of the HTTP transports
+  compares names without regard to case: an entry of `--allowed-hosts`
+  or `--allowed-origins` written in capitals now matches, and so does a
+  `Host` a client sends in capitals, where both got HTTP 421 or 403. An
+  entry ending in `:*` stands for a port of digits only, so `localhost:80a`
+  and `localhost:` are refused where they passed. A request with two
+  `Host` or two `Origin` headers is refused with 421 or 403. The warning
+  the SDK writes for a refused header quotes the value and cuts it at 256
+  characters (`Invalid Host header: 'evil.example'`), where it wrote the
+  value bare. Compared with 2.3.0 on the same requests.
 - Lock refresh: `starlette` 1.11.1 (was 1.11.0), under `mcp`, which
   serves both HTTP transports through it. A route no longer matches a
   path that ends in an encoded line break, so a request to `/mcp%0A`

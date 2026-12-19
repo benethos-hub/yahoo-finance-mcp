@@ -373,6 +373,34 @@ def test_a_loopback_bind_answers_its_own_address(bind, host_header):
     assert _refused(guard, host_header, "http://attacker.example") == 403
 
 
+def test_the_guard_ignores_case_and_refuses_what_is_no_host():
+    """What CONCEPT §4 says of the SDK's check, which mcp 2.4.0 changed: 2.3.0
+    refused a name in capitals and let the other three pass."""
+    from mcp.server.transport_security import TransportSecurityMiddleware
+    from starlette.requests import Request
+
+    ts = http_transport.transport_security_for("0.0.0.0", ["Proxy.Example:*"], [])
+    guard = TransportSecurityMiddleware(ts)
+    assert _refused(guard, "proxy.example:443") is None
+    assert _refused(guard, "PROXY.EXAMPLE:443", "HTTPS://proxy.example:8443") is None
+    assert _refused(guard, "proxy.example:80a") == 421
+    assert _refused(guard, "proxy.example:") == 421
+    twice = Request(
+        {
+            "type": "http",
+            "method": "POST",
+            "path": "/mcp",
+            "headers": [
+                (b"host", b"proxy.example:443"),
+                (b"host", b"proxy.example:443"),
+                (b"content-type", b"application/json"),
+            ],
+        }
+    )
+    refusal = asyncio.run(guard.validate_request(twice, is_post=True))
+    assert refusal is not None and refusal.status_code == 421
+
+
 @pytest.fixture
 def resolves(monkeypatch):
     """What a name resolves to, filled by the test. A name not in it has no
