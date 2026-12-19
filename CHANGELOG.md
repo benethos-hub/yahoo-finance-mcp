@@ -8,6 +8,18 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- `mcp` 2.4.0 (was 2.3.0), with the window raised to `~=2.4.0`, which
+  together with `mcp-types` 2.4.0 reaches every installation. When a
+  tool refuses its arguments, the error no longer repeats the value it
+  was given (`input_value`, `input_type`), where 2.3.0 quoted its start
+  and end and its type. The rest was compared with 2.3.0
+  over stdio, streamable HTTP in each protocol mode and SSE, and is the
+  same: the tool definitions byte for byte, the prompts, the answer to
+  `initialize`, every result and error text otherwise, the JSON-RPC
+  error codes and the log lines. Under the 2026-07-28 revision a refused
+  prompt is now answered with HTTP 200 instead of 400, its JSON-RPC
+  error unchanged. The SDK drops the schema titles it generated itself,
+  so the server strips only the one left, `ScreenFilter` of `screen`.
 - Lock refresh: `starlette` 1.11.1 (was 1.11.0), under `mcp`, which
   serves both HTTP transports through it. A route no longer matches a
   path that ends in an encoded line break, so a request to `/mcp%0A`

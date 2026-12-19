@@ -83,10 +83,11 @@ class _Server(MCPServer):
         """The tools, their schemas without pydantic's ``title`` keys.
 
         pydantic names every argument model and every field in its schema
-        (``get_quoteArguments``, ``Symbol``), one title per parameter, one
-        per model. A client shows a tool by its own title and the model reads
-        descriptions, so the keys were a seventh of every listing that nothing
-        reads.
+        (``get_quoteArguments``, ``Symbol``). The SDK drops the titles it
+        generated since 2.4.0, and the title of a model under ``$defs``
+        (``ScreenFilter``) is what still reaches this point. A client shows a
+        tool by its own title and the model reads descriptions, so no key of
+        that kind is read by anyone.
         """
         tools = await super().list_tools()
         for tool in tools:
