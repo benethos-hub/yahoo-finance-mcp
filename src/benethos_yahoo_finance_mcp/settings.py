@@ -76,6 +76,11 @@ _T = TypeVar("_T")
 _FALSY = {"0", "false", "no", "off", ""}
 
 
+# How an origin starts whose authority is the Host a browser sends. Any other
+# scheme, a browser extension's, carries an id there.
+WEB_SCHEMES = ("http://", "https://")
+
+
 class SettingsError(ValueError):
     """A flag value that cannot be used. The message is written for the user."""
 
@@ -231,6 +236,22 @@ def load_settings(
     # the server with an AssertionError after its start line.
     if settings.path is not None and not settings.path.startswith("/"):
         raise SettingsError(f"--path must start with '/', got {settings.path!r}")
+    # The origin of a browser extension, moz-extension://* say, names no host
+    # a client sends, so no Host list can be derived from it, and the guard
+    # would refuse every request with 421.
+    if (
+        settings.transport != "stdio"
+        and settings.allowed_origins
+        and not settings.allowed_hosts
+        and not any(
+            origin.startswith(WEB_SCHEMES) for origin in settings.allowed_origins
+        )
+    ):
+        raise SettingsError(
+            "--allowed-origins or YF_MCP_ALLOWED_ORIGINS names no http or https "
+            "origin, so no Host can be derived from it. Set --allowed-hosts or "
+            "YF_MCP_ALLOWED_HOSTS as well, to localhost:* for instance"
+        )
     return settings
 
 

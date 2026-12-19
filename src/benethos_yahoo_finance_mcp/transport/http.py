@@ -33,7 +33,7 @@ from mcp.server.transport_security import TransportSecuritySettings
 
 from .. import __version__
 from ..logbook import access, lifecycle
-from ..settings import TOKEN_VAR
+from ..settings import TOKEN_VAR, WEB_SCHEMES
 
 if TYPE_CHECKING:  # pragma: no cover - imported for typing only
     from mcp.server.mcpserver import MCPServer
@@ -92,10 +92,14 @@ def _hosts_from_origins(origins: Sequence[str]) -> list[str]:
 
     An origin's authority is exactly what a browser at that origin sends as
     ``Host``, including a ``:*`` port wildcard, which the SDK understands in
-    both lists.
+    both lists. That holds for http and https only: the origin of a browser
+    extension, ``moz-extension://*`` say, carries an id or a wildcard there
+    and gives no host.
     """
     hosts: list[str] = []
     for origin in origins:
+        if not origin.startswith(WEB_SCHEMES):
+            continue
         netloc = urlsplit(origin).netloc
         if netloc and netloc not in hosts:
             hosts.append(netloc)

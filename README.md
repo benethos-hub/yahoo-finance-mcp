@@ -805,7 +805,10 @@ line is plain text.
 > it down again, set `--allowed-hosts` (e.g. `benethos-yahoo-finance-mcp:8000`) — clients
 > whose `Host` is not on the list then get **HTTP 421**. `--allowed-origins`
 > works on its own as well, and either list is derived from the other when
-> only one is given. The image and both compose files in `containers/` set the
+> only one is given. The origin of a browser extension, `moz-extension://*`
+> for every Firefox extension, names no host and needs `--allowed-hosts`
+> beside it, or the server does not start. The image and both compose files
+> in `containers/` set the
 > list for you: `localhost:*,127.0.0.1:*,[::1]:*,benethos-yahoo-finance-mcp:*`.
 > Without it a web page whose domain an attacker points at 127.0.0.1 could call
 > every tool from a browser on the host. Add the name a proxy in front uses, or

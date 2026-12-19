@@ -156,7 +156,10 @@ Part of the [concept](../CONCEPT.md): section 4.
   without regard to case, takes `:*` at the end of an entry for any port
   of digits, and refuses a request that carries two `Host` or two `Origin`
   headers. Either list is
-  derived from the other when only one is given. stdio has no HTTP
+  derived from the other when only one is given. An origin may be the
+  scheme of a browser extension with a wildcard, `moz-extension://*`. It
+  names no host, so none is derived from it, and a start with such origins
+  alone stops and asks for `--allowed-hosts`. stdio has no HTTP
   surface and is handed no transport options at all. The image sets
   `YF_MCP_ALLOWED_HOSTS` to the loopback names and the compose service name,
   and both compose files set it again, because the image binds `0.0.0.0` and

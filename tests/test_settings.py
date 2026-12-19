@@ -205,6 +205,19 @@ class TestOrigins:
             "https://a.example",
         )
 
+    def test_an_extension_origin_alone_stops_the_start(self):
+        """It names no host, and the list derived from it refused everyone."""
+        given = {"transport": "streamable-http"}
+        env = {"YF_MCP_ALLOWED_ORIGINS": "moz-extension://*"}
+        with pytest.raises(SettingsError, match="names no http or https origin"):
+            load_settings(given, env)
+        hosts = {**env, "YF_MCP_ALLOWED_HOSTS": "localhost:*"}
+        assert load_settings(given, hosts).allowed_origins == ("moz-extension://*",)
+        web = {"YF_MCP_ALLOWED_ORIGINS": "moz-extension://*, http://localhost:3000"}
+        assert len(load_settings(given, web).allowed_origins) == 2
+        # stdio binds nothing and reads neither list.
+        assert load_settings({}, env).allowed_origins == ("moz-extension://*",)
+
     def test_a_port_wildcard_is_kept(self):
         env = {"YF_MCP_ALLOWED_ORIGINS": "http://localhost:*"}
         assert load_settings({}, env).allowed_origins == ("http://localhost:*",)

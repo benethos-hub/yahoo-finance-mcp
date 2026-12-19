@@ -401,6 +401,26 @@ def test_the_guard_ignores_case_and_refuses_what_is_no_host():
     assert refusal is not None and refusal.status_code == 421
 
 
+def test_an_extension_origin_passes_beside_a_host_list():
+    """The SDK takes a scheme wildcard since mcp 2.4.0. Such an origin is no
+    host: derived as one, ``*`` or the extension's id, it refused every
+    request."""
+    from mcp.server.transport_security import TransportSecurityMiddleware
+
+    extension = "moz-extension://4f3c0e2a-1b2c-4d5e-8f90-123456789abc"
+    ts = http_transport.transport_security_for(
+        "127.0.0.1", ["localhost:*"], ["moz-extension://*"]
+    )
+    guard = TransportSecurityMiddleware(ts)
+    assert _refused(guard, "localhost:8000", extension) is None
+    assert _refused(guard, "localhost:8000", "http://attacker.example") == 403
+
+    mixed = http_transport.transport_security_for(
+        "127.0.0.1", [], ["moz-extension://*", "http://localhost:3000"]
+    )
+    assert mixed.allowed_hosts == ["localhost:3000"]
+
+
 @pytest.fixture
 def resolves(monkeypatch):
     """What a name resolves to, filled by the test. A name not in it has no
