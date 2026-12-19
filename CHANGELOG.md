@@ -61,6 +61,16 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   same Python 3.15.3, pip, OpenSSL 3.5.10 and the same 90 Debian packages
   as before. It reaches the container image only.
 
+### Security
+
+- The result cache is readable by its owner only on Linux and macOS: the
+  server creates its folder with mode 0700 and the file with 0600, where
+  both followed the umask, mostly 0755 and 0644, and another user of the
+  same machine could read which symbols were looked up. A cache folder or
+  file that exists already keeps its permissions. Deleting the file, or a
+  `chmod`, brings it in line. Windows and the container image were not
+  affected.
+
 ## [0.16.0] - 2026-12-18
 
 ### Added
