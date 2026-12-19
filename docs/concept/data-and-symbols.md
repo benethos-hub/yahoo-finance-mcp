@@ -25,7 +25,10 @@ Part of the [concept](../CONCEPT.md): sections 5 and 6.
   caching sessions — so the result cache operates on our normalized output,
   not on HTTP responses.
 - Symbol resolution (name / ticker / ISIN) uses `yfinance.Search`, and the same
-  endpoint handles all three input kinds. The `search` tool calls it directly.
+  endpoint handles all three input kinds. The `search` tool calls it through
+  `tickers.searched`, the one door to Yahoo's search, which turns an answer
+  without results to read, an error body or Yahoo's outage page, into an
+  error rather than an empty match (§9).
   For an ISIN passed as a symbol, `yf.Ticker` calls it on its own (see §6).
 
 ## 6. Symbol model
@@ -50,7 +53,9 @@ Part of the [concept](../CONCEPT.md): sections 5 and 6.
   It still rests on an unofficial search endpoint, so it is **observed
   behaviour, not a guarantee** — it did not work at all when this section was
   first written, and it can change back. When the search finds nothing the
-  constructor raises, and the tool answers with `SymbolNotFoundError`.
+  constructor raises, and the tool answers with `SymbolNotFoundError`. When
+  the search gave no answer to read, an error body or Yahoo's outage page,
+  the tool says that instead, since the ISIN may well exist (§9).
 - A **name**, of a company or of a fund, is not a symbol. Callers resolve one
   via `search` and pass back the `symbol` it returns.
 - Every tool echoes the `symbol` it was given, uppercased, so the answer can

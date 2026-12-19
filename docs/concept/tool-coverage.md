@@ -14,7 +14,8 @@ A tool answers that with a `SymbolNotFoundError` whose reason says why the
 symbol is right and has no such data: single stocks only for the equity
 tools (`tickers.EQUITY_ONLY_REASON`), funds and ETFs only for
 `get_fund_data` (`funds.FUND_ONLY_REASON`), US listings only for
-`get_options`. So the model does not go looking for another ticker. This section keeps the probe results
+`get_options`, and issuers registered with the US SEC only for
+`get_sec_filings`. So the model does not go looking for another ticker. This section keeps the probe results
 and the decisions, so a yfinance bump or a new idea can be checked against
 them.
 
