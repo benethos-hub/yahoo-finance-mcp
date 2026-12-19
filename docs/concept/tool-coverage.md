@@ -50,7 +50,10 @@ them.
   profile, its quote endpoint and a time series, three requests a symbol.
   They read `fast_info` before, which yfinance 1.9.0 deprecates, and which
   cost four to eight requests a symbol and gave a wrong `previousClose` for
-  five of eight kinds of instrument (measured 2026-12-18). `info` gives the
+  five of eight kinds of instrument (measured 2026-12-18). No file of the
+  package or of the tests names it any more, which `tests/test_layers.py`
+  holds, so a fake that still offered it cannot keep a test green for the
+  wrong reason. `info` gives the
   previous session's close, Yahoo's own 50- and 200-day averages (up to
   about one percent from what yfinance computed), a market cap for a coin
   as well, and for a price in a subunit a market cap in the main unit. GBp,
@@ -59,7 +62,11 @@ them.
   fund has no open, day high, day low or volume there, and an index or a
   currency pair no market cap. `yearChange` is the one figure the server
   computes: the last price against the first close of a year of unadjusted
-  daily bars, one more request in `get_quote`. Yahoo's own
+  daily bars, one more request in `get_quote`. For an instrument younger
+  than a year it is the change since its first close, and null where there
+  is no close. That request failing fails the quote, as the first would. An
+  `info` without a price counts as an unknown symbol, in `get_quote` and in
+  `get_quotes` alike. Yahoo's own
   `fiftyTwoWeekChangePercent` had the wrong sign for EURUSD=X (+10.0
   percent against −8.7 percent from the history) and GBPUSD=X (+4.8
   against −4.4), and its `52WeekChange` is a percentage for an index and a
@@ -115,7 +122,7 @@ per-tool TTL and row-capped.
 | `get_sec_filings` | `sec_filings` | recent filings |
 | `get_calendar` | `calendar`, `corporate_actions` | next earnings/ex-div dates, announced dividends, splits and stock dividends |
 | `get_shares` | `get_shares_full` | shares outstanding over time |
-| `get_fund_data` | `funds_data` (with `fund_operations`), `info` | holdings/sector weights, costs, size and returns — ETFs & funds. Yahoo gives `info`'s ytdReturn and netExpenseRatio in percent and the rest as fractions, the answer has fractions throughout. US funds carry every figure, European ETFs mostly the expense ratio and turnover only (probed 2026-11-03: SPY, QQQ, FFOJX full, EUNL.DE, CSPX.L, XDWD.DE costs only, VWCE.DE size without costs) |
+| `get_fund_data` | `funds_data` (with `fund_operations`), `info` | holdings/sector weights, costs, size and returns — ETFs & funds. Yahoo gives `info`'s ytdReturn and netExpenseRatio in percent and the rest as fractions, the answer has fractions throughout. US funds carry every figure, European ETFs mostly the expense ratio and turnover only (probed 2026-11-03: SPY, QQQ, FFOJX full, EUNL.DE, CSPX.L, XDWD.DE costs only, VWCE.DE size without costs). The expense ratio comes from `fund_operations` and else from `info`'s netExpenseRatio, the size from `info`'s totalAssets and else netAssets. The "Total Net Assets" of `fund_operations` is not used, it gave the fund and its category the same number in no stated unit |
 | `get_financials` with `freq=ttm` | `ttm_income_stmt`, `ttm_cashflow` | income/cashflow only, there is no `ttm_balance_sheet` upstream |
 
 Not exposed: `sustainability` and `capital_gains` (empty upstream), `isin`
@@ -142,7 +149,11 @@ see the decisions below.
 The sector/industry key set is sourced from yfinance's own constant
 (`yfinance.const.SECTOR_INDUSTY_MAPPING_LC`, imported defensively in
 `yahoo/browse.py`), so the validation, the tool descriptions, and the error messages
-share one source of truth. The README's collapsible **"Sector & industry keys"**
+share one source of truth. Should the constant go, the server still starts,
+logs a warning and knows the eleven sector keys from a copy of its own. An
+industry key is then checked by its shape only, lower-case letters, digits,
+hyphens, `&` and the em dash, and an unknown one ends at Yahoo's empty
+answer. The README's collapsible **"Sector & industry keys"**
 block is produced from the same constant — regenerate it after a yfinance bump
 (one sector per paragraph) and paste it over the existing `<details>` block:
 
@@ -174,6 +185,12 @@ output rather than typing them.)
   detects for another key and reports as no status (older versions raised),
   so `status` is `null` there. The index summary works for all eight, which
   is why the tool leads with it and treats the status as optional.
+  A summary entry without a symbol is Yahoo's error body, which yfinance
+  passes on without its HTTP status, and is left out rather than answered
+  as a row of nulls the cache would keep. A status yfinance cannot read is
+  null as well, a rate limit at it still ends the call, and with neither an
+  index nor a status the call asks Yahoo once more and, when it answers,
+  says that Yahoo returned nothing (§9).
   `get_quotes` is backed by per-symbol `info`, since yfinance's
   `Tickers` is a convenience wrapper over single tickers, not batching, and
   neither is `yf.download`, see below.
@@ -187,7 +204,10 @@ output rather than typing them.)
   list that must all hold. Yahoo's OR and nesting are not exposed, real
   screening questions are
   conjunctions, and two calls replace an OR. Every filter is checked before
-  the call, each mistake with its own message. Category values are matched
+  the call, each mistake with its own message. A category takes `eq` or
+  `is-in` only, `btwn` two numbers with the low one first, `is-in` a
+  non-empty list and every other operator one value, a numeric field
+  numbers only, and `sort_by` must name a numeric field. Category values are matched
   after lower-casing and turning every run of other characters into one
   hyphen, since the screener writes `Software—Infrastructure` with an em dash
   where get_sector hands out `software-infrastructure`. Probed live on
