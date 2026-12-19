@@ -126,17 +126,27 @@ def pause_from(argv):
     return parser.parse_args(argv).pause
 
 
+# Fields that are empty on most days and say nothing about Yahoo when they are.
+# get_calendar's `announced` lists what is announced for about the coming month,
+# and for most symbols nothing is (87 of 119 measured on 2026-12-19).
+EMPTY_BY_DAY = ("announced",)
+
+
 def empty_fields(value):
     """What holds no data: "" for a whole section, else its empty list or dict fields.
 
     A null stays allowed. Yahoo leaves single figures out, and which ones differs
-    by symbol and by day.
+    by symbol and by day. A field of ``EMPTY_BY_DAY`` may be empty.
     """
     if not value:
         return [""]
     if not isinstance(value, dict):
         return []
-    return [k for k, v in value.items() if isinstance(v, (list, dict)) and not v]
+    return [
+        k
+        for k, v in value.items()
+        if isinstance(v, (list, dict)) and not v and k not in EMPTY_BY_DAY
+    ]
 
 
 def show(title, value):
