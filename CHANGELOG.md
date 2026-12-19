@@ -6,6 +6,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- **README:** the section on the built-in prompts names the two finance
+  skills that work with this server's tools, with a link to where they
+  are installed from. The server itself serves no skills.
+
 ### Changed
 
 - `mcp` 2.4.0 (was 2.3.0), with the window raised to `~=2.4.0`, which
