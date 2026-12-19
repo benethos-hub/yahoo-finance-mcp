@@ -295,9 +295,14 @@ def yahoo_status(tmp_path, monkeypatch):
     yf_cache.set_cache_location(old)
 
 
-# get_shares is left out: its series needs a body this fake does not shape,
-# and it fails on that before any status counts.
-STATUS_CALLS = [(call, args) for call, args in PAGE_CALLS if call != "get_shares"]
+STATUS_CALLS = PAGE_CALLS
+# get_shares is left out of the unknown symbol: its series needs a body this
+# fake does not shape, and live Yahoo answers it with no series at all.
+UNKNOWN_CALLS = [
+    (call, args)
+    for call, args in STATUS_CALLS
+    if call not in ("get_quotes", "get_shares")
+]
 
 
 @pytest.mark.parametrize(
@@ -317,8 +322,8 @@ def test_an_error_status_is_no_unknown_symbol(yahoo_status, call, args, answer):
 
 @pytest.mark.parametrize(
     ("call", "args"),
-    [(call, args) for call, args in STATUS_CALLS if call != "get_quotes"],
-    ids=[c for c, _ in STATUS_CALLS if c != "get_quotes"],
+    UNKNOWN_CALLS,
+    ids=[c for c, _ in UNKNOWN_CALLS],
 )
 def test_an_unknown_symbol_stays_one(yahoo_status, call, args):
     yahoo_status(_unknown_symbol)
@@ -406,3 +411,14 @@ def test_the_outage_page_at_the_search_is_reported_as_an_outage(
     assert "CURRENTLY DOWN" not in str(caught.value)
     last = tickers.last_answer()
     assert last is not None and last.reachable is False
+
+
+def test_an_error_status_at_the_share_series_is_no_fault_in_code(yahoo_status, caplog):
+    """yfinance reads Yahoo's error body there as a series and raises a
+    KeyError, which read as an unexpected fault with a traceback."""
+    yahoo_status(_unavailable)
+    with pytest.raises(ToolError) as caught:
+        yahoo.get_shares("AAPL")
+    assert not isinstance(caught.value, SymbolNotFoundError)
+    assert "unexpected" not in str(caught.value)
+    assert "Unexpected" not in caplog.text

@@ -74,6 +74,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   "a page instead of data", and `server_status` counts it as not reached,
   where `search`, an ISIN and the news passed on yfinance's
   `*** YAHOO! FINANCE IS CURRENTLY DOWN! ***` and counted it as reached.
+- An HTTP error status at Yahoo's share series no longer reads as a fault
+  in the server. `get_shares` answered "unexpected KeyError" and logged a
+  traceback, now it reports an error status as on every other tool, or
+  that Yahoo's answer held no share series.
 
 ### Security
 

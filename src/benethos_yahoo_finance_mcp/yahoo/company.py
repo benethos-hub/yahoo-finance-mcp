@@ -330,11 +330,22 @@ def get_shares(
     limit = max(1, min(int(limit), SHARES_MAX))
     start, end = tickers.checked_range(start, end)
     ticker = tickers.get_ticker(symbol)
-    with tickers.upstream(f"Failed to load shares for {symbol!r}"):
-        series = ticker.get_shares_full(start=start, end=end)
+    message = f"Failed to load shares for {symbol!r}"
+    no_series = False
+    with tickers.upstream(message):
+        try:
+            series = ticker.get_shares_full(start=start, end=end)
+        except KeyError:
+            # yfinance reads the answer's "timeseries" outside its own try, and
+            # an error body other than "Bad Request", an HTTP 503 say, has
+            # none. That is no fault in code to log with a traceback.
+            series, no_series = None, True
+    if no_series:
+        tickers.reachable(ticker, message)
+        raise ToolError(f"{message}: Yahoo's answer held no share series.")
 
     if series is None or len(series) == 0:
-        tickers.reachable(ticker, f"Failed to load shares for {symbol!r}")
+        tickers.reachable(ticker, message)
         if start:
             raise tickers.empty_range(symbol, start, end)
         raise SymbolNotFoundError(symbol, reason=tickers.EQUITY_ONLY_REASON)
