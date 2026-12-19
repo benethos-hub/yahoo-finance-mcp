@@ -68,9 +68,11 @@ Part of the [concept](../CONCEPT.md): sections 8 and 8a.
   It stays off because the ordinary case is an interactive stdio session,
   where a repeat is rare and fresh data counts for more, and a file on disk
   is the operator's choice. Enable it with `--cache` / `YF_MCP_CACHE=1`.
-  `YF_MCP_CACHE` is off for `0`, `false`, `no`, `off` and an empty value,
-  in any case, and on for any other value, so it is never ignored with a
-  warning.
+  `YF_MCP_CACHE` is on for `1`, `true`, `yes` and `on`, off for `0`,
+  `false`, `no`, `off` and an empty value, in any case. Any other word
+  keeps the cache off and is named in the log as an unusable setting, since
+  a word that means off, or a typo, turned it on before and wrote the file
+  its operator meant to forbid.
 - Disabled until `configure(settings)` is called (which `cli.main` does), so
   importing the package or calling the yahoo functions in tests/library use
   does not touch disk unless caching is explicitly enabled.

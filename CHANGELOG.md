@@ -31,6 +31,19 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- An HTTP 429 that reaches the server past yfinance's own rate-limit error
+  is a rate limit, with the message that says to wait and retry. It was
+  named as "Yahoo answered HTTP 429.", so the call's log line left out the
+  rate limit and the smoke run ended with 1, read by the daily check as
+  broken newest versions, instead of 3. yfinance 1.9 converts every 429
+  itself, so nobody meets this today.
+- `YF_MCP_CACHE` turns the cache on for `1`, `true`, `yes` and `on` only,
+  in any case. It was on for every value but `0`, `false`, `no`, `off` and
+  an empty one, so a word that means off, `disabled` say, or a typo wrote
+  the cache file its operator meant to forbid. Any other word now keeps the
+  cache off, and the log says `Ignoring invalid YF_MCP_CACHE`. This reaches
+  whoever set another word: the cache is off after the update, and the log
+  names the value.
 - The prompts `event_calendar` and `asset_analysis` read the new
   `announced` of `get_calendar`. `event_calendar` lists an announced split
   with its ratio and a stock dividend with its percent as events of their
@@ -126,6 +139,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- The start line over HTTP and the warning about an unguarded port write
+  an IPv6 address in brackets, `http://[::1]:8000/mcp`, so the address can
+  be copied as a URL. They wrote `http://::1:8000/mcp` before.
 - An HTTP error status at Yahoo's search no longer reads as a search
   without a match. `search` answered an empty list, an ISIN read as an
   unknown symbol, `get_quotes` listed every ISIN as not found, and

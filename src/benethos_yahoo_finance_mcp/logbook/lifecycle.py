@@ -13,8 +13,8 @@ def setting_ignored(variable: str, value: str) -> None:
     """An environment value that could not be used, replaced by its default.
 
     A TTL variable of no cached kind is not used at all. The value is quoted:
-    these are ports under stdio, levels, sizes and TTLs, and the token is
-    never among them, since any value is a valid token.
+    these are ports under stdio, the cache switch, levels, sizes and TTLs,
+    and the token is never among them, since any value is a valid token.
     """
     _log.warning("Ignoring invalid %s: %r", variable, value)
 
@@ -31,15 +31,20 @@ def token_ignored_under_stdio(variable: str) -> None:
     )
 
 
+def _authority(host: str, port: int) -> str:
+    """``host:port`` as a URL writes it, an IPv6 address in brackets."""
+    name = host.strip("[]")
+    return f"[{name}]:{port}" if ":" in name else f"{name}:{port}"
+
+
 def starting_http(
     version: str, transport: str, host: str, port: int, path: str
 ) -> None:
     _log.info(
-        "Starting Yahoo Finance MCP server %s (%s) on http://%s:%s%s",
+        "Starting Yahoo Finance MCP server %s (%s) on http://%s%s",
         version,
         transport,
-        host,
-        port,
+        _authority(host, port),
         path,
     )
 
@@ -55,12 +60,11 @@ def sse_deprecated(path: str) -> None:
 
 def port_unguarded(variable: str, host: str, port: int) -> None:
     _log.warning(
-        "No %s set: anything that can reach %s:%s can call every tool. That is "
+        "No %s set: anything that can reach %s can call every tool. That is "
         "fine for a loopback bind on your own machine and is not fine anywhere "
         "else.",
         variable,
-        host,
-        port,
+        _authority(host, port),
     )
 
 

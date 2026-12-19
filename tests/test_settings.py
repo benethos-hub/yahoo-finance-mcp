@@ -75,9 +75,20 @@ class TestCacheSwitch:
     def test_falsy_values_keep_it_off(self, raw):
         assert load_settings({}, {"YF_MCP_CACHE": raw}).cache_enabled is False
 
-    def test_a_truthy_value_turns_it_on(self, tmp_path):
-        env = {"YF_MCP_CACHE": "1", "YF_MCP_CACHE_DIR": str(tmp_path)}
-        assert load_settings({}, env).cache_enabled is True
+    @pytest.mark.parametrize("raw", ["1", "true", "YES", " on "])
+    def test_a_truthy_value_turns_it_on(self, tmp_path, raw):
+        env = {"YF_MCP_CACHE": raw, "YF_MCP_CACHE_DIR": str(tmp_path)}
+        resolved = load_settings({}, env)
+        assert resolved.cache_enabled is True
+        assert resolved.ignored == ()
+
+    @pytest.mark.parametrize("raw", ["disabled", "nein", "flase", "2"])
+    def test_any_other_word_keeps_it_off_and_is_named(self, tmp_path, raw):
+        """A word that means off, or a typo, wrote the file it meant to forbid."""
+        env = {"YF_MCP_CACHE": raw, "YF_MCP_CACHE_DIR": str(tmp_path)}
+        resolved = load_settings({}, env)
+        assert resolved.cache_enabled is False
+        assert resolved.ignored == (("YF_MCP_CACHE", raw),)
 
     def test_no_cache_on_the_command_line_wins(self):
         assert (

@@ -718,6 +718,14 @@ STARTS = [
         ],
     ),
     (
+        ["--transport", "streamable-http", "--host", "[::1]"],
+        None,
+        [
+            _STARTING + " (streamable-http) on http://[::1]:8000/mcp",
+            "No YF_MCP_BEARER_TOKEN set: anything that can reach [::1]:8000",
+        ],
+    ),
+    (
         ["--transport", "sse", "--path", "/yf"],
         None,
         [
