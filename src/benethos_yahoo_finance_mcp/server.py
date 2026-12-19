@@ -159,7 +159,8 @@ def build_server(transport: str = "stdio") -> MCPServer:
         instructions=_INSTRUCTIONS,
         website_url="https://github.com/benethos-hub/yahoo-finance-mcp",
         # Left at its default the constructor calls logging.basicConfig with
-        # a RichHandler of its own. The log is logbook.output's alone.
+        # a handler of its own, Rich's where rich is installed. The log is
+        # logbook.output's alone.
         log_level=None,
     )
     register_tools(server, transport)

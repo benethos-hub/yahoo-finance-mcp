@@ -59,7 +59,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--transport",
         choices=TRANSPORTS,
         help=f"Transport to serve on (default: {Settings.transport}, set via "
-        "YF_MCP_TRANSPORT). "
+        "YF_MCP_TRANSPORT, where any other value stops the start). "
         "sse is deprecated, use streamable-http.",
     )
     parser.add_argument(
@@ -84,15 +84,17 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="HOST[,HOST...]",
         help="Comma-separated Host header allow-list for the DNS-rebinding "
         "guard on HTTP transports (e.g. benethos-yahoo-finance-mcp:8000). Set via "
-        "YF_MCP_ALLOWED_HOSTS. A localhost bind keeps its protective default. "
-        "An exposed bind (e.g. 0.0.0.0) with no list accepts any Host.",
+        "YF_MCP_ALLOWED_HOSTS. A host takes no wildcard, only its port may be "
+        ":*, as in localhost:*. A localhost bind keeps its protective default. "
+        "An exposed bind (e.g. 0.0.0.0) with neither list accepts any Host.",
     )
     parser.add_argument(
         "--allowed-origins",
         metavar="ORIGIN[,ORIGIN...]",
         help="Comma-separated Origin header allow-list for HTTP transports. "
         "Set via YF_MCP_ALLOWED_ORIGINS. Defaults to http(s) origins derived "
-        "from --allowed-hosts.",
+        "from --allowed-hosts. A list without an http or https origin, a "
+        "browser extension's say, needs --allowed-hosts as well.",
     )
     parser.add_argument(
         "--log-level",

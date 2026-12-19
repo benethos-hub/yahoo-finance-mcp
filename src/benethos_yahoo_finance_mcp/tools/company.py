@@ -109,7 +109,8 @@ def get_calendar(symbol: Symbol) -> dict[str, Any]:
     without an amount, a `SPLIT` with `ratio` as new:old, a `STOCK_DIVIDEND`
     with `percent`. Mostly empty.
     Equity-only: an ETF, fund or crypto symbol answers with an error that
-    says so.
+    says so. A symbol with an announced action but no calendar answers with
+    `calendar` empty and the list.
     """
     return yahoo.get_calendar(symbol)
 
@@ -144,7 +145,8 @@ def get_shares(
     Each point is a date and the reported shares outstanding. Only the most
     recent `limit` points are returned. Without `start` the series covers
     the last 18 months, so pass one for anything older. Equity-only: an ETF,
-    fund, index or crypto symbol answers with an error that says so.
+    fund, index or crypto symbol answers with an error that says so, and with
+    `start` given with one that the range has no rows.
     """
     return yahoo.get_shares(symbol, start=start, end=end, limit=limit)
 

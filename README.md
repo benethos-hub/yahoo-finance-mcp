@@ -280,7 +280,7 @@ annotation `readOnlyHint`. Every tool that asks Yahoo also carries
 honours them may run the tools without asking for confirmation each time.
 Each tool also has a short title, such as "Stock screener", that a client may
 show in place of its name.
-The 24 tool definitions come to 27,803 characters, about 6,951 tokens by a simple
+The 24 tool definitions come to 27,959 characters, about 6,990 tokens by a simple
 estimate, and a client loads them in every session.
 [Tool sizes](https://github.com/benethos-hub/yahoo-finance-mcp/blob/main/docs/TOOL-SIZES.md#what-a-tool-costs) lists them by tool.
 
