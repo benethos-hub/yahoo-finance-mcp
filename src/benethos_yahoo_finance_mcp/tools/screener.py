@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Annotated, Any, Literal
 
-from pydantic import BaseModel, Field, StrictFloat
+from pydantic import BaseModel, ConfigDict, Field, StrictFloat
 
 from .. import yahoo
 from ._base import register_tool
@@ -18,8 +18,16 @@ _Text = Annotated[str, Field(max_length=yahoo.SCREEN_TEXT_MAX)]
 _Number = StrictFloat
 
 
+def _untitled(schema: dict[str, Any]) -> None:
+    schema.pop("title", None)
+
+
 class ScreenFilter(BaseModel):
     """One condition a stock has to meet."""
+
+    # pydantic names a model in its schema by its class. The SDK drops the
+    # titles it generates itself and keeps this one, which no client reads.
+    model_config = ConfigDict(json_schema_extra=_untitled)
 
     field: _Text = Field(description="An alias or a raw Yahoo screener field.")
     op: Literal["eq", "gt", "gte", "lt", "lte", "btwn", "is-in"]

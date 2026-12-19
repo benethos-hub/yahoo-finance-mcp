@@ -70,8 +70,10 @@ a precise input schema. Closed sets such as the valid `interval` or
 `enum`, and a value outside the set is refused by the tool with a message that
 names the set. The one exception is the `op` of a `screen` filter, a schema
 `enum` of the seven operators. The listing goes out without the `title` keys pydantic puts on
-every argument model and field (`_Server.list_tools` strips them), since a
-client shows the tool's own title and the model reads descriptions.
+every argument model and field, since a client shows the tool's own title
+and the model reads descriptions. The SDK leaves out the titles it
+generates, and the one model of this server's own, `ScreenFilter`, drops
+its title itself. `tests/test_server.py` holds that none is left.
 The description is the docstring without its indentation and its last line
 end, the same text on every Python version. The SDK would take the
 docstring as it stands, which keeps the indentation before Python 3.13.

@@ -11,7 +11,7 @@ import sys
 import pytest
 
 from benethos_yahoo_finance_mcp import formatting, yahoo
-from benethos_yahoo_finance_mcp.server import _INSTRUCTIONS, _without_titles
+from benethos_yahoo_finance_mcp.server import _INSTRUCTIONS
 
 EXPECTED_TOOLS = {
     "search",
@@ -161,23 +161,15 @@ def _titles_in(schema: object) -> list[str]:
 
 
 def test_the_schemas_carry_no_titles(server):
-    """pydantic names every model and field, and no client reads those names."""
+    """pydantic names every model and field, and no client reads those names.
+
+    The SDK leaves out the titles it generates. A model of this server's own
+    drops its title itself, as ``ScreenFilter`` does, and a new one that
+    does not turns this red.
+    """
     for tool in asyncio.run(server.list_tools()):
         assert _titles_in(tool.input_schema) == [], tool.name
         assert _titles_in(tool.output_schema) == [], tool.name
-
-
-def test_a_parameter_called_title_would_survive():
-    """Only the key is dropped, a property of that name is a property."""
-    schema = {
-        "title": "xArguments",
-        "properties": {"title": {"title": "Title", "type": "string"}},
-        "$defs": {"title": {"title": "T", "type": "object"}},
-    }
-    assert _without_titles(schema) == {
-        "properties": {"title": {"type": "string"}},
-        "$defs": {"title": {"type": "object"}},
-    }
 
 
 # A bound a tool states in prose the model reads, and in the ``le`` of a
