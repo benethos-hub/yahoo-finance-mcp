@@ -190,6 +190,24 @@ def test_no_test_above_the_yahoo_package_reaches_into_tickers():
     assert not reaching
 
 
+def test_no_test_imports_another_test_module():
+    """A test module is no library: what several tests share goes into a
+    helper module, ``repo_helpers.py`` or ``content_helpers.py`` say."""
+    importing = []
+    for path in Path(__file__).parent.rglob("*.py"):
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ImportFrom) and node.level == 0:
+                names = [node.module or ""]
+            elif isinstance(node, ast.Import):
+                names = [alias.name for alias in node.names]
+            else:
+                continue
+            if any(n.split(".")[-1].startswith("test_") for n in names):
+                importing.append(path.name)
+    assert importing == []
+
+
 def test_only_the_command_line_entry_imports_cli():
     importers = {unit for _, unit, other, _ in _edges() if other == "cli"}
     assert importers <= {"__main__"}

@@ -8,8 +8,15 @@ from __future__ import annotations
 
 import importlib.util
 import re
+import shutil
+import subprocess
+from functools import cache
 from pathlib import Path
 from types import ModuleType
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
 
 # Where the next job starts: its key, or the comment above it, both indented by
 # two like every job. The lines of a job are indented by four or more.
@@ -32,3 +39,22 @@ def load_script(path: Path, name: str) -> ModuleType:
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+
+@cache
+def tracked() -> tuple[Path, ...]:
+    """The files git tracks, as text. A binary file is left out."""
+    git = shutil.which("git")
+    if git is None:
+        pytest.fail("the repository content is read through git, which is missing")
+    done = subprocess.run(
+        [git, "ls-files", "-z"], cwd=ROOT, capture_output=True, check=False
+    )
+    if done.returncode != 0:
+        pytest.fail("the repository content is read through git: not a git checkout")
+    found = []
+    for name in filter(None, done.stdout.decode().split("\0")):
+        path = ROOT / name
+        if path.is_file() and b"\0" not in path.read_bytes():
+            found.append(path)
+    return tuple(found)
