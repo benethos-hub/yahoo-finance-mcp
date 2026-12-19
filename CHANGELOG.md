@@ -31,6 +31,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- An HTTP 429 that reaches the server past yfinance's own rate-limit error
+  is a rate limit, with the message that says to wait and retry. It was
+  named as "Yahoo answered HTTP 429.", so the call's log line left out the
+  rate limit and the smoke run ended with 1, read by the daily check as
+  broken newest versions, instead of 3. yfinance 1.9 converts every 429
+  itself, so nobody meets this today.
 - `YF_MCP_CACHE` turns the cache on for `1`, `true`, `yes` and `on` only,
   in any case. It was on for every value but `0`, `false`, `no`, `off` and
   an empty one, so a word that means off, `disabled` say, or a typo wrote

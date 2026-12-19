@@ -17,8 +17,10 @@ Part of the [concept](../CONCEPT.md): section 9.
   number ("Yahoo answered HTTP 401."), the page Yahoo serves while it is
   down as an outage, and a network error or anything unexpected is named
   by class only (§4 says why). An HTTP 429 that reaches the server past
-  yfinance's own `YFRateLimitError` is named by its number like any other
-  status, and `server_status` counts it as a rate limit.
+  yfinance's own `YFRateLimitError` is a `RateLimitError` as well, which
+  `server_status` counts, the call's log line names and the smoke run reads
+  as no verdict. yfinance 1.9 converts every 429 itself, so this holds for
+  a later version that lets one through.
   The yahoo functions run their yfinance calls inside the
   `tickers.upstream(message)` context manager, which does exactly that. Its
   `not_found=` names the exceptions that mean the symbol simply has no such

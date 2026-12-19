@@ -9,6 +9,7 @@ from types import SimpleNamespace
 import curl_cffi.requests.exceptions as curl_errors
 import pytest
 import requests.exceptions
+from yfinance._http import HTTPError
 from yfinance.exceptions import YFDataException
 
 import smoke
@@ -140,6 +141,15 @@ def test_any_other_failure_to_reach_yahoo_still_ends_the_run(monkeypatch, exc):
     monkeypatch.setattr(smoke, "_empty", [])
     with pytest.raises(ToolError, match="could not be reached"):
         smoke.verdict(_unreachable(exc))
+
+
+def test_an_http_429_that_passed_yfinance_says_nothing_about_the_versions(
+    monkeypatch,
+):
+    """yfinance converts every 429 today. One it let through ended the run with 1."""
+    monkeypatch.setattr(smoke, "_empty", [])
+    exc = HTTPError("HTTP Error 429: ", response=SimpleNamespace(status_code=429))
+    assert smoke.verdict(_unreachable(exc)) == smoke.NO_VERDICT
 
 
 def _page(html):

@@ -194,7 +194,8 @@ def _http_status(exc: Exception) -> int | None:
 def wrap_upstream(exc: Exception, message: str) -> ToolError:
     """Normalize an upstream yfinance exception into a ``ToolError``.
 
-    Rate limiting gets a dedicated, actionable message. Every other failure
+    Rate limiting gets a dedicated, actionable message, whether yfinance
+    raised its own error for it or an HTTP 429 passed it. Every other failure
     keeps ``message``, so the client knows what was being attempted, but
     only yfinance's own errors bring their text along, since that is written
     for a user. A network error's text can carry the full URL with Yahoo's
@@ -210,7 +211,8 @@ def wrap_upstream(exc: Exception, message: str) -> ToolError:
     The first six also say how the request ended, see :func:`answered`.
     A fault in code says nothing about Yahoo and leaves that alone.
     """
-    if isinstance(exc, YFRateLimitError):
+    if isinstance(exc, YFRateLimitError) or _http_status(exc) == _TOO_MANY_REQUESTS:
+        # yfinance's own error, or a 429 that passed it unconverted.
         answered(True, rate_limited=True)
         return RateLimitError()
     if isinstance(exc, YFDataException) and _YF_DOWN in str(exc):
@@ -222,7 +224,7 @@ def wrap_upstream(exc: Exception, message: str) -> ToolError:
         return ToolError(f"{message}: {exc}")
     if isinstance(exc, _HTTP_ERRORS):
         status = _http_status(exc)
-        answered(True, rate_limited=status == _TOO_MANY_REQUESTS)
+        answered(True)
         return ToolError(
             f"{message}: Yahoo answered HTTP {status}."
             if status

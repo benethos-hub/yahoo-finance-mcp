@@ -362,10 +362,14 @@ def test_an_http_status_is_an_answer_and_is_named(no_request_yet, status):
     assert tickers.last_answer() == (True, 0, False)
 
 
-def test_an_http_429_is_a_rate_limit_and_keeps_its_message(no_request_yet):
-    """Should one pass yfinance unconverted, the status still says so."""
+def test_an_http_429_that_passed_yfinance_is_a_rate_limit(no_request_yet):
+    """Should one pass yfinance unconverted, it is still a rate limit.
+
+    The smoke run, the rate-limit log line and the model read the class,
+    and a plain ToolError told each of them something else.
+    """
     error = tickers.wrap_upstream(_http_error(429), "Failed")
-    assert str(error) == "Failed: Yahoo answered HTTP 429."
+    assert isinstance(error, RateLimitError)
     assert tickers.last_answer() == (True, 0, True)
 
 
