@@ -235,8 +235,9 @@ def load_settings(
         bearer_token=token_from(env),
         ignored=tuple(ignored),
     )
-    # The port is the one environment value that does not fall back: a
-    # server that silently moved to 8000 would listen on the wrong port, and
+    # Of the values from_env parses, the transport and the port do not fall
+    # back, the transport above. The port: a server that silently moved to
+    # 8000 would listen on the wrong port, and
     # the image's healthcheck, which reads the same variable, would fail for
     # good. Only an HTTP transport binds it, so stdio does not trip over a
     # stray value and only records it.
