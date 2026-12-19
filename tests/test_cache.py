@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import os
 import sqlite3
+import stat
 import time
 
 import pytest
@@ -573,3 +575,17 @@ def test_every_cached_category_has_a_default_ttl_and_a_row_in_specs():
     )
     table = concept.split("## 8a.", 1)[1].split("\n- **Opt-in", 1)[0]
     assert set(re.findall(r"^  \| `([a-z_]+)` \|", table, re.MULTILINE)) == used
+
+
+@pytest.mark.skipif(os.name == "nt", reason="Windows ignores POSIX modes")
+def test_the_cache_is_readable_by_its_owner_only(tmp_path):
+    """The file holds every symbol looked up, whatever the umask says."""
+    folder = tmp_path / "c"
+    old = os.umask(0o022)
+    try:
+        cache.configure(Settings(cache_enabled=True, cache_dir=folder))
+    finally:
+        os.umask(old)
+        cache.configure(Settings())
+    assert stat.S_IMODE(folder.stat().st_mode) == 0o700
+    assert stat.S_IMODE((folder / "cache.sqlite").stat().st_mode) == 0o600

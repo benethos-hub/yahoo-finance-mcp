@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import sqlite3
 import threading
 import time
@@ -77,7 +78,14 @@ class ResultCache:
     def __init__(
         self, path: Path, max_entries: int = settings_mod.CACHE_MAX_ENTRIES
     ) -> None:
-        path.parent.mkdir(parents=True, exist_ok=True)
+        # The file holds every symbol looked up, so on POSIX only its owner
+        # may read it. The mode reaches the server's own folder only, not the
+        # ones above it, and a file that exists already keeps its own: a
+        # --cache-dir may be a folder the user shares on purpose. Windows
+        # ignores both modes, its folders carry the user's own ACL.
+        path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        if not path.exists():
+            os.close(os.open(path, os.O_CREAT | os.O_RDWR, 0o600))
         self._max_entries = max_entries
         # Half a second, not SQLite's five, to wait for another process that
         # holds the file. SQLite takes it as a hint: a read or a write gave up
