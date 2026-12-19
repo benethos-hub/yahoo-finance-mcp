@@ -6,6 +6,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-19
+
 ### Added
 
 - **README:** the section on the built-in prompts names the two finance
@@ -3473,7 +3475,8 @@ First public release.
   (~90%), wired into CI; Dependabot for pip and GitHub Actions updates.
 - Unit test suite (yfinance mocked, offline) and GitHub Actions CI.
 
-[Unreleased]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.16.0...HEAD
+[Unreleased]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.17.0...HEAD
+[0.17.0]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.16.0...v0.17.0
 [0.16.0]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.14.5...v0.15.0
 [0.14.5]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.14.4...v0.14.5
