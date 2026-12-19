@@ -11,8 +11,9 @@ Part of the [concept](../CONCEPT.md): section 4.
     Streamable HTTP in its 2025-03-26 revision and lists it as Deprecated
     in 2026-07-28 (SEP-2596), with at least twelve months before it may
     be removed. It keeps working here, and every start on it writes
-    `lifecycle.sse_deprecated`, a warning that names streamable-http on
-    `/mcp` as the way off. It stays, deprecated, for as long as the MCP SDK
+    `lifecycle.sse_deprecated`, a warning that names streamable-http as the
+    way off, on `/mcp` or on the path that was set with `--path` or
+    `YF_MCP_PATH`. It stays, deprecated, for as long as the MCP SDK
     serves it.
 - **Logging:** always to stderr, one handler, installed by `cli.main` through
   `logbook.output.configure` and never at import, so under stdio stdout
@@ -30,18 +31,22 @@ Part of the [concept](../CONCEPT.md): section 4.
     Every line writes the time the same way, as ISO 8601 to the millisecond
     with its offset. Without a terminal, in a container log or the file
     Claude Desktop keeps, a line is plain:
-    `2026-09-30T13:19:02.840+02:00 INFO     uvicorn: Started server process`.
+    `2026-09-30T13:19:02.840+02:00 INFO     uvicorn: Started server process [1234]`.
     When stderr is a terminal and `NO_COLOR` is not set, the time is dim,
     the level in colour, the source in cyan and a request is method, path,
     status in colour and the client.
-  - **Levels.** ERROR only from the SDK, with a traceback, for an exception
-    that is not a `ToolError`. WARNING for a tool call that raised, a Yahoo
+  - **Levels.** ERROR never from this server's own lines. The SDK writes
+    one, with a traceback, for an exception that is not a `ToolError`, and
+    uvicorn one when it cannot bind its port or the app fails on a request.
+    WARNING for a tool call that raised, a Yahoo
     rate limit, arguments a schema or the tool refused, a cache file that failed, an
     unguarded port, a token under stdio, an unusable setting, a start on
     `sse`, a yfinance constant that is missing, and an exception nobody
     planned for while asking Yahoo, the one WARNING with a traceback. INFO for
-    startup, the cache state, one line per tool call and a stop by Ctrl+C.
-    DEBUG for every answered HTTP request.
+    startup, the cache state, one line per tool call, an HTTP request that
+    was refused (status 400 and up) and a stop by Ctrl+C. DEBUG for every
+    answered HTTP request and for a result the cache could not store as
+    JSON.
   - **Ctrl+C.** uvicorn shuts down cleanly and then raises the interrupt
     again, so the process ends as interrupted. `cli.main` catches it, logs
     `Stopped by an interrupt` and exits with 130, stdio included. Uncaught it
@@ -52,7 +57,13 @@ Part of the [concept](../CONCEPT.md): section 4.
     every tool: `get_history SAP.DE 250 rows, truncated, 412 ms`, with
     `cached` appended when the result cache answered (the cache notes that in
     a context variable). `server_status` is registered without the wrapper
-    and writes none: a status question is not an activity.
+    and writes none: a status question is not an activity. A call that
+    raised is a WARNING, `get_options SAP.DE failed: SymbolNotFoundError,
+    12 ms`, and a rate limit replaces that line with
+    `Yahoo rate limited get_options for SAP.DE`. A call refused before it
+    ran, by its schema or for an argument the tool does not have, writes
+    `get_options refused arguments: symbol` from `server.py` instead, the
+    fields named, never the values.
   - **What a line may carry.** A symbol or a key, since both are public
     identifiers, with printable characters only and cut at 32, because the
     caller chose them and the line is written before Yahoo says whether they
@@ -62,7 +73,12 @@ Part of the [concept](../CONCEPT.md): section 4.
     anything from Yahoo's answer, the text of an error this server raised,
     which is written for the model, or a prompt's argument, which for the
     dividend calendar holds a portfolio. A line names the error's class
-    instead, and a prompt writes no line at all (§7a).
+    instead, and a prompt writes no line at all (§7a). Two lines carry
+    more. A failure of the cache file names the SQLite or OS error with its
+    text, which says what went wrong on this machine and holds nothing a
+    caller sent. A setting that was ignored is quoted with its value, a
+    port, a level, a size or a TTL, never the token, since any value is a
+    valid token.
     A line another library wrote, which may quote what a caller sent, is
     reduced to printable characters on its way to stderr, so it cannot forge
     a second line either. A traceback it carries keeps its frames and the
@@ -127,7 +143,9 @@ Part of the [concept](../CONCEPT.md): section 4.
   no whole number from 1 to 65535, from the flag or the environment, since
   a server that silently moved to 8000 would listen on the wrong port while
   the image's healthcheck, which reads `YF_MCP_PORT` too, failed for good.
-  Under stdio it is only recorded. And a list of origins with no http or
+  Under stdio an unusable `YF_MCP_PORT` is only recorded, and a `--port`
+  out of range is not used. A `--port` that is no whole number is a usage
+  error on every start, as argparse reports it. And a list of origins with no http or
   https origin and no allowed hosts beside it, since no `Host` can be
   derived from it and the guard would refuse every request.
 - **Entry points:** `python -m benethos_yahoo_finance_mcp` or the

@@ -100,7 +100,9 @@ Part of the [concept](../CONCEPT.md): sections 8 and 8a.
   where every tool call stands still. Past it the call asks Yahoo, and a
   result worth keeping then tries the write and waits once more, so a
   call against a held file takes about 2.2 s longer.
-- The cache never fails a call, and never the start. A database another
+- The cache never fails a call. It stops the start only when it is on and
+  has no folder: no `--cache-dir`, no `YF_MCP_CACHE_DIR` and no home
+  directory to find the default in, a usage error like any other (§4). A database another
   process holds locked, or a damaged file, is logged as a warning and the
   result is fetched and returned as if caching were off. At startup the same
   goes for the file or its directory: `configure` logs a warning and the
