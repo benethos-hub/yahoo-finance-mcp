@@ -92,6 +92,25 @@ def test_an_outage_is_reported_as_one(yahoo_down, call, args, exc, warm):
     assert answer is not None and answer.reachable is False
 
 
+@pytest.mark.parametrize("exc", OUTAGES, ids=type)
+@pytest.mark.parametrize(
+    "call",
+    [
+        lambda: yahoo.get_sector("technology"),
+        lambda: yahoo.get_industry("semiconductors"),
+    ],
+    ids=["get_sector", "get_industry"],
+)
+def test_a_browse_outage_is_reported_as_one(yahoo_down, call, exc):
+    """yfinance's sector and industry catch the failure of their request, and
+    the empty answer read as "Yahoo returned nothing" with Yahoo reachable."""
+    yahoo_down(exc, warm=False)
+    with pytest.raises(ToolError, match="could not be reached"):
+        call()
+    answer = tickers.last_answer()
+    assert answer is not None and answer.reachable is False
+
+
 def test_an_outage_is_not_kept_as_a_stock_that_never_paid(yahoo_down, tmp_path):
     cache.configure(Settings(cache_enabled=True, cache_dir=tmp_path / "results"))
     try:

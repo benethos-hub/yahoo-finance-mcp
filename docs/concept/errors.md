@@ -66,7 +66,9 @@ Part of the [concept](../CONCEPT.md): section 9.
   session key (crumb) read as an unknown symbol, as a stock that never paid,
   which the result cache then kept, or as an ETF without single-stock data.
   Every empty answer that would end in a `SymbolNotFoundError` asks Yahoo
-  once more before it stands, through `tickers.reachable`: it asks Yahoo's
+  once more before it stands, through `tickers.reachable`, and so does an
+  empty sector, industry or market before "Yahoo returned nothing", since
+  yfinance catches every failure of their request, a rate limit included: it asks Yahoo's
   quote endpoint `v7/finance/quote` through yfinance's own session, which
   raises an HTTP status, a network error and the outage page alike, where an
   unknown symbol gets HTTP 200 and an empty result (measured 2026-12-18). It

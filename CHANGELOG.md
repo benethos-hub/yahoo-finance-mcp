@@ -136,6 +136,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   is null. yfinance reads that answer without its status, and Yahoo's
   error body counted as one index, a success the result cache kept.
 
+- `get_sector` and `get_industry` report a rate limit, a network error
+  or Yahoo's outage page as such. yfinance catches every failure of their
+  request and answers with nothing, so each read as "Yahoo returned
+  nothing" and `server_status` called Yahoo reachable. An empty sector,
+  industry or market now asks Yahoo once more before it says so.
+
 ### Security
 
 - The result cache is readable by its owner only on Linux and macOS: the
