@@ -15,13 +15,12 @@ import json
 
 import curl_cffi.requests.exceptions as curl_errors
 import pytest
-from yfinance import cache as yf_cache
-from yfinance import data as yf_data
 from yfinance.search import Search
 
 import smoke
 from benethos_yahoo_finance_mcp import cache, yahoo
 from benethos_yahoo_finance_mcp.errors import (
+    RateLimitError,
     SymbolNotFoundError,
     ToolError,
 )
@@ -41,32 +40,16 @@ OUTAGES = [
 
 
 @pytest.fixture
-def yahoo_down(tmp_path, monkeypatch):
-    """``down(exc, warm=...)``: every request raises ``exc``, caches in tmp_path."""
-    old = yf_cache._TzDBManager.get_location()
-    yf_cache.set_cache_location(str(tmp_path / "yfinance"))
+def yahoo_down(yahoo_answers):
+    """``down(exc, warm=...)``: every request raises ``exc``."""
 
     def install(exc, *, warm):
-        def fail(self, *args, **kwargs):
+        def fail(url):
             raise exc
 
-        monkeypatch.setattr(yf_data.YfData, "_make_request", fail)
-        monkeypatch.setattr(
-            yf_data.YfData,
-            "_get_cookie_and_crumb",
-            lambda self, *a, **k: (None, "basic"),
-        )
-        if warm:
-            # What one earlier successful call leaves behind.
-            yf_cache.get_tz_cache().store("AAPL", "America/New_York")
-            assert yf_cache.get_tz_cache().lookup("AAPL") == "America/New_York"
+        yahoo_answers(fail, warm=warm)
 
-    # yfinance remembers answers for the process, and one an earlier test
-    # left would reach a call here without a request.
-    yf_data.YfData.cache_get.cache_clear()
-    yield install
-    yf_data.YfData.cache_get.cache_clear()
-    yf_cache.set_cache_location(old)
+    return install
 
 
 # Every tool that asks Yahoo for one symbol's data, and get_quotes for several.
@@ -169,29 +152,13 @@ class _OutagePage:
 
 
 @pytest.fixture
-def yahoo_page(tmp_path, monkeypatch):
+def yahoo_page(yahoo_answers):
     """``serve(warm=...)``: every request answers with the outage page."""
-    old = yf_cache._TzDBManager.get_location()
-    yf_cache.set_cache_location(str(tmp_path / "yfinance"))
 
     def install(*, warm):
-        monkeypatch.setattr(
-            yf_data.YfData,
-            "_make_request",
-            lambda self, url, *args, **kwargs: _OutagePage(url),
-        )
-        monkeypatch.setattr(
-            yf_data.YfData,
-            "_get_cookie_and_crumb",
-            lambda self, *a, **k: (None, "basic"),
-        )
-        if warm:
-            yf_cache.get_tz_cache().store("AAPL", "America/New_York")
+        yahoo_answers(_OutagePage, warm=warm)
 
-    yf_data.YfData.cache_get.cache_clear()
-    yield install
-    yf_data.YfData.cache_get.cache_clear()
-    yf_cache.set_cache_location(old)
+    return install
 
 
 @pytest.mark.parametrize("warm", [True, False], ids=["warm", "cold"])
@@ -302,27 +269,9 @@ def _unknown_symbol(url):
 
 
 @pytest.fixture
-def yahoo_status(tmp_path, monkeypatch):
-    """``serve(answer)``: every request gets ``answer(url)``, caches in tmp_path."""
-    old = yf_cache._TzDBManager.get_location()
-    yf_cache.set_cache_location(str(tmp_path / "yfinance"))
-
-    def install(answer):
-        monkeypatch.setattr(
-            yf_data.YfData,
-            "_make_request",
-            lambda self, url, *args, **kwargs: answer(url),
-        )
-        monkeypatch.setattr(
-            yf_data.YfData,
-            "_get_cookie_and_crumb",
-            lambda self, *a, **k: (None, "basic"),
-        )
-
-    yf_data.YfData.cache_get.cache_clear()
-    yield install
-    yf_data.YfData.cache_get.cache_clear()
-    yf_cache.set_cache_location(old)
+def yahoo_status(yahoo_answers):
+    """``serve(answer)``: every request gets ``answer(url)``."""
+    return yahoo_answers
 
 
 STATUS_CALLS = PAGE_CALLS
@@ -493,3 +442,30 @@ def test_an_error_status_at_the_share_series_is_no_fault_in_code(yahoo_status, c
     assert not isinstance(caught.value, SymbolNotFoundError)
     assert "unexpected" not in str(caught.value)
     assert "Unexpected" not in caplog.text
+
+
+def _too_many(url):
+    return _Status(url, 429, _error("Too Many Requests"))
+
+
+# Every yahoo function that asks Yahoo.
+RATE_CALLS = [
+    *OUTAGE_CALLS,
+    ("search", ("Apple",)),
+    ("get_market", ("US",)),
+    ("get_sector", ("technology",)),
+    ("get_industry", ("semiconductors",)),
+    ("screen", ((("region", "eq", "us"),),)),
+]
+
+
+@pytest.mark.parametrize(("call", "args"), RATE_CALLS, ids=[c for c, _ in RATE_CALLS])
+def test_a_rate_limit_through_yfinance_is_one(yahoo_answers, real_search, call, args):
+    """yfinance turns a 429 into its own YFRateLimitError inside the request,
+    which every fake before yahoo_answers replaced, so no test took the path
+    a rate limit takes in use."""
+    yahoo_answers(_too_many)
+    with pytest.raises(RateLimitError):
+        getattr(yahoo, call)(*args)
+    answer = tickers.last_answer()
+    assert answer is not None and answer.rate_limited is True

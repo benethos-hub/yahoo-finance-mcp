@@ -392,15 +392,10 @@ def test_a_network_error_is_still_one(no_request_yet):
     assert tickers.last_answer() == (False, 0, False)
 
 
-def test_forget_requests_empties_what_yfinance_remembered(monkeypatch):
+def test_forget_requests_empties_what_yfinance_remembered(yahoo_answers):
     from yfinance import data as yf_data
 
-    monkeypatch.setattr(
-        yf_data.YfData,
-        "_make_request",
-        lambda self, url, *a, **k: SimpleNamespace(url=url),
-    )
-    yf_data.YfData.cache_get.cache_clear()
+    yahoo_answers(lambda url: SimpleNamespace(url=url, status_code=200))
     yf_data.YfData().cache_get("https://example.invalid/answer")
     assert yf_data.YfData.cache_get.cache_info().currsize == 1
     tickers.forget_requests()

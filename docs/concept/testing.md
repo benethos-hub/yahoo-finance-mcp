@@ -8,7 +8,9 @@ Part of the [concept](../CONCEPT.md): section 10.
   functions and error normalization (`tests/yahoo/`, one file per yahoo
   module, `test_tickers.py` included, plus the cross-module
   `test_empty_answers.py` and `test_outage.py`, which runs the real
-  yfinance with its transport made to fail), formatting, the cache,
+  yfinance with its transport made to fail: the fixture `yahoo_answers` in
+  `tests/conftest.py` replaces only yfinance's session, so yfinance's own
+  handling of an error status and of a rate limit runs), formatting, the cache,
   settings, CLI/transport selection, the log lines and how they look, tool
   registration/schema, end-to-end tool invocation via `mcp.call_tool`, the
   server over HTTP as a client of each protocol revision reaches it, and

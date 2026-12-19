@@ -48,6 +48,57 @@ def patch_ticker(monkeypatch):
     return _install
 
 
+class _Session:
+    """yfinance's session, answering every request with ``answer(url)``."""
+
+    def __init__(self, answer):
+        self.answer = answer
+
+    def get(self, url, **kwargs):
+        return self.answer(url)
+
+    post = get
+
+
+@pytest.fixture
+def yahoo_answers(tmp_path, monkeypatch):
+    """``serve(answer, warm=False)``: yfinance's session answers each request
+    with ``answer(url)``, which may raise.
+
+    Only the session is replaced, so yfinance's own handling of an answer
+    runs, its retry on an error status and its rate-limit check included.
+    Its caches live in ``tmp_path``. ``warm`` leaves what one successful call
+    before leaves behind, the time zone of AAPL.
+    """
+    from yfinance import cache as yf_cache
+    from yfinance import data as yf_data
+
+    old = yf_cache._TzDBManager.get_location()
+    yf_cache.set_cache_location(str(tmp_path / "yfinance"))
+    data = yf_data.YfData()
+
+    def install(answer, *, warm=False):
+        monkeypatch.setattr(data, "_session", _Session(answer))
+        monkeypatch.setattr(
+            yf_data.YfData,
+            "_get_cookie_and_crumb",
+            lambda self, *a, **k: (None, "basic"),
+        )
+        monkeypatch.setattr(
+            yf_data.YfData, "_set_cookie_strategy", lambda self, *a, **k: None
+        )
+        if warm:
+            yf_cache.get_tz_cache().store("AAPL", "America/New_York")
+            assert yf_cache.get_tz_cache().lookup("AAPL") == "America/New_York"
+
+    # yfinance remembers answers for the process, and one an earlier test
+    # left would reach a call here without a request.
+    yf_data.YfData.cache_get.cache_clear()
+    yield install
+    yf_data.YfData.cache_get.cache_clear()
+    yf_cache.set_cache_location(old)
+
+
 @pytest.fixture(autouse=True)
 def _cache_disabled_by_default(monkeypatch):
     """Keep the result cache off for tests unless a test enables it explicitly.

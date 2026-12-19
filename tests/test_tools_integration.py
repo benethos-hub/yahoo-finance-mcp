@@ -375,13 +375,11 @@ class _Answer:
 
 
 @pytest.fixture
-def market_endpoints(monkeypatch):
+def market_endpoints(yahoo_answers):
     """The URLs requested, one per request. The price rises with each summary."""
-    from yfinance import data as yf_data
-
     requested: list[str] = []
 
-    def answer(self, url, *args, **kwargs):
+    def answer(url):
         requested.append(url)
         if url.endswith("/marketSummary"):
             price = 100.0 + sum(u.endswith("/marketSummary") for u in requested)
@@ -401,13 +399,8 @@ def market_endpoints(monkeypatch):
             url, {"finance": {"marketTimes": [{"marketTime": [market_time]}]}}
         )
 
-    monkeypatch.setattr(yf_data.YfData, "_make_request", answer)
-    monkeypatch.setattr(
-        yf_data.YfData, "_get_cookie_and_crumb", lambda self, *a, **k: (None, "basic")
-    )
-    yf_data.YfData.cache_get.cache_clear()
-    yield requested
-    yf_data.YfData.cache_get.cache_clear()
+    yahoo_answers(answer)
+    return requested
 
 
 # These two run the real yfinance: a deprecation it warns about is an error.
