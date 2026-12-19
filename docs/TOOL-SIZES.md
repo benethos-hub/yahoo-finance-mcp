@@ -52,7 +52,7 @@ it, so the estimate gives the order of size and not the bill.
 | `server_status` | 358 | 713 | 178 |
 | **24 tools** | 12,381 | **27,803** | **6,951** |
 
-The 7 prompts add 2,504 characters in `prompts/list`.
+The 7 prompts add 2,505 characters in `prompts/list`.
 
 <!-- /tool-sizes -->
 
@@ -60,7 +60,8 @@ The 7 prompts add 2,504 characters in `prompts/list`.
 
 An answer costs only when the tool is called, and its size depends on the
 symbol and on what Yahoo has that day. The table is a measurement and no
-test checks its numbers: one call per tool on 2026-12-18 with the defaults
+test checks its numbers: one call per tool on 2026-12-18, `get_calendar`
+again on 2026-12-19 after `announced` was added, with the defaults
 of every other argument, counted in characters of the text block a client
 receives, the tokens estimated as above. `uv run python tests/smoke.py`
 prints the same calls with today's numbers at its end, unless Yahoo held

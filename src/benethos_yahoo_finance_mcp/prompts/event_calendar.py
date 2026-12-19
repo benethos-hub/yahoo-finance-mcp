@@ -1,4 +1,5 @@
-"""The coming report and dividend dates of several stocks, in order of date."""
+"""The coming reports, dividend dates, splits and stock dividends of several
+stocks, in order of date."""
 
 from __future__ import annotations
 
@@ -30,7 +31,7 @@ class EventCalendar(Prompt):
             ),
         ] = "",
     ) -> str:
-        """The coming report and dividend dates of several stocks, in order of date."""
+        """Coming reports, dividend dates, splits and stock dividends, in date order."""
         return f"""List the coming events of these instruments: {symbols}
 Horizon: {horizon} (90 days when empty)
 

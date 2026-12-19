@@ -205,10 +205,10 @@ Each one gathers and reports data and gives no recommendation.
 
 | Prompt | Asks for | What you get |
 |--------|----------|--------------|
-| Asset analysis | a symbol | price, market cap and range, the distance to every analyst target, a check of the share count behind the market cap, revenue, earnings and shares over several years, P/E with its basis or, for a loss, price to sales where the statements are in the price's currency, the next report, its date named as estimated where Yahoo only estimates it, and the headlines. Facts and own calculations, no outlook and no case for or against. For an ETF the fund profile, for an index, a currency or a future the price, its range, the averages and the drawdown |
+| Asset analysis | a symbol | price, market cap and range, the distance to every analyst target, a check of the share count behind the market cap, revenue, earnings and shares over several years, P/E with its basis or, for a loss, price to sales where the statements are in the price's currency, the next report, its date named as estimated where Yahoo only estimates it, a split or stock dividend announced for the coming month, and the headlines. Facts and own calculations, no outlook and no case for or against. For an ETF the fund profile, for an index, a currency or a future the price, its range, the averages and the drawdown |
 | Compare instruments | symbols, a period (=1y) | one table: performance rebased to 100, drawdown, market cap, P/E and dividend yield, each on one basis |
 | Earnings preview | a symbol | the next report date with its time of day, named as estimated where Yahoo only estimates it, and what is expected, beats and misses over the last four reports and how the share price reacted to each, the move the options price in for a US listing, how the estimates moved, recent rating changes, where the price stands against its averages. No scenarios and no expectation of its own |
-| Event calendar | symbols, a horizon (=90 days) | the coming report and dividend dates by date, a report date named as estimated where Yahoo only estimates it, with the time of day for a report close at hand and the entries without a date |
+| Event calendar | symbols, a horizon (=90 days) | the coming report and dividend dates by date, a report date named as estimated where Yahoo only estimates it, with the time of day for a report close at hand and the entries without a date, and the splits and stock dividends announced for the coming month, a split with its ratio and a stock dividend with its percent |
 | ETF profile | a symbol | holdings, sector and asset-class weights, costs against the category, size and returns, computed from the prices where Yahoo has none, and whether it distributes and how much |
 | Dividend calendar | positions with share counts, a year, a currency (=EUR) | dividends per position and month, paid so far and forecast for the rest, converted and gross, with every estimated pay date and gap listed |
 | Find a symbol | a name or ISIN, an exchange | the listings as a table with their currencies, for an ISIN found again by its name, and the one to use, a WKN named as unresolvable |
@@ -369,8 +369,9 @@ from then on. The server passes the symbol through unchanged apart from
 trimming and uppercasing, and echoes what it was given. A symbol has at most
 32 characters and the shape Yahoo uses, letters, digits and `. - ^ = &` with
 at least one letter or digit among them, as in `^GSPC`, `EURUSD=X` or `BRK-B`.
-Anything else, and an ISIN-shaped string that Yahoo cannot resolve, answers as
-an unknown symbol.
+Anything else answers as an unknown symbol, and so does an ISIN-shaped string
+Yahoo's search finds nothing for. An error or the outage page at that search
+is reported as an error.
 
 To turn a **company name** into a symbol, call `search` first — the same Yahoo
 search endpoint handles free text, tickers, and ISINs. A ticker is preferable to
@@ -1058,6 +1059,7 @@ Cache names (used for `--cache-ttl <NAME>=<SECONDS>` and
 
 - Off by default. Enable with `--cache` or `YF_MCP_CACHE=1`.
 - Location: the OS user cache directory, or `--cache-dir` / `YF_MCP_CACHE_DIR`.
+  On Linux and macOS only its owner can read the folder and the file.
   The file grows with what it holds and shrinks again after expired entries
   are swept. A file made by an earlier version is rewritten once at start.
 - Size: at most 10 000 entries, the most recently written kept, set with

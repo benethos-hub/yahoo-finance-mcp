@@ -79,5 +79,6 @@ def ended(
 
 
 def arguments_refused(tool: str, fields: list[str]) -> None:
-    """Arguments that failed the tool's schema. The field names, never the values."""
+    """Arguments refused before the tool ran: the fields that failed its schema,
+    or ``unknown argument`` for one it does not have. Never the values."""
     _log.warning("%s refused arguments: %s", tool, ", ".join(fields) or "-")

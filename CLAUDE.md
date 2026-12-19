@@ -64,7 +64,7 @@ src/benethos_yahoo_finance_mcp/
   transport/      # stdio.py, http.py (start lines, Host allow-list + optional bearer guard, one answer per SSE request)
   errors.py       # ToolError / SymbolNotFoundError / RateLimitError
   py.typed        # PEP 561 marker, without it the annotations reach nobody
-tests/            # mocked, offline unit tests (+ live smoke.py, not collected), FakeTicker in fakes.py,
+tests/            # mocked, offline unit tests (+ live smoke.py, not collected), FakeTicker and FakeSearch in fakes.py,
                   #   workflow, script and tracked-file readers in repo_helpers.py,
                   #   credential patterns in content_helpers.py
   yahoo/          #   one test file per yahoo module, test_tickers.py included,
@@ -151,6 +151,9 @@ exception to `settings.py` being the only module that does.
    failures through `wrap_upstream` so rate limits map to `RateLimitError`
    and other errors keep context. An exception that means "no such data for
    this symbol" goes in its `not_found=` and becomes a `SymbolNotFoundError`.
+   A call to Yahoo's search goes through
+   `tickers.searched(query, message, **kwargs)`, never `yf.Search` directly,
+   so an error answer is an error and not an empty result.
    Get the ticker with `tickers.get_ticker`,
    called through the module so the tests' one patch reaches it. On an
    empty result call `tickers.reachable(ticker, message)` first, which
@@ -196,8 +199,11 @@ exception to `settings.py` being the only module that does.
    `tests/test_server.py` holds every number a description names to its
    constant.
 4. Add unit tests in `tests/yahoo/test_<module>.py` using the `FakeTicker`
-   pattern (the `patch_ticker` fixture patches `tickers.get_ticker`, or patch
-   `tickers.yf.Search`). Do not hit the network in tests. Add a call to
+   pattern (the `patch_ticker` fixture patches `tickers.get_ticker`).
+   `tests/yahoo/conftest.py` puts an empty `FakeSearch` in place of
+   `tickers.yf.Search` for every test there, and a test that needs results
+   patches in its own `FakeSearch(news=..., quotes=...)`. Do not hit the
+   network in tests. Add a call to
    `SIZE_CALLS` in `tests/smoke.py` and a measured row to the answer table
    in `docs/TOOL-SIZES.md`, its number from the last section of
    `uv run python tests/smoke.py`.
@@ -265,8 +271,8 @@ yfinance completely and stay green through any change in its behaviour, field
 names or response shapes, and the `fresh-install` CI job only catches errors
 at import, registration and start. Bump it on its own, run `tests/smoke.py` **before** the bump as a
 baseline and again afterwards, and compare the sections. It exits with 1 when a
-section or one of its lists comes back empty, but a wrong value still passes, and
-with 3 when Yahoo rate-limits the run, does not answer in time or serves its
+section or one of its lists comes back empty, `announced` of `get_calendar`
+excepted, but a wrong value still passes, and with 3 when Yahoo rate-limits the run, does not answer in time or serves its
 outage page.
 Without the baseline a green run afterwards cannot be told apart from Yahoo
 simply having a good day.

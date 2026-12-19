@@ -156,7 +156,7 @@
     },
     {
       "name": "event_calendar",
-      "description": "The coming report and dividend dates of several stocks, in order of date.",
+      "description": "Coming reports, dividend dates, splits and stock dividends, in date order.",
       "arguments": [
         "symbols",
         "horizon"

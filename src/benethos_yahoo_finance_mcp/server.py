@@ -74,8 +74,9 @@ Data is delayed and may be incomplete. This is not investment advice.
 
 
 class _Server(MCPServer):
-    """The SDK's server, with a note on refused arguments and a prompt
-    refusal that carries none of the request's input.
+    """The SDK's server, which refuses an argument the tool does not have,
+    notes every refused call in the log, and refuses a bad prompt request
+    with a message that carries none of the request's input.
 
     Validation runs before the tool, so its own line never sees such a call.
     """

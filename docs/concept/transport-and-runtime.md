@@ -36,7 +36,7 @@ Part of the [concept](../CONCEPT.md): section 4.
     status in colour and the client.
   - **Levels.** ERROR only from the SDK, with a traceback, for an exception
     that is not a `ToolError`. WARNING for a tool call that raised, a Yahoo
-    rate limit, arguments a schema refused, a cache file that failed, an
+    rate limit, arguments a schema or the tool refused, a cache file that failed, an
     unguarded port, a token under stdio, an unusable setting, a start on
     `sse`, a yfinance constant that is missing, and an exception nobody
     planned for while asking Yahoo, the one WARNING with a traceback. INFO for
@@ -99,8 +99,8 @@ Part of the [concept](../CONCEPT.md): section 4.
   `--log-level`, and the cache flags `--cache`/`--no-cache`, `--cache-dir`,
   `--cache-max-entries <N>`, `--cache-ttl <NAME>=<SECONDS>` (see §8a).
   Host, port, path and the allow-lists serve the HTTP transports only. stdio
-  does not use them, though a path or an origin of the wrong shape stops it
-  all the same.
+  does not use them, though any value listed below as stopping every start
+  stops it all the same.
 - **Environment:** every CLI flag has an env-var equivalent (CLI > env >
   default): `YF_MCP_TRANSPORT`, `YF_MCP_HOST`, `YF_MCP_PORT`, `YF_MCP_PATH`,
   `YF_MCP_ALLOWED_HOSTS`, `YF_MCP_ALLOWED_ORIGINS`, `YF_MCP_LOG_LEVEL`, and the
