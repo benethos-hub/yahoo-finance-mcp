@@ -112,7 +112,10 @@ Part of the [concept](../CONCEPT.md): section 4.
   falls back to its default with a warning in the log, and so does a
   `YF_MCP_CACHE_TTL_<NAME>` whose name is no cached kind of data, which is
   then not used at all. A flag value that cannot be used is a usage error.
-  Some values stop every start, stdio included: a path without a leading
+  Some values stop every start, stdio included: a transport that is none of
+  the three, since it says where the server listens and in the image an
+  unusable one started stdio, which ended at once on the closed stdin and
+  restarted in a silent loop, a path without a leading
   `/`, an origin that is not `scheme://host[:port]`, since an allow-list
   ignored would turn the guard off for an exposed bind, a `*` in an
   allowed host or in the host of an http or https origin other than `:*`

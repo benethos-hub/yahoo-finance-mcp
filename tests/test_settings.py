@@ -308,11 +308,7 @@ def test_no_origin_list_an_http_start_takes_leaves_the_hosts_empty(origins):
 
 
 def test_unusable_environment_values_fall_back_and_are_recorded():
-    env = {
-        "YF_MCP_TRANSPORT": "carrier-pigeon",
-        "YF_MCP_PORT": "eighty",
-        "YF_MCP_LOG_LEVEL": "loud",
-    }
+    env = {"YF_MCP_PORT": "eighty", "YF_MCP_LOG_LEVEL": "loud"}
     resolved = load_settings({}, env)
     assert (resolved.transport, resolved.port, resolved.log_level) == (
         "stdio",
@@ -320,6 +316,19 @@ def test_unusable_environment_values_fall_back_and_are_recorded():
         "INFO",
     )
     assert {variable for variable, _ in resolved.ignored} == set(env)
+
+
+@pytest.mark.parametrize("raw", ["http", "streamable_http", "carrier-pigeon"])
+def test_an_unusable_transport_stops_every_start(raw):
+    """In the image it started stdio, which ended at once on the closed
+    stdin, and the container restarted it in a silent loop."""
+    with pytest.raises(SettingsError, match="YF_MCP_TRANSPORT must be one of"):
+        load_settings({}, {"YF_MCP_TRANSPORT": raw})
+
+
+def test_a_transport_flag_wins_over_an_unusable_variable():
+    resolved = load_settings({"transport": "sse"}, {"YF_MCP_TRANSPORT": "http"})
+    assert (resolved.transport, resolved.ignored) == ("sse", ())
 
 
 @pytest.mark.parametrize("transport", ["streamable-http", "sse"])

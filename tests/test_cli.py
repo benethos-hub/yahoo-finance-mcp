@@ -75,12 +75,19 @@ def test_transport_host_port_path_from_env(monkeypatch):
     assert args.path == "/yf"
 
 
-def test_invalid_env_transport_and_port_fall_back(monkeypatch):
-    monkeypatch.setenv("YF_MCP_TRANSPORT", "carrier-pigeon")
+def test_invalid_env_port_falls_back_under_stdio(monkeypatch):
     monkeypatch.setenv("YF_MCP_PORT", "not-a-number")
     resolved = _settings([])
     assert resolved.transport == "stdio"
     assert resolved.port == 8000
+
+
+def test_an_unusable_env_transport_is_a_usage_error(monkeypatch, capsys):
+    monkeypatch.setenv("YF_MCP_TRANSPORT", "http")
+    with pytest.raises(SystemExit) as caught:
+        cli.main([])
+    assert caught.value.code == 2
+    assert "YF_MCP_TRANSPORT" in capsys.readouterr().err
 
 
 def test_explicit_flags_override_env(monkeypatch):

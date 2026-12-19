@@ -754,7 +754,7 @@ setting and has none. Precedence is
 | Flag | Env var | Default | Description |
 |------|---------|---------|-------------|
 | `--version` | — | — | Print the version and exit. The same value the server reports in the MCP handshake and `server_status` answers. |
-| `--transport` | `YF_MCP_TRANSPORT` | `stdio` | `stdio`, `streamable-http`, or `sse` (deprecated, see [Compatible clients](#compatible-clients)). |
+| `--transport` | `YF_MCP_TRANSPORT` | `stdio` | `stdio`, `streamable-http`, or `sse` (deprecated, see [Compatible clients](#compatible-clients)). Anything else stops the start, from the flag and from the variable alike. |
 | `--host` | `YF_MCP_HOST` | `127.0.0.1` | Bind host for HTTP transports (`0.0.0.0` for remote). |
 | `--port` | `YF_MCP_PORT` | `8000` | Port for HTTP transports, 1 to 65535. Anything else stops an HTTP start, from the flag and from the variable alike. |
 | `--path` | `YF_MCP_PATH` | `/mcp` (`/sse` for sse) | URL path for HTTP transports, starting with `/`. Anything else stops the start. |

@@ -86,8 +86,8 @@ _WEB_SCHEMES = ("http://", "https://")
 class SettingsError(ValueError):
     """A value that cannot be used, from a flag, or from the environment where
     ignoring it would change what the server guards or where it listens
-    (port, path, origins, hosts, cache directory). The message is written for
-    the user."""
+    (transport, port, path, origins, hosts, cache directory). The message is
+    written for the user."""
 
 
 @dataclass(frozen=True)
@@ -136,9 +136,9 @@ def load_settings(
     takes the raw ``<NAME>=<SECONDS>`` items. Raises :class:`SettingsError`
     for a value that cannot be used, from a flag, or from the environment
     where ignoring it would change what the server guards or where it listens
-    (port, path, origins, hosts, cache directory). The port and an origin list
-    with no http or https origin stop an HTTP start only. Any other unusable
-    environment value falls back to the default and is recorded in
+    (transport, port, path, origins, hosts, cache directory). The port and an
+    origin list with no http or https origin stop an HTTP start only. Any other
+    unusable environment value falls back to the default and is recorded in
     :attr:`Settings.ignored`, because a variable set somewhere out of sight
     should not stop the server.
     """
@@ -162,6 +162,16 @@ def load_settings(
     transport = given("transport") or from_env(
         "YF_MCP_TRANSPORT", _choice(TRANSPORTS, str.lower), Settings.transport
     )
+    # The transport cannot fall back: it says where the server listens, and in
+    # the image an unusable value started stdio, which ended at once on the
+    # closed stdin, and the container restarted it in a silent loop. Whether
+    # an HTTP start was meant cannot be told from the value, so every start
+    # stops.
+    for variable, raw in ignored:
+        if variable == "YF_MCP_TRANSPORT":
+            raise SettingsError(
+                f"YF_MCP_TRANSPORT must be one of {', '.join(TRANSPORTS)}, got {raw!r}"
+            )
     log_level = given("log_level") or from_env(
         "YF_MCP_LOG_LEVEL", _choice(LOG_LEVELS, str.upper), Settings.log_level
     )

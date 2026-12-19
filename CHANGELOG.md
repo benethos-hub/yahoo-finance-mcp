@@ -87,6 +87,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `get_history` with `limit` answered the default period as if asked for
   it. A client that sends extra keys now gets an error. The tool
   definitions are the same byte for byte.
+- An unusable `YF_MCP_TRANSPORT`, `http` or `streamable_http` for
+  instance, stops the start with a message that names the variable and
+  the three values it takes, under every transport. It fell back to stdio
+  with a warning, and in the container image that ended the server at
+  once on its closed stdin, so the container restarted it in a silent
+  loop.
 
 ### Fixed
 
