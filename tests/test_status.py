@@ -13,6 +13,7 @@ from importlib.metadata import version
 from types import SimpleNamespace
 
 import pytest
+import yfinance
 
 from benethos_yahoo_finance_mcp import __version__, yahoo
 from benethos_yahoo_finance_mcp.cli import parse_settings
@@ -55,8 +56,8 @@ def yahoo_unreachable(monkeypatch):
         raise AssertionError("server_status asked Yahoo")
 
     monkeypatch.setattr(tickers, "get_ticker", refuse)
-    monkeypatch.setattr(tickers.yf, "Ticker", refuse)
-    monkeypatch.setattr(tickers.yf, "Search", refuse)
+    monkeypatch.setattr(yfinance, "Ticker", refuse)
+    monkeypatch.setattr(yfinance, "Search", refuse)
 
 
 def test_the_core_fields_by_name_and_order(server):

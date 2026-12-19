@@ -321,7 +321,7 @@ def test_the_server_believes_no_forwarded_header(monkeypatch):
 
 
 def test_transport_security_localhost_keeps_protection():
-    ts = http_transport.transport_security_for("127.0.0.1", [], [])
+    ts = transport.transport_security_for("127.0.0.1", [], [])
     assert ts.enable_dns_rebinding_protection is True
     assert "127.0.0.1:*" in ts.allowed_hosts
 
@@ -341,7 +341,7 @@ def test_transport_security_localhost_keeps_protection():
 )
 def test_every_loopback_spelling_keeps_the_guard_on(host):
     """Decided by address, not by the exact string."""
-    ts = http_transport.transport_security_for(host, [], [])
+    ts = transport.transport_security_for(host, [], [])
     assert ts.enable_dns_rebinding_protection is True
 
 
@@ -365,7 +365,7 @@ def test_a_loopback_bind_answers_its_own_address(bind, host_header):
     """
     from mcp.server.transport_security import TransportSecurityMiddleware
 
-    ts = http_transport.transport_security_for(bind, [], [])
+    ts = transport.transport_security_for(bind, [], [])
     guard = TransportSecurityMiddleware(ts)
     assert _refused(guard, host_header) is None
     assert _refused(guard, host_header, f"http://{host_header}") is None
@@ -379,7 +379,7 @@ def test_the_guard_ignores_case_and_refuses_what_is_no_host():
     from mcp.server.transport_security import TransportSecurityMiddleware
     from starlette.requests import Request
 
-    ts = http_transport.transport_security_for("0.0.0.0", ["Proxy.Example:*"], [])
+    ts = transport.transport_security_for("0.0.0.0", ["Proxy.Example:*"], [])
     guard = TransportSecurityMiddleware(ts)
     assert _refused(guard, "proxy.example:443") is None
     assert _refused(guard, "PROXY.EXAMPLE:443", "HTTPS://proxy.example:8443") is None
@@ -408,14 +408,14 @@ def test_an_extension_origin_passes_beside_a_host_list():
     from mcp.server.transport_security import TransportSecurityMiddleware
 
     extension = "moz-extension://4f3c0e2a-1b2c-4d5e-8f90-123456789abc"
-    ts = http_transport.transport_security_for(
+    ts = transport.transport_security_for(
         "127.0.0.1", ["localhost:*"], ["moz-extension://*"]
     )
     guard = TransportSecurityMiddleware(ts)
     assert _refused(guard, "localhost:8000", extension) is None
     assert _refused(guard, "localhost:8000", "http://attacker.example") == 403
 
-    mixed = http_transport.transport_security_for(
+    mixed = transport.transport_security_for(
         "127.0.0.1", [], ["moz-extension://*", "http://localhost:3000"]
     )
     assert mixed.allowed_hosts == ["localhost:3000"]
@@ -433,7 +433,7 @@ def resolves(monkeypatch):
 @pytest.mark.parametrize("host", ["0.0.0.0", "::", "192.168.1.5", "mcp.example"])
 def test_a_bind_off_this_machine_is_exposed(host, resolves):
     resolves["mcp.example"] = ["203.0.113.5"]
-    ts = http_transport.transport_security_for(host, [], [])
+    ts = transport.transport_security_for(host, [], [])
     assert ts.enable_dns_rebinding_protection is False
 
 
@@ -457,7 +457,7 @@ def test_a_name_that_resolves_to_this_machine_keeps_the_guard_on(
     from mcp.server.transport_security import TransportSecurityMiddleware
 
     resolves[bind.lower().removesuffix(".")] = addresses
-    ts = http_transport.transport_security_for(bind, [], [])
+    ts = transport.transport_security_for(bind, [], [])
     assert ts.enable_dns_rebinding_protection is True
     guard = TransportSecurityMiddleware(ts)
     assert _refused(guard, host_header) is None
@@ -472,13 +472,13 @@ def test_a_name_that_resolves_to_this_machine_keeps_the_guard_on(
 )
 def test_a_name_with_an_address_off_this_machine_is_exposed(addresses, resolves):
     resolves["mixed"] = addresses
-    ts = http_transport.transport_security_for("mixed", [], [])
+    ts = transport.transport_security_for("mixed", [], [])
     assert ts.enable_dns_rebinding_protection is False
 
 
 def test_an_allow_list_asks_no_resolver():
     """conftest.py fails any lookup, so this passes only without one."""
-    ts = http_transport.transport_security_for("myhost", ["mcp:8000"], [])
+    ts = transport.transport_security_for("myhost", ["mcp:8000"], [])
     assert ts.allowed_hosts == ["mcp:8000"]
 
 
@@ -514,12 +514,12 @@ def test_a_name_nothing_resolves_has_no_address(monkeypatch, error):
 
 
 def test_transport_security_exposed_bind_disables_protection():
-    ts = http_transport.transport_security_for("0.0.0.0", [], [])
+    ts = transport.transport_security_for("0.0.0.0", [], [])
     assert ts.enable_dns_rebinding_protection is False
 
 
 def test_transport_security_explicit_allow_list_wins_even_when_exposed():
-    ts = http_transport.transport_security_for("0.0.0.0", ["mcp:8000"], [])
+    ts = transport.transport_security_for("0.0.0.0", ["mcp:8000"], [])
     assert ts.enable_dns_rebinding_protection is True
     assert ts.allowed_hosts == ["mcp:8000"]
     # Origins are derived from the hosts when not given explicitly.
@@ -557,7 +557,7 @@ def _compose_guard(folder: str, env: dict[str, str]):
         raw,
     )
     assert "$" not in raw, f"compose interpolates more than this test: {raw}"
-    ts = http_transport.transport_security_for("0.0.0.0", settings.split_csv(raw), [])
+    ts = transport.transport_security_for("0.0.0.0", settings.split_csv(raw), [])
     assert ts.enable_dns_rebinding_protection is True
     return TransportSecurityMiddleware(ts)
 
@@ -610,7 +610,7 @@ def test_the_image_keeps_the_rebinding_guard_on():
         "benethos-yahoo-finance-mcp:*",
     )
     guard = TransportSecurityMiddleware(
-        http_transport.transport_security_for("0.0.0.0", hosts, [])
+        transport.transport_security_for("0.0.0.0", hosts, [])
     )
     assert _refused(guard, "localhost:8000") is None
     assert _refused(guard, "attacker.example:8000") == 421
@@ -628,9 +628,7 @@ def test_compose_lets_the_https_domain_through():
 
 
 def test_transport_security_explicit_origins_are_kept():
-    ts = http_transport.transport_security_for(
-        "0.0.0.0", ["mcp:8000"], ["http://mcp:8000"]
-    )
+    ts = transport.transport_security_for("0.0.0.0", ["mcp:8000"], ["http://mcp:8000"])
     assert ts.allowed_origins == ["http://mcp:8000"]
 
 
@@ -640,7 +638,7 @@ def test_transport_security_origins_alone_derive_the_hosts():
     The SDK rejects every Host that is not on the list, so an empty list with
     protection on answered every request with HTTP 421.
     """
-    ts = http_transport.transport_security_for(
+    ts = transport.transport_security_for(
         "0.0.0.0",
         [],
         ["https://mcp.example.com", "http://mcp.example.com", "http://localhost:*"],
@@ -659,9 +657,7 @@ def test_origins_alone_let_a_matching_request_through():
     from mcp.server.transport_security import TransportSecurityMiddleware
     from starlette.requests import Request
 
-    ts = http_transport.transport_security_for(
-        "0.0.0.0", [], ["https://mcp.example.com"]
-    )
+    ts = transport.transport_security_for("0.0.0.0", [], ["https://mcp.example.com"])
     request = Request(
         {
             "type": "http",
