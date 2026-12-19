@@ -38,6 +38,9 @@ RESULT_KEYS = {
     "calls": yahoo.get_options,
     "puts": yahoo.get_options,
     "calendar": yahoo.get_calendar,
+    "announced": yahoo.get_calendar,
+    "ratio": yahoo.get_calendar,
+    "percent": yahoo.get_calendar,
     "earnings_dates": yahoo.get_earnings,
     "earnings_date": yahoo.get_earnings,
     "earnings_history": yahoo.get_earnings,
@@ -50,7 +53,12 @@ RESULT_KEYS = {
 }
 # A key of Yahoo's own that a tool passes through as it came, so it stands in
 # no source here. The tool's description names it instead.
-PASSED_KEYS = {"Is Earnings Date Estimate": "get_calendar"}
+PASSED_KEYS = {
+    "Is Earnings Date Estimate": "get_calendar",
+    "DIVIDEND": "get_calendar",
+    "SPLIT": "get_calendar",
+    "STOCK_DIVIDEND": "get_calendar",
+}
 
 
 def _render(name: str, arguments: dict[str, str]) -> str:
@@ -236,6 +244,16 @@ def test_the_event_calendar_drops_a_past_ex_date_and_names_no_amount():
     assert "The calendar carries no dividend amount. Name none." in text
     assert "names no currency for it, so add none" in text
     assert "estimate with its currency" not in text
+
+
+def test_two_prompts_read_what_get_calendar_lists_as_announced():
+    """`announced` names splits and stock dividends the calendar does not,
+    and a dividend there carries no amount either."""
+    text = _placeholders("event_calendar")
+    assert "`announced`" in text
+    assert "split, stock dividend" in text
+    assert "carries no amount either" in text
+    assert "`announced`" in _placeholders("asset_analysis")
 
 
 def test_the_earnings_preview_names_the_unit_of_each_surprise():
