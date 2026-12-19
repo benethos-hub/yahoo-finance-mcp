@@ -160,7 +160,7 @@ def load_settings(
     )
     port = given("port")
     if port is None:
-        port = from_env("YF_MCP_PORT", int, 8000)
+        port = from_env("YF_MCP_PORT", _port, 8000)
 
     cache_enabled = given("cache")
     if cache_enabled is None:
@@ -230,7 +230,12 @@ def load_settings(
                     "YF_MCP_PORT must be a whole number between 1 and 65535, "
                     f"got {raw!r}"
                 )
-    if settings.transport != "stdio" and not 1 <= settings.port <= 65535:
+    # An environment value out of range is recorded above with the rest.
+    if (
+        settings.transport != "stdio"
+        and given("port") is not None
+        and not 1 <= settings.port <= 65535
+    ):
         raise SettingsError(f"--port must be between 1 and 65535, got {settings.port}")
     # The SDK takes a host as it is, with :* at the end for any port, and
     # nothing else as a wildcard. "*" was a Host no client sends, so every
@@ -247,7 +252,9 @@ def load_settings(
     # Starlette asserts on a route path without a leading slash, which ended
     # the server with an AssertionError after its start line.
     if settings.path is not None and not settings.path.startswith("/"):
-        raise SettingsError(f"--path must start with '/', got {settings.path!r}")
+        raise SettingsError(
+            f"--path or YF_MCP_PATH must start with '/', got {settings.path!r}"
+        )
     # The origin of a browser extension, moz-extension://* say, names no host
     # a client sends, so no Host list can be derived from it, and the guard
     # would refuse every request with 421.
@@ -279,6 +286,14 @@ def _choice(
         return str(value)
 
     return parse
+
+
+def _port(raw: str) -> int:
+    """A port to bind, a whole number from 1 to 65535."""
+    value = int(raw)
+    if not 1 <= value <= 65535:
+        raise ValueError(raw)
+    return value
 
 
 def _positive_int(raw: str) -> int:

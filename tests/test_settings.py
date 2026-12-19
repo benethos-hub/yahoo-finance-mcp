@@ -192,9 +192,19 @@ def test_a_port_out_of_range_under_http_is_a_settings_error():
     assert load_settings({"transport": "stdio", "port": 0}, {}).port == 0
 
 
+def test_an_environment_port_out_of_range_names_the_variable():
+    """It named --port, a flag nobody had set, and under stdio went unrecorded."""
+    env = {"YF_MCP_PORT": "70000"}
+    with pytest.raises(SettingsError, match="YF_MCP_PORT must be a whole number"):
+        load_settings({"transport": "streamable-http"}, env)
+    assert load_settings({}, env).ignored == (("YF_MCP_PORT", "70000"),)
+
+
 def test_a_path_without_a_leading_slash_is_a_settings_error():
-    with pytest.raises(SettingsError, match="--path must start with '/'"):
+    with pytest.raises(SettingsError, match="--path or YF_MCP_PATH must start"):
         load_settings({"path": "mcp"}, {})
+    with pytest.raises(SettingsError, match="--path or YF_MCP_PATH must start"):
+        load_settings({}, {"YF_MCP_PATH": "mcp"})
 
 
 class TestOrigins:

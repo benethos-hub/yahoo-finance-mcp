@@ -64,6 +64,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   http or https origin, `http://*`, stops the start, stdio included. The
   SDK takes only `:*` at the end for any port and nothing else as a
   wildcard, so the server started and answered every request with 421.
+- `YF_MCP_PORT` out of range, `70000` say, stops an HTTP start with a
+  message that names `YF_MCP_PORT`, where it named `--port`, a flag
+  nobody had set. Under stdio it is now recorded like a port that is no
+  number. A path without a leading `/` names `--path or YF_MCP_PATH`.
 
 ### Fixed
 
