@@ -84,10 +84,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   BeautifulSoup and calls no CSS selector, so nothing changes here. It
   reaches the container image and the pinned Claude Desktop bundle.
 - The container image is built on the `python:3.15-slim` index of
-  2026-12-19 (digest `5983850b`, was `b70a7fb3`), a rebuild under the
-  same tag for amd64, arm64, armv7, 386 and s390x. On amd64 it carries the
-  same Python 3.15.3, pip, OpenSSL 3.5.10 and the same 90 Debian packages
-  as before. It reaches the container image only.
+  2026-12-19 (digest `614f3605`, was `b70a7fb3`), a rebuild under the
+  same tag for amd64, arm64, armv7, 386 and s390x, and later the same day
+  for armv5 and ppc64le. On amd64 it carries the same Python 3.15.3, pip,
+  OpenSSL 3.5.10 and the same 90 Debian packages as before. It reaches
+  the container image only.
 - A `*` in an allowed host, `*` or `*.example.com`, or in the host of an
   http or https origin, `http://*`, stops the start, stdio included. The
   SDK takes only `:*` at the end for any port and nothing else as a
