@@ -162,28 +162,23 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - A fault in code at one symbol of `get_quotes` is logged when another
   symbol answers, too. It stayed a symbol not found, and nothing reached
   the operator's log.
-
 - An allowed host with a scheme, a path or no name before its port,
   `http://localhost:8000` or `localhost:8000/mcp`, and an http or https
   origin without a host, `http://:8000`, stop the start with a message.
   They were taken as given, and since no client sends such a `Host`,
   every request got HTTP 421.
-
 - An allowed origin with an unbalanced bracket, `http://[::1` say, stops
   the start with the message every malformed origin gets. It ended the
   start with a traceback and exit 1. The message now says the scheme is
   written in lower case, since `HTTP://localhost:8000` read as a form
   that was wrong.
-
 - `--host [::1]` binds the IPv6 loopback address under Linux too. The
   brackets went to the resolver, which knows no such name there, and the
   server failed after its start lines. Windows bound it as it was.
-
 - `get_market` no longer answers an HTTP error status at Yahoo's market
   summary, a refused crumb or a 503, with an index row whose every field
   is null. yfinance reads that answer without its status, and Yahoo's
   error body counted as one index, a success the result cache kept.
-
 - `get_sector` and `get_industry` report a rate limit, a network error
   or Yahoo's outage page as such. yfinance catches every failure of their
   request and answers with nothing, so each read as "Yahoo returned
@@ -352,19 +347,15 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   which Yahoo never reports for a fund. It says that `yearChange` of
   `get_quote` is the price alone, without distributions, and not that
   return.
-
 - The description of `get_quotes` says when the call fails: only when no
   quote came back at all and a symbol failed, or when Yahoo is
   rate-limiting or down. It promised `not_found` without that condition.
-
 - The start warning of the `sse` transport, the README and CONCEPT §4
   no longer promise its removal in a later release. It stays, deprecated,
   for as long as the MCP SDK serves it, as the entry for 0.15.0 says.
-
 - The first step of every data recipe resolves "a name" rather than "a
   company name" through `search`, since a fund or an ETF has a name but no
   company behind it.
-
 - `screen` takes a field, a text value and `sort_by` of up to 80
   characters, up from 64, so every field yfinance lists passes the schema.
   The longest,
@@ -373,11 +364,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   filters and sorts by it. A schema change: the four `maxLength` values of
   the tool's input schema read 80, and a client that cached the definition
   sees the new bound after it lists the tools again.
-
 - The description of `get_sec_filings` says that a symbol without filings
   answers with an error that says so. It spoke of an empty result, which
   the tool never returns.
-
 - The server's instructions count financial statements and share counts
   among the data that exists for single stocks only. `get_financials` and
   `get_shares` answer an ETF or a fund with that error as well, and the
@@ -409,33 +398,27 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   definitions were 812 characters longer on 3.11 than they are now and 48
   longer on 3.15. Every description is now the docstring without either,
   the same text on every version. The image runs on 3.15.
-
 - `get_quotes` reports the failure when every symbol failed already while
   it was looked up, as an ISIN does when Yahoo's search is down, instead
   of answering that none was found. An outage at that step ends the call
   at once, as it does when the quote itself cannot be loaded.
-
 - `get_fund_data` answers a stock, an index, a currency or a coin with the
   reason that Yahoo carries fund data for funds and ETFs only, instead of
   sending the model to look up a symbol that was right. An unknown symbol
   keeps the advice to search.
-
 - `get_shares` answers an ETF, a fund, an index or a coin with the reason
   that Yahoo keeps the series for single stocks only, as the other
   single-stock tools do, instead of sending the model to look the symbol
   up. Measured 2026-12-18 for SPY, VWCE.DE, VFIAX, BTC-USD and ^GSPC.
-
 - A line another library logs with arguments that do not fit its
   placeholders goes to stderr as written. The filter that makes such lines
   printable formatted it unguarded, and logging hands a filter's error to
   the library that logged, so its own call failed.
-
 - `get_history` refuses a `period` longer than 100 years with the usual
   "Invalid period" error, which now names that bound and `max`. `9999y`
   ended in "unexpected ValueError" inside yfinance, and a count beyond that
   came back empty and read as an unknown symbol. The description of
   `period` names the bound as well, so a model learns it before the call.
-
 - Johannesburg (ZAc), Tel Aviv (ILA) and Kuwait (KWF) quote in a subunit
   as London does in pence, and the texts named GBp alone. The description
   of `get_quote`, the rules the data prompts end with, `asset_analysis`
@@ -443,13 +426,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   hundredths of GBP, ZAR and ILS, KWF thousandths of KWD, and the market
   cap beside such a price is in the main unit. Measured 2026-12-18 for
   VOD.L, NPN.JO, TEVA.TA and NBK.KW.
-
 - The server's instructions and the rules the data prompts end with no
   longer say that every figure is in the instrument's own currency. A
   market cap beside a price in a subunit is in the main unit, and the
   statement figures are in `financialCurrency` of `get_company_info`, and
   both texts now say so.
-
 - An HTTP error status from Yahoo, such as a refused session key (401) or
   503, no longer reads as an unknown symbol or as an instrument without
   such data. yfinance swallows the status at its quote endpoints, and 13

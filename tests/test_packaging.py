@@ -231,6 +231,26 @@ def test_changelog_closes_the_current_release():
     )
 
 
+def test_changelog_lists_are_tight():
+    """No blank line between two entries of one list.
+
+    One blank line makes Markdown set the whole list loose, every entry a
+    paragraph, so that list stands apart from every other on GitHub and in
+    the release notes. It slipped into 0.16.0 and 0.17.0 alike.
+    """
+    lines = (REPO / "CHANGELOG.md").read_text(encoding="utf-8").split("\n")
+    loose = [
+        number + 1
+        for number in range(1, len(lines) - 1)
+        if not lines[number]
+        and lines[number + 1].startswith("- ")
+        and lines[number - 1].startswith(("- ", "  "))
+    ]
+    assert not loose, (
+        f"CHANGELOG.md has a blank line between two entries at lines {loose}"
+    )
+
+
 # The supported Pythons are written down in four places that nothing ties
 # together: the classifiers in pyproject.toml, its requires-python, the CI
 # matrix, and the matrix entry that measures coverage (plus the oldest Python
