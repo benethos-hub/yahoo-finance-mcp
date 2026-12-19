@@ -99,8 +99,8 @@ Part of the [concept](../CONCEPT.md): section 4.
   `--log-level`, and the cache flags `--cache`/`--no-cache`, `--cache-dir`,
   `--cache-max-entries <N>`, `--cache-ttl <NAME>=<SECONDS>` (see §8a).
   Host, port, path and the allow-lists serve the HTTP transports only. stdio
-  does not use them, though a path or an origin of the wrong shape stops it
-  all the same.
+  does not use them, though any value listed below as stopping every start
+  stops it all the same.
 - **Environment:** every CLI flag has an env-var equivalent (CLI > env >
   default): `YF_MCP_TRANSPORT`, `YF_MCP_HOST`, `YF_MCP_PORT`, `YF_MCP_PATH`,
   `YF_MCP_ALLOWED_HOSTS`, `YF_MCP_ALLOWED_ORIGINS`, `YF_MCP_LOG_LEVEL`, and the
