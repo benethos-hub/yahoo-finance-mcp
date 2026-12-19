@@ -30,6 +30,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   the SDK writes for a refused header quotes the value and cuts it at 256
   characters (`Invalid Host header: 'evil.example'`), where it wrote the
   value bare. Compared with 2.3.0 on the same requests.
+- `--allowed-origins` takes the origin of a browser extension, exact or as
+  the scheme wildcard `mcp` 2.4.0 understands, `moz-extension://*`. Such
+  an origin names no host, so no `Host` list is derived from it any more,
+  and a start over HTTP with such origins alone stops and asks for
+  `--allowed-hosts`. Before, the host derived was the extension's id or
+  `*`, and every request got HTTP 421.
 - Lock refresh: `starlette` 1.11.1 (was 1.11.0), under `mcp`, which
   serves both HTTP transports through it. A route no longer matches a
   path that ends in an encoded line break, so a request to `/mcp%0A`
