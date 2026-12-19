@@ -442,6 +442,21 @@ def test_get_shares_checks_its_dates_before_asking_yahoo(patch_ticker, kwargs, s
     assert not hasattr(ticker, "shares_full_kwargs")
 
 
+class _NoSeries(FakeTicker):
+    """yfinance reads "timeseries" outside its own try, and an error body
+    without one raises a KeyError."""
+
+    def get_shares_full(self, **kwargs):
+        raise KeyError("timeseries")
+
+
+def test_get_shares_without_a_series_in_the_answer(patch_ticker):
+    patch_ticker(_NoSeries())
+    with pytest.raises(ToolError, match="held no share series") as caught:
+        yahoo.get_shares("AAPL")
+    assert not isinstance(caught.value, SymbolNotFoundError)
+
+
 def test_get_shares_empty_raises(patch_ticker):
     patch_ticker(FakeTicker(shares_full=pd.Series(dtype="float64")))
     with pytest.raises(SymbolNotFoundError):
