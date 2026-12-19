@@ -59,7 +59,8 @@ the table.
 - The dividend date is the pay date. Yahoo has it for some listings only, and \
 for European ones mostly not.
 - The calendar carries no dividend amount. Name none.
-- `announced` beside it lists what is announced for about the coming month. \
+- `announced` beside it lists what is announced from the day before to about \
+a month ahead, so an entry dated before today has passed. \
 A `SPLIT` with its `ratio`, new shares for old, and a `STOCK_DIVIDEND` with \
 its `percent` are events of their own. A `DIVIDEND` there is the announced \
 ex-dividend day and carries no amount either.
