@@ -27,6 +27,7 @@ from benethos_yahoo_finance_mcp.errors import (
 )
 from benethos_yahoo_finance_mcp.settings import Settings
 from benethos_yahoo_finance_mcp.yahoo import tickers
+from fakes import FakeTicker
 
 # Every test here runs the real yfinance, so a deprecation it starts to warn
 # about on every call, as it did for the quick quote in 1.9.0, turns them red
@@ -455,6 +456,33 @@ def test_the_outage_page_at_the_search_is_reported_as_an_outage(
     assert "CURRENTLY DOWN" not in str(caught.value)
     last = tickers.last_answer()
     assert last is not None and last.reachable is False
+
+
+def _with_a_quote_for_aapl(monkeypatch):
+    """AAPL answers with a price, every other symbol goes to Yahoo."""
+    resolve = tickers.get_ticker
+    quote = FakeTicker(info={"regularMarketPrice": 100.0, "currency": "USD"})
+    monkeypatch.setattr(
+        tickers, "get_ticker", lambda s: quote if s == "AAPL" else resolve(s)
+    )
+
+
+def test_a_failed_isin_search_ends_a_batch(yahoo_status, real_search, monkeypatch):
+    """Every further symbol would end the same way. A symbol that answered
+    must not turn the outage into a batch with one ISIN not found."""
+    yahoo_status(_unavailable)
+    _with_a_quote_for_aapl(monkeypatch)
+    with pytest.raises(ToolError, match="instead of results"):
+        yahoo.get_quotes(["US0378331005", "AAPL"])
+
+
+def test_the_outage_page_at_an_isin_search_ends_a_batch(
+    yahoo_page, real_search, monkeypatch
+):
+    yahoo_page(warm=True)
+    _with_a_quote_for_aapl(monkeypatch)
+    with pytest.raises(ToolError, match="instead of data"):
+        yahoo.get_quotes(["US0378331005", "AAPL"])
 
 
 def test_an_error_status_at_the_share_series_is_no_fault_in_code(yahoo_status, caplog):
