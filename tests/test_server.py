@@ -11,7 +11,6 @@ import sys
 import pytest
 
 from benethos_yahoo_finance_mcp import formatting, yahoo
-from benethos_yahoo_finance_mcp.server import _INSTRUCTIONS
 
 EXPECTED_TOOLS = {
     "search",
@@ -296,15 +295,17 @@ def test_a_description_says_what_it_must(server, tool, phrase):
     assert phrase in (listed.description or "")
 
 
-def test_the_instructions_name_the_currency_of_the_statements():
+def test_the_instructions_name_the_currency_of_the_statements(server):
     """A market cap or a statement figure is not always in the price's currency."""
-    assert "`financialCurrency` of `get_company_info`" in _INSTRUCTIONS
-    assert "market cap and statement figure is" not in _INSTRUCTIONS
+    assert "`financialCurrency` of `get_company_info`" in server.instructions
+    assert "market cap and statement figure is" not in server.instructions
 
 
-def test_the_instructions_count_statements_and_shares_as_equity_only():
+def test_the_instructions_count_statements_and_shares_as_equity_only(server):
     """`get_financials` and `get_shares` answer a fund with that error too."""
-    assert "statement and share-count data exist for equities only" in _INSTRUCTIONS
+    assert "statement and share-count data exist for equities only" in (
+        server.instructions
+    )
 
 
 def test_the_server_names_its_website(server):
@@ -337,7 +338,7 @@ def test_every_tool_a_description_names_exists(server):
     """The instructions and the descriptions send the model to sibling tools,
     and a renamed or dropped one would send it nowhere."""
     tools = _list_tools(server)
-    texts = [("instructions", _INSTRUCTIONS)]
+    texts = [("instructions", server.instructions or "")]
     for tool in tools:
         texts.append((tool.name, tool.description or ""))
         for name, spec in tool.input_schema["properties"].items():
