@@ -52,7 +52,7 @@ it, so the estimate gives the order of size and not the bill.
 | `server_status` | 358 | 713 | 178 |
 | **24 tools** | 12,381 | **27,803** | **6,951** |
 
-The 7 prompts add 2,504 characters in `prompts/list`.
+The 7 prompts add 2,505 characters in `prompts/list`.
 
 <!-- /tool-sizes -->
 
