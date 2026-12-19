@@ -67,6 +67,20 @@ def test_correct_token_is_served(guarded):
     assert reached == ["http"]
 
 
+@pytest.mark.parametrize(
+    "header",
+    [
+        b"Bearer  s3cret",  # pragma: allowlist secret
+        b"Bearer s3cret ",  # pragma: allowlist secret
+    ],
+    ids=["two spaces", "trailing space"],
+)
+def test_spaces_around_the_token_are_no_part_of_it(guarded, header):
+    """Clients and proxies differ in the spaces they write around it."""
+    app, reached = guarded
+    assert _call(app, [(b"authorization", header)])["status"] == 200
+
+
 def test_scheme_is_case_insensitive(guarded):
     """RFC 7235 makes the scheme case-insensitive, and clients differ."""
     app, reached = guarded
