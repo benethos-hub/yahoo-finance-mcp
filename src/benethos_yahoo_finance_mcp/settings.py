@@ -82,7 +82,10 @@ WEB_SCHEMES = ("http://", "https://")
 
 
 class SettingsError(ValueError):
-    """A flag value that cannot be used. The message is written for the user."""
+    """A value that cannot be used, from a flag, or from the environment where
+    ignoring it would change what the server guards or where it listens
+    (port, path, origins, hosts, cache directory). The message is written for
+    the user."""
 
 
 @dataclass(frozen=True)
@@ -129,11 +132,13 @@ def load_settings(
     ``flags`` maps a setting to the value given on the command line, with
     ``None`` (or a missing key) for a flag that was not given. ``cache_ttl``
     takes the raw ``<NAME>=<SECONDS>`` items. Raises :class:`SettingsError`
-    for a flag value that cannot be used, and for a port that is no whole
-    number from 1 to 65535 under an HTTP transport, from either source. Any
-    other unusable environment value falls back to the default and is
-    recorded in :attr:`Settings.ignored`, because a variable set somewhere out
-    of sight should not stop the server.
+    for a value that cannot be used, from a flag, or from the environment
+    where ignoring it would change what the server guards or where it listens
+    (port, path, origins, hosts, cache directory). The port and an origin list
+    with no http or https origin stop an HTTP start only. Any other unusable
+    environment value falls back to the default and is recorded in
+    :attr:`Settings.ignored`, because a variable set somewhere out of sight
+    should not stop the server.
     """
     flags = flags or {}
     env = os.environ if environ is None else environ
