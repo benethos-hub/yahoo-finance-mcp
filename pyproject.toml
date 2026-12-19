@@ -54,7 +54,9 @@ dependencies = [
     # defines its own entry point and never imports them. It lives in `dev`.
     # 2.2.0 fixes GHSA-84m7-p3x7-pcfv: a stateful Streamable HTTP server never
     # reclaimed its sessions, and this server offers that transport.
-    "mcp~=2.3.0",
+    # 2.4.0 no longer repeats a refused argument's value in the error text,
+    # and drops the titles it generated for the tool schemas.
+    "mcp~=2.4.0",
     # 1.8.0 reaches the ticker's news again, through the GraphQL route Yahoo's
     # site uses since it dropped the old one (ranaroussi/yfinance#3018), and
     # stops tripping pandas 3.1's deprecation of `inplace` (#3020). 1.9.0
@@ -94,7 +96,7 @@ dev = [
     # Gives back the `mcp` command, whose `mcp dev` runs a server against the
     # MCP Inspector. A development tool, so it belongs here and not in the
     # runtime dependencies.
-    "mcp[cli]~=2.3.0",
+    "mcp[cli]~=2.4.0",
 ]
 
 [project.scripts]
