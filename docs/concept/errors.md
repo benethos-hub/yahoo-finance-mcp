@@ -73,6 +73,9 @@ Part of the [concept](../CONCEPT.md): section 9.
   raises an HTTP status, a network error and the outage page alike, where an
   unknown symbol gets HTTP 200 and an empty result (measured 2026-12-18). It
   costs one request, on an empty answer only, and one per `get_quotes` call.
+  An option chain with neither calls nor puts for an expiration Yahoo lists
+  asks the same and is then an error that asks to try again, not an empty
+  chain, since an error is never kept in the result cache.
   An HTTP status, a network error or a rate limit then goes through
   `wrap_upstream` like any other.
 - Yahoo's own outage is no network error. Its endpoints answer HTTP 200 with

@@ -157,3 +157,42 @@ def test_get_options_short_chain_is_not_truncated(patch_ticker):
     out = yahoo.get_options("aapl", expiration="2024-01-19")
     assert out["truncated"] is False
     assert out["puts"] == []
+
+
+class _CountingChain(FakeTicker):
+    """A ticker that counts how often its chain was asked for."""
+
+    def option_chain(self, expiration):
+        self._attrs["asked"] = self._attrs.get("asked", 0) + 1
+        return super().option_chain(expiration)
+
+
+def test_get_options_an_empty_chain_for_a_listed_expiration_is_an_error(
+    patch_ticker, tmp_path
+):
+    """It came back as calls [] and puts [], a success the cache kept, so a
+    second call did not ask again."""
+    import types
+
+    from benethos_yahoo_finance_mcp import cache
+    from benethos_yahoo_finance_mcp.settings import Settings
+
+    chain = types.SimpleNamespace(calls=None, puts=None)
+    ticker = patch_ticker(_CountingChain(options=("2027-01-15",), option_chain=chain))
+    cache.configure(Settings(cache_enabled=True, cache_dir=tmp_path / "c"))
+    try:
+        for _ in range(2):
+            with pytest.raises(ToolError, match="sent no contracts"):
+                yahoo.get_options("AAPL", expiration="2027-01-15")
+    finally:
+        cache.configure(Settings())
+    assert ticker._attrs["asked"] == 2
+
+
+def test_get_options_a_chain_of_calls_only_is_an_answer(patch_ticker):
+    import types
+
+    chain = types.SimpleNamespace(calls=pd.DataFrame({"strike": [1.0]}), puts=None)
+    patch_ticker(FakeTicker(options=("2027-01-15",), option_chain=chain))
+    out = yahoo.get_options("AAPL", expiration="2027-01-15")
+    assert (len(out["calls"]), out["puts"]) == (1, [])

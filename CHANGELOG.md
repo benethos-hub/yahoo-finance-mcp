@@ -150,12 +150,16 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   request and answers with nothing, so each read as "Yahoo returned
   nothing" and `server_status` called Yahoo reachable. An empty sector,
   industry or market now asks Yahoo once more before it says so.
-
 - `get_market` reports Yahoo's outage page as an outage, "Yahoo answered
   with a page instead of data and may be down", with `server_status`
   reading Yahoo as not reached. It passed on yfinance's own sentence,
   `*** YAHOO! FINANCE IS CURRENTLY DOWN! ***`, and counted Yahoo as
   reachable. The same holds wherever yfinance raises that sentence.
+- `get_options` with an expiration Yahoo lists reports a chain without a
+  single contract as an error, after asking Yahoo once more whether it is
+  reachable. yfinance answers a failed request for a chain with nothing,
+  and that came back as `calls` and `puts` both empty, a success the
+  result cache then kept for ten minutes, by default.
 
 ### Security
 

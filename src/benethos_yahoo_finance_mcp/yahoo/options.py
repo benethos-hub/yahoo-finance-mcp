@@ -61,6 +61,16 @@ def get_options(
 
     calls, calls_cut = _around_the_money(chain.calls, limit, itm_below=True)
     puts, puts_cut = _around_the_money(chain.puts, limit, itm_below=False)
+    if not calls and not puts:
+        # yfinance answers a failed request for a chain with nothing. A listed
+        # expiration without one contract is no data, and an error is never
+        # kept in the cache.
+        message = f"Failed to load option chain for {symbol!r} {expiration}"
+        tickers.reachable(ticker, message)
+        raise ToolError(
+            f"{message}: Yahoo lists the expiration but sent no contracts. "
+            "Try again in a moment."
+        )
     return {
         "symbol": tickers.normalize(symbol),
         "expiration": expiration,
