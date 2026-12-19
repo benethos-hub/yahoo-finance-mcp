@@ -11,6 +11,8 @@ the server, for docs/TOOL-SIZES.md, a measurement that changes no exit code.
 address with many others.
 """
 
+from __future__ import annotations
+
 import argparse
 import asyncio
 import json

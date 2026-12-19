@@ -329,7 +329,8 @@ schema diff to read, not a number to rewrite unseen.
 
 ## Conventions
 
-- Type hints everywhere, `from __future__ import annotations` at the top.
+- Type hints everywhere, `from __future__ import annotations` at the top,
+  which ruff's I002 asks of every file with code in it.
 - Surface expected failures as `ToolError` subclasses with concise messages —
   never leak a raw traceback to the client. `errors.ToolError` derives from the
   SDK's own `ToolError`, and that is what carries the message: anything else
