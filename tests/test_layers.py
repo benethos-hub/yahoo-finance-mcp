@@ -128,6 +128,27 @@ def _concept_table() -> dict[str, set[str]]:
     return table
 
 
+def _out_of_order(layers: dict[str, set[str]]) -> list[str]:
+    """The edges that point up: a unit imports one listed after it."""
+    order = list(layers)
+    return [
+        f"{unit} imports {other}"
+        for i, unit in enumerate(order)
+        for other in sorted(layers[unit] - set(order[:i]))
+    ]
+
+
+def test_the_table_runs_bottom_to_top():
+    """A back edge written into both tables would pass every other check."""
+    assert _out_of_order(LAYERS) == []
+
+
+def test_the_order_check_sees_a_back_edge():
+    """settings naming transport for the checker: a cycle, settings below it."""
+    back = {**LAYERS, "settings": {"transport"}}
+    assert _out_of_order(back) == ["settings imports transport"]
+
+
 def test_the_concept_table_matches_this_one():
     """CONCEPT §3 shows the layers to a reader. It must say what is enforced."""
     assert _concept_table() == LAYERS
@@ -353,6 +374,11 @@ LIBRARY_HOMES = {
     "pydantic_core": {"tools"},
     # cli and prompts name the SDK's server type for the checker only.
     "mcp": {"errors", "server", "tools", "prompts", "transport", "cli"},
+    # The standard library is no library here, but these two say where the
+    # log lines and the network are, as test_logbook_catalog.py and
+    # CONCEPT §3 do.
+    "logging": {"logbook"},
+    "socket": {"transport"},
 }
 
 
@@ -373,6 +399,33 @@ def test_a_library_is_imported_only_in_its_home(library):
         if library in _absolute_imports(path)
     }
     assert homes == LIBRARY_HOMES[library]
+
+
+def _searchers(root: Path = PACKAGE) -> set[str]:
+    """The modules that name yfinance's Search, as ``yf.Search`` or imported."""
+    found = set()
+    for path in _sources(root):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            named = (
+                isinstance(node, ast.Attribute)
+                and node.attr == "Search"
+                and isinstance(node.value, ast.Name)
+                and node.value.id == "yf"
+            )
+            imported = (
+                isinstance(node, ast.ImportFrom)
+                and (node.module or "").split(".")[0] == "yfinance"
+                and any(a.name == "Search" for a in node.names)
+            )
+            if named or imported:
+                found.add(path.relative_to(root).as_posix())
+    return found
+
+
+def test_only_tickers_asks_yahoos_search():
+    """In upstream alone an error answer of the search reads as no match, so
+    every search goes through tickers.searched (CLAUDE.md, step 1)."""
+    assert _searchers() == {"yahoo/tickers.py"}
 
 
 def test_every_library_imported_has_a_home():
