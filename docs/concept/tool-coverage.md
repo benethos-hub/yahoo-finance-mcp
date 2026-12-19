@@ -127,7 +127,8 @@ symbol instead), and `recommendations_summary`, which is identical to
   nearly every rating in it already stands in `upgrades_downgrades`.
 - The amount of a dividend in `corporate_actions`: Yahoo writes the quote
   currency of the listing before the amount the company declared, measured
-  in ten of ten second and pence listings. `get_calendar` names the
+  in ten of ten secondary listings, such as the Xetra listing of a US
+  company, and listings in pence. `get_calendar` names the
   dividend without it.
 
 ### Module-level (no per-symbol `Ticker`)
