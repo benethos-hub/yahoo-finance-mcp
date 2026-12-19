@@ -266,6 +266,14 @@ def load_settings(
                 "accept any Host, leave both lists empty, an exposed bind "
                 "such as 0.0.0.0 then has the guard off"
             )
+        # A Host header is a name and a port, nothing else. A scheme, a path or
+        # no name at all is a Host no client sends, so every request got 421.
+        if _not_a_host(allowed):
+            raise SettingsError(
+                f"invalid allowed host {allowed!r} in --allowed-hosts or "
+                "YF_MCP_ALLOWED_HOSTS, expected host[:port] such as "
+                "localhost:8000, without a scheme or a path"
+            )
     # Starlette asserts on a route path without a leading slash, which ended
     # the server with an AssertionError after its start line.
     if settings.path is not None and not settings.path.startswith("/"):
@@ -374,7 +382,9 @@ def origins_from(value: str | None) -> tuple[str, ...]:
     query, a fragment, a user name), stops the start: ignoring the whole list
     would switch the guard off for an exposed bind, which is worse. It comes
     from ``--allowed-origins`` or ``YF_MCP_ALLOWED_ORIGINS``, and the message
-    names both. An http or https origin with a ``*`` in its host stops the
+    names both. An http or https origin without a host, ``http://:8000``
+    say, stops the start, since it derived the host ``:8000`` no client
+    sends. One with a ``*`` in its host stops the
     start too: the SDK takes only ``:*`` at the end for any port, so
     ``http://*`` derived the host ``*`` and every request got 421.
     """
@@ -387,6 +397,12 @@ def origins_from(value: str | None) -> tuple[str, ...]:
                 f"invalid allowed origin {item!r} in --allowed-origins or "
                 "YF_MCP_ALLOWED_ORIGINS, expected scheme://host[:port] such as "
                 "http://localhost:8000"
+            )
+        if origin.startswith(_WEB_SCHEMES) and not parts.hostname:
+            raise SettingsError(
+                f"invalid allowed origin {item!r} in --allowed-origins or "
+                "YF_MCP_ALLOWED_ORIGINS, it names no host. Expected "
+                "scheme://host[:port] such as http://localhost:8000"
             )
         if origin.startswith(_WEB_SCHEMES) and _wildcard_host(parts.netloc):
             raise SettingsError(
@@ -415,6 +431,16 @@ def hosts_from_origins(origins: Sequence[str]) -> list[str]:
         if netloc and netloc not in hosts:
             hosts.append(netloc)
     return hosts
+
+
+def _not_a_host(host: str) -> bool:
+    """Whether ``host`` cannot be a Host header: no name before its port, or a
+    scheme, a path, a user name or a blank in it."""
+    return (
+        host.startswith(":")
+        or any(c in host for c in "/@")
+        or any(c.isspace() for c in host)
+    )
 
 
 def _wildcard_host(host: str) -> bool:

@@ -120,7 +120,9 @@ Part of the [concept](../CONCEPT.md): section 4.
   ignored would turn the guard off for an exposed bind, a `*` in an
   allowed host or in the host of an http or https origin other than `:*`
   for any port, since the SDK knows no other wildcard and every request
-  would get 421, and a cache that is on without a home directory to keep
+  would get 421, an allowed host with a scheme, a path, a user name or no
+  name before its port and an http or https origin without a host, for the
+  same reason, and a cache that is on without a home directory to keep
   it in. Two more stop an HTTP start only, as a usage error. A port that is
   no whole number from 1 to 65535, from the flag or the environment, since
   a server that silently moved to 8000 would listen on the wrong port while

@@ -375,3 +375,25 @@ class TestToken:
 
     def test_value_is_stripped(self):
         assert load_settings({}, {TOKEN_VAR: "  s3cret\n"}).bearer_token == "s3cret"
+
+
+@pytest.mark.parametrize(
+    ("flags", "says"),
+    [
+        ({"allowed_origins": "http://:8000"}, "names no host"),
+        ({"allowed_origins": "https://:*"}, "names no host"),
+        ({"allowed_hosts": "http://localhost:8000"}, "without a scheme or a path"),
+        ({"allowed_hosts": "localhost:8000/mcp"}, "without a scheme or a path"),
+        ({"allowed_hosts": ":8000"}, "without a scheme or a path"),
+        ({"allowed_hosts": "user@localhost"}, "without a scheme or a path"),
+    ],
+)
+def test_a_host_no_client_sends_stops_the_start(flags, says):
+    """Every request got 421, as for a ``*`` in a host."""
+    with pytest.raises(SettingsError, match=says):
+        load_settings(flags, {})
+
+
+@pytest.mark.parametrize("host", ["localhost:*", "[::1]:8000", "example.com"])
+def test_a_host_and_port_is_an_allowed_host(host):
+    assert load_settings({"allowed_hosts": host}, {}).allowed_hosts == (host,)

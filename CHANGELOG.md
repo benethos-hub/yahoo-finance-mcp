@@ -115,6 +115,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   symbol answers, too. It stayed a symbol not found, and nothing reached
   the operator's log.
 
+- An allowed host with a scheme, a path or no name before its port,
+  `http://localhost:8000` or `localhost:8000/mcp`, and an http or https
+  origin without a host, `http://:8000`, stop the start with a message.
+  They were taken as given, and since no client sends such a `Host`,
+  every request got HTTP 421.
+
 ### Security
 
 - The result cache is readable by its owner only on Linux and macOS: the
