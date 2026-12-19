@@ -12,6 +12,15 @@ from yfinance.exceptions import YFRateLimitError
 from benethos_yahoo_finance_mcp import yahoo
 from benethos_yahoo_finance_mcp.errors import RateLimitError, ToolError
 from benethos_yahoo_finance_mcp.yahoo import tickers
+from fakes import FakeTicker
+
+
+@pytest.fixture(autouse=True)
+def yahoo_answers_the_probe(patch_ticker):
+    """An empty sector, industry or market asks Yahoo once more, through a
+    ticker that answers here, so nothing reaches the network."""
+    patch_ticker(FakeTicker())
+
 
 # --- get_sector -----------------------------------------------------------
 
@@ -391,3 +400,39 @@ def test_get_industry_holds_its_ceiling(monkeypatch):
     )
     out = yahoo.get_industry("semiconductors", limit=10_000)
     assert len(out["top_companies"]) == yahoo.COMPANIES_MAX
+
+
+@pytest.mark.parametrize("kind", ["sector", "industry", "market"])
+def test_an_empty_answer_under_a_rate_limit_is_one(monkeypatch, patch_ticker, kind):
+    """yfinance's sector and industry swallow every failure of their request,
+    a rate limit included, and the empty answer read as "nothing"."""
+    import types
+
+    empty = types.SimpleNamespace(
+        name=None,
+        symbol=None,
+        sector_key=None,
+        sector_name=None,
+        overview=None,
+        top_companies=None,
+        top_etfs=None,
+        top_mutual_funds=None,
+        top_performing_companies=None,
+        top_growth_companies=None,
+        industries=None,
+    )
+    monkeypatch.setattr(tickers.yf, "Sector", lambda key: empty)
+    monkeypatch.setattr(tickers.yf, "Industry", lambda key: empty)
+    monkeypatch.setattr(
+        tickers.yf, "Market", lambda key: _fake_market(None, {}, status_raises=True)
+    )
+    patch_ticker(FakeTicker(info=YFRateLimitError()))
+    call = {
+        "sector": lambda: yahoo.get_sector("technology"),
+        "industry": lambda: yahoo.get_industry("semiconductors"),
+        "market": lambda: yahoo.get_market("US"),
+    }[kind]
+    with pytest.raises(RateLimitError):
+        call()
+    answer = tickers.last_answer()
+    assert answer is not None and answer.rate_limited

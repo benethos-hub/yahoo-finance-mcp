@@ -9,8 +9,10 @@ from types import SimpleNamespace
 import curl_cffi.requests.exceptions as curl_errors
 import pytest
 import requests.exceptions
+from yfinance.exceptions import YFDataException
 
 import smoke
+from benethos_yahoo_finance_mcp import yahoo
 from benethos_yahoo_finance_mcp.errors import (
     RateLimitError,
     SymbolNotFoundError,
@@ -244,3 +246,42 @@ def test_a_size_is_the_text_block_a_client_receives(monkeypatch, capsys):
     monkeypatch.setattr(smoke, "_pause", 0.0)
     smoke.sizes((("server_status", {}),), server=_Answering("x" * 1234))
     assert "server_status {}: 1,234" in capsys.readouterr().out
+
+
+_YF_SENTENCE = "*** YAHOO! FINANCE IS CURRENTLY DOWN! ***"
+
+
+def test_the_outage_page_at_the_search_says_nothing_about_the_versions(monkeypatch):
+    """yfinance swallows the page at the search and raises its sentence, and
+    the run ended with 1 where the same page at a quote gave 3."""
+    monkeypatch.setattr(smoke, "_empty", [])
+
+    def down(query, **kwargs):
+        raise YFDataException(_YF_SENTENCE)
+
+    monkeypatch.setattr(tickers.yf, "Search", down)
+    assert smoke.verdict(lambda: yahoo.search("Apple")) == smoke.NO_VERDICT
+
+
+def test_an_error_body_at_the_search_still_ends_the_run(monkeypatch):
+    """Yahoo answered, with an error status, so the versions may be at fault."""
+    monkeypatch.setattr(smoke, "_empty", [])
+
+    def error(query, **kwargs):
+        return SimpleNamespace(response={"finance": {"error": {"code": "x"}}})
+
+    monkeypatch.setattr(tickers.yf, "Search", error)
+    with pytest.raises(ToolError, match="answered with an error"):
+        smoke.verdict(lambda: yahoo.search("Apple"))
+
+
+def test_yfinances_sentence_at_the_market_says_nothing_about_the_versions(
+    monkeypatch,
+):
+    monkeypatch.setattr(smoke, "_empty", [])
+
+    def down(key):
+        raise YFDataException(_YF_SENTENCE)
+
+    monkeypatch.setattr(tickers.yf, "Market", down)
+    assert smoke.verdict(lambda: yahoo.get_market("US")) == smoke.NO_VERDICT

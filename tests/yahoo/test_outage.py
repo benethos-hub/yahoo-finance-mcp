@@ -92,6 +92,25 @@ def test_an_outage_is_reported_as_one(yahoo_down, call, args, exc, warm):
     assert answer is not None and answer.reachable is False
 
 
+@pytest.mark.parametrize("exc", OUTAGES, ids=type)
+@pytest.mark.parametrize(
+    "call",
+    [
+        lambda: yahoo.get_sector("technology"),
+        lambda: yahoo.get_industry("semiconductors"),
+    ],
+    ids=["get_sector", "get_industry"],
+)
+def test_a_browse_outage_is_reported_as_one(yahoo_down, call, exc):
+    """yfinance's sector and industry catch the failure of their request, and
+    the empty answer read as "Yahoo returned nothing" with Yahoo reachable."""
+    yahoo_down(exc, warm=False)
+    with pytest.raises(ToolError, match="could not be reached"):
+        call()
+    answer = tickers.last_answer()
+    assert answer is not None and answer.reachable is False
+
+
 def test_an_outage_is_not_kept_as_a_stock_that_never_paid(yahoo_down, tmp_path):
     cache.configure(Settings(cache_enabled=True, cache_dir=tmp_path / "results"))
     try:
@@ -191,6 +210,19 @@ def test_the_outage_page_is_reported_as_an_outage(yahoo_page, call, args, warm):
     with pytest.raises(ToolError, match="instead of data") as caught:
         getattr(yahoo, call)(*args)
     assert "Will be right back" not in str(caught.value)
+    answer = tickers.last_answer()
+    assert answer is not None and answer.reachable is False
+
+
+def test_yfinances_own_outage_sentence_is_an_outage(yahoo_page):
+    """yfinance raises "*** YAHOO! FINANCE IS CURRENTLY DOWN! ***" where it sees
+    the page itself, the market summary among five places, and its text went
+    to the model with Yahoo counted as reachable."""
+    yahoo_page(warm=False)
+    tickers.answered(True)
+    with pytest.raises(ToolError, match="instead of data") as caught:
+        yahoo.get_market("US")
+    assert "CURRENTLY DOWN" not in str(caught.value)
     answer = tickers.last_answer()
     assert answer is not None and answer.reachable is False
 
@@ -318,6 +350,18 @@ def test_an_error_status_is_no_unknown_symbol(yahoo_status, call, args, answer):
     with pytest.raises(ToolError) as caught:
         getattr(yahoo, call)(*args)
     assert not isinstance(caught.value, SymbolNotFoundError)
+
+
+@pytest.mark.parametrize(
+    "answer", [_refused_crumb, _unavailable], ids=["crumb refused", "unavailable"]
+)
+def test_an_error_status_is_no_market_summary(yahoo_status, answer):
+    """yfinance reads the market summary without its HTTP status, and Yahoo's
+    error body became an index row of nulls, a success the cache kept."""
+    yahoo_status(answer)
+    with pytest.raises(ToolError) as caught:
+        yahoo.get_market("US")
+    assert "unexpected" not in str(caught.value)
 
 
 @pytest.mark.parametrize(

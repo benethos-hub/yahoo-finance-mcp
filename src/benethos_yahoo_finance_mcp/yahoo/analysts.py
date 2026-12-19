@@ -99,6 +99,9 @@ def get_earnings(
     dates_rows = dataframe_to_records(
         dates, max_rows=limit, index_name="earnings_date", head=True
     )
+    # The history comes oldest first: four quarters with a DatetimeIndex for
+    # each of six symbols and both bases, measured 2026-12-19. The tail the
+    # cut keeps is therefore the newest, and no sort is needed.
     history_rows = dataframe_to_records(history, max_rows=limit, index_name="quarter")
     if not dates_rows and not history_rows:
         tickers.reachable(ticker, f"Failed to load earnings for {symbol!r}")

@@ -70,6 +70,9 @@ OUTAGE_ERRORS: tuple[type[Exception], ...] = (
 
 # What wrap_upstream and searched() say of the page Yahoo serves while it is down.
 _PAGE = "Yahoo answered with a page instead of data and may be down."
+# What yfinance raises where it sees that page itself: the search, the market
+# summary, the lookup, a price history and the news.
+_YF_DOWN = "YAHOO! FINANCE IS CURRENTLY DOWN"
 
 # What clears yfinance's memory of the answers it fetched, see forget_requests.
 # The place is internal to yfinance, and a release that moves it must not stop
@@ -200,14 +203,19 @@ def wrap_upstream(exc: Exception, message: str) -> ToolError:
     HTTP clients yfinance uses derive their errors from ``OSError``. An HTTP
     status among them is an answer, not a failure to reach Yahoo, so it is
     named by its number. An answer that is no data, the page Yahoo serves
-    while it is down, reads as an outage and is named so, without its text.
+    while it is down, reads as an outage and is named so, without its text,
+    and so does the sentence yfinance raises where it sees that page itself.
 
-    The first five also say how the request ended, see :func:`answered`.
+    The first six also say how the request ended, see :func:`answered`.
     A fault in code says nothing about Yahoo and leaves that alone.
     """
     if isinstance(exc, YFRateLimitError):
         answered(True, rate_limited=True)
         return RateLimitError()
+    if isinstance(exc, YFDataException) and _YF_DOWN in str(exc):
+        # yfinance saw the page itself and raised its own sentence for it.
+        answered(False)
+        return ToolError(f"{message}: {_PAGE}")
     if isinstance(exc, YFException):
         answered(True)
         return ToolError(f"{message}: {exc}")

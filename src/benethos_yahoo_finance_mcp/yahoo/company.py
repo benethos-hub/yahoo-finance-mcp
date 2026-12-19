@@ -292,8 +292,12 @@ def _searched_article(item: dict[str, Any]) -> dict[str, Any]:
 # symbol is the most Yahoo was seen to hold.
 _ANNOUNCED_ROWS = 10
 # Yahoo's sentence for a stock dividend, the one place its size survives in:
-# "announced a 10% stock dividend with an ex-date of ...".
-_STOCK_DIVIDEND_SIZE = re.compile(r"([0-9]+(?:\.[0-9]+)?%) stock dividend")
+# "announced a 10% stock dividend with an ex-date of ...". Anchored, so that a
+# thousands separator reads whole ("1,000%") and a decimal comma ("12,5%")
+# matches nothing rather than its last digits.
+_STOCK_DIVIDEND_SIZE = re.compile(
+    r"(?<![0-9.,])((?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.[0-9]+)?)% stock dividend"
+)
 
 
 def _ratio(value: Any) -> str | None:
@@ -305,11 +309,18 @@ def _ratio(value: Any) -> str | None:
         return None
     parts = []
     for part in value.split(":"):
+        # "nan" and "inf" pass float() and fail int(), and either failure
+        # leaves the ratio as Yahoo wrote it.
         try:
-            number = round(float(part), 4)
-        except ValueError:
+            exact = float(part)
+            number = round(exact, 4)
+            whole = int(number)
+        except (ValueError, OverflowError):
             return value
-        parts.append(str(int(number)) if number == int(number) else str(number))
+        if number == 0 and exact != 0:
+            # Too small for four places, and "0:1" would be no ratio at all.
+            return value
+        parts.append(str(whole) if number == whole else str(number))
     return ":".join(parts)
 
 
@@ -335,7 +346,7 @@ def _announced(frame: Any) -> list[dict[str, Any]]:
             entry["ratio"] = ratio
         size = _STOCK_DIVIDEND_SIZE.search(str(row.get("Description") or ""))
         if size is not None:
-            entry["percent"] = size.group(1)
+            entry["percent"] = size.group(1).replace(",", "") + "%"
         entries.append(entry)
     return entries
 
@@ -355,12 +366,21 @@ def get_calendar(symbol: str) -> dict[str, Any]:
     a calendar but with an announced action answers with the list alone.
     """
     ticker = tickers.get_ticker(symbol)
-    with tickers.upstream(f"Failed to load calendar for {symbol!r}"):
+    message = f"Failed to load calendar for {symbol!r}"
+    with tickers.upstream(message):
         cal = ticker.calendar
-        announced = _announced(ticker.corporate_actions)
+    # The list is an addition to the calendar, so an answer for it yfinance
+    # cannot read, a 200 without the module say, leaves the calendar standing.
+    # A rate limit or an outage still ends the call.
+    with tickers.upstream(message):
+        try:
+            actions = ticker.corporate_actions
+        except YFDataException:
+            actions = None
+    announced = _announced(actions)
 
     if not cal and not announced:
-        tickers.reachable(ticker, f"Failed to load calendar for {symbol!r}")
+        tickers.reachable(ticker, message)
         raise SymbolNotFoundError(symbol, reason=tickers.EQUITY_ONLY_REASON)
 
     return {

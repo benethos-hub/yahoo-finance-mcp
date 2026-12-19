@@ -286,6 +286,7 @@ SAYS = [
     ("get_quotes", "fails only when"),
     ("get_quote", "GBp, ZAc or ILA is in hundredths of GBP, ZAR or ILS"),
     ("get_quote", "thousandths of KWD"),
+    ("get_calendar", "a date before today has passed"),
 ]
 
 

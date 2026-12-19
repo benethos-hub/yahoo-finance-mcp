@@ -104,9 +104,10 @@ def get_calendar(symbol: Symbol) -> dict[str, Any]:
     date in the past is the last one, not the next.
     `Is Earnings Date Estimate` is true while the earnings date is Yahoo's
     estimate.
-    `announced` lists what is announced for about the coming month: a
-    `DIVIDEND` by its ex-date, without an amount, a `SPLIT` with `ratio` as
-    new:old, a `STOCK_DIVIDEND` with `percent`. Mostly empty.
+    `announced` lists what is announced from the day before to about a month
+    ahead, a date before today has passed: a `DIVIDEND` by its ex-date,
+    without an amount, a `SPLIT` with `ratio` as new:old, a `STOCK_DIVIDEND`
+    with `percent`. Mostly empty.
     Equity-only: an ETF, fund or crypto symbol answers with an error that
     says so.
     """

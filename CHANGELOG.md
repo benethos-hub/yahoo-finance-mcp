@@ -19,6 +19,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   Xetra listing of a US company that declared 1.11 dollars. A call now
   asks Yahoo twice instead of once, and a symbol without a calendar but
   with an announced action now answers with the list instead of an error.
+  A list Yahoo's answer does not let yfinance read leaves the calendar
+  standing with an empty list, and a ratio that is no finite number, or
+  one too small for four decimal places, is passed on as Yahoo wrote it.
+  A percent with a thousands separator is read whole, and one with a
+  decimal comma is left out. A rate limit or an outage at the second
+  request still ends the call.
 
 ### Changed
 
@@ -93,6 +99,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   with a warning, and in the container image that ended the server at
   once on its closed stdin, so the container restarted it in a silent
   loop.
+- The description of `get_calendar` says that `announced` starts the
+  day before, so an entry dated before today has passed. It read as the
+  coming month, and an announced split of yesterday as one to come.
 
 ### Fixed
 
@@ -130,6 +139,27 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `--host [::1]` binds the IPv6 loopback address under Linux too. The
   brackets went to the resolver, which knows no such name there, and the
   server failed after its start lines. Windows bound it as it was.
+
+- `get_market` no longer answers an HTTP error status at Yahoo's market
+  summary, a refused crumb or a 503, with an index row whose every field
+  is null. yfinance reads that answer without its status, and Yahoo's
+  error body counted as one index, a success the result cache kept.
+
+- `get_sector` and `get_industry` report a rate limit, a network error
+  or Yahoo's outage page as such. yfinance catches every failure of their
+  request and answers with nothing, so each read as "Yahoo returned
+  nothing" and `server_status` called Yahoo reachable. An empty sector,
+  industry or market now asks Yahoo once more before it says so.
+- `get_market` reports Yahoo's outage page as an outage, "Yahoo answered
+  with a page instead of data and may be down", with `server_status`
+  reading Yahoo as not reached. It passed on yfinance's own sentence,
+  `*** YAHOO! FINANCE IS CURRENTLY DOWN! ***`, and counted Yahoo as
+  reachable. The same holds wherever yfinance raises that sentence.
+- `get_options` with an expiration Yahoo lists reports a chain without a
+  single contract as an error, after asking Yahoo once more whether it is
+  reachable. yfinance answers a failed request for a chain with nothing,
+  and that came back as `calls` and `puts` both empty, a success the
+  result cache then kept for ten minutes, by default.
 
 ### Security
 

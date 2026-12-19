@@ -557,3 +557,76 @@ def test_get_shares_holds_its_ceiling(patch_ticker):
     patch_ticker(FakeTicker(shares_full=pd.Series(range(300), index=idx)))
     out = yahoo.get_shares("aapl", limit=10_000)
     assert out["count"] == yahoo.SHARES_MAX
+
+
+class _ActionsFail(FakeTicker):
+    """A ticker whose announced actions raise ``error`` when read."""
+
+    def __init__(self, error, **attrs):
+        super().__init__(**attrs)
+        self._attrs["error"] = error
+
+    @property
+    def corporate_actions(self):
+        raise self._attrs["error"]
+
+
+def test_get_calendar_keeps_its_calendar_when_the_list_cannot_be_read(patch_ticker):
+    """yfinance raises for a 200 without the module, and the whole call failed
+    as "Failed to load calendar" with the calendar it had read."""
+    error = YFDataException("Failed to parse json response from Yahoo Finance")
+    patch_ticker(_ActionsFail(error, calendar={"Earnings Average": 1.0}))
+    out = yahoo.get_calendar("XXX")
+    assert out["calendar"] == {"Earnings Average": 1.0}
+    assert out["announced"] == []
+
+
+def test_get_calendar_still_ends_on_a_rate_limit_at_the_list(patch_ticker):
+    patch_ticker(_ActionsFail(YFRateLimitError(), calendar={"Earnings Average": 1.0}))
+    with pytest.raises(RateLimitError):
+        yahoo.get_calendar("XXX")
+
+
+@pytest.mark.parametrize("ratio", ["inf:1", "nan:1", "1e400:1"])
+def test_get_calendar_passes_on_a_ratio_that_is_no_finite_number(patch_ticker, ratio):
+    """int() raised outside the try, and the calendar was lost with it."""
+    actions = _actions((pd.Timestamp("2026-12-30"), "SPLIT", None, ratio, "x"))
+    patch_ticker(
+        FakeTicker(calendar={"Earnings Average": 1.0}, corporate_actions=actions)
+    )
+    out = yahoo.get_calendar("XXX")
+    assert out["calendar"] == {"Earnings Average": 1.0}
+    assert out["announced"] == [{"date": "2026-12-30", "type": "SPLIT", "ratio": ratio}]
+
+
+@pytest.mark.parametrize(
+    ("sentence", "percent"),
+    [
+        ("XXX announced a 1,000% stock dividend with an ex-date", "1000%"),
+        ("XXX announced a 12,5% stock dividend with an ex-date", None),
+        ("XXX announced a 12.5% stock dividend with an ex-date", "12.5%"),
+        ("XXX announced a 10% stock dividend with an ex-date", "10%"),
+    ],
+)
+def test_the_percent_of_a_stock_dividend_is_read_whole_or_not_at_all(
+    patch_ticker, sentence, percent
+):
+    """The unanchored pattern read "1,000%" as "000%" and "12,5%" as "5%"."""
+    actions = _actions(
+        (pd.Timestamp("2027-01-06"), "STOCK_DIVIDEND", None, None, sentence)
+    )
+    patch_ticker(
+        FakeTicker(calendar={"Earnings Average": 1.0}, corporate_actions=actions)
+    )
+    (entry,) = yahoo.get_calendar("XXX")["announced"]
+    assert entry.get("percent") == percent
+
+
+@pytest.mark.parametrize("ratio", ["0.00001:1", "1e-5:1"])
+def test_a_ratio_too_small_for_four_places_is_passed_on(patch_ticker, ratio):
+    actions = _actions((pd.Timestamp("2026-12-30"), "SPLIT", None, ratio, "x"))
+    patch_ticker(
+        FakeTicker(calendar={"Earnings Average": 1.0}, corporate_actions=actions)
+    )
+    (entry,) = yahoo.get_calendar("XXX")["announced"]
+    assert entry["ratio"] == ratio

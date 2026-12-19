@@ -86,6 +86,18 @@ def test_get_earnings_keeps_the_newest_of_the_page(patch_ticker, newest_first):
     assert [row["EPS Estimate"] for row in rows] == list(range(24, 12, -1))
 
 
+def test_get_earnings_keeps_the_newest_quarters_of_the_history(patch_ticker):
+    """Yahoo sends the history oldest first, as measured 2026-12-19, so the
+    cut keeps the tail."""
+    index = pd.DatetimeIndex(
+        ["2025-12-31", "2026-03-31", "2026-06-30", "2026-09-30"], name="quarter"
+    )
+    history = pd.DataFrame({"epsActual": [1.0, 2.0, 3.0, 4.0]}, index=index)
+    patch_ticker(FakeTicker(earnings_dates=None, earnings_history=history))
+    rows = yahoo.get_earnings("aapl", limit=2)["earnings_history"]
+    assert [row["epsActual"] for row in rows] == [3.0, 4.0]
+
+
 def test_get_earnings_empty_raises(patch_ticker):
     patch_ticker(FakeTicker(earnings_dates=None, earnings_history=None))
     with pytest.raises(SymbolNotFoundError):

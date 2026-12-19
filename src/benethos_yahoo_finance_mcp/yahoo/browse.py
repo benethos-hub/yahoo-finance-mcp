@@ -65,6 +65,24 @@ KEY_MAX = 64
 _KEY_SHAPE = re.compile(f"[a-z0-9&\u2014-]{{1,{KEY_MAX}}}")
 
 
+# What an empty sector, industry or market asks about once more, see _nothing.
+_PROBE_SYMBOL = "^GSPC"
+
+
+def _nothing(kind: str, key: str, message: str) -> ToolError:
+    """The error for a key that came back empty, once Yahoo is known to answer.
+
+    yfinance's sector and industry catch every failure of their request and
+    answer with nothing, a rate limit, a network error and Yahoo's outage
+    page included, so all of them read as "nothing" and the server's status
+    as reachable. One request through ``tickers.reachable`` raises the error
+    of an outage or a rate limit instead. It costs that request on an empty
+    answer only.
+    """
+    tickers.reachable(tickers.get_ticker(_PROBE_SYMBOL), message)
+    return _no_data(kind, key)
+
+
 def _no_data(kind: str, key: str) -> ToolError:
     """A key that passed the check came back empty.
 
@@ -99,7 +117,8 @@ def get_sector(key: str, *, limit: int = 25) -> dict[str, Any]:
         )
 
     limit = max(1, min(int(limit), COMPANIES_MAX))
-    with tickers.upstream(f"Failed to load sector {key!r}"):
+    message = f"Failed to load sector {key!r}"
+    with tickers.upstream(message):
         sector = yf.Sector(key)
         name = sector.name
         index_symbol = sector.symbol
@@ -111,7 +130,7 @@ def get_sector(key: str, *, limit: int = 25) -> dict[str, Any]:
 
     if not name:
         # Key is valid but yfinance returned no data (transient/upstream issue).
-        raise _no_data("sector", key)
+        raise _nothing("sector", key, message)
 
     return {
         "key": key,
@@ -149,7 +168,8 @@ def get_industry(key: str, *, limit: int = 25) -> dict[str, Any]:
         )
 
     limit = max(1, min(int(limit), COMPANIES_MAX))
-    with tickers.upstream(f"Failed to load industry {key!r}"):
+    message = f"Failed to load industry {key!r}"
+    with tickers.upstream(message):
         industry = yf.Industry(key)
         name = industry.name
         index_symbol = industry.symbol
@@ -162,7 +182,7 @@ def get_industry(key: str, *, limit: int = 25) -> dict[str, Any]:
 
     if not name:
         # Key is valid but yfinance returned no data (transient/upstream issue).
-        raise _no_data("industry", key)
+        raise _nothing("industry", key, message)
 
     return {
         "key": key,
@@ -257,11 +277,14 @@ def get_market(key: str = "US") -> dict[str, Any]:
 
     indices: list[dict[str, Any]] = []
     for entry in summary.values():
-        if not isinstance(entry, dict):
+        # yfinance does not check the HTTP status of this answer, and Yahoo's
+        # error body stays in the summary as one entry without a symbol. Taken
+        # as an index it was a row of nulls, a success the cache kept.
+        if not isinstance(entry, dict) or not entry.get("symbol"):
             continue
         indices.append({f: to_jsonable(entry.get(f)) for f in _MARKET_INDEX_FIELDS})
 
     if not indices and not status:
-        raise _no_data("market", key)
+        raise _nothing("market", key, f"Failed to load market summary for {key!r}")
 
     return {"key": key, "status": status, "count": len(indices), "indices": indices}

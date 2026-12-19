@@ -66,11 +66,16 @@ Part of the [concept](../CONCEPT.md): section 9.
   session key (crumb) read as an unknown symbol, as a stock that never paid,
   which the result cache then kept, or as an ETF without single-stock data.
   Every empty answer that would end in a `SymbolNotFoundError` asks Yahoo
-  once more before it stands, through `tickers.reachable`: it asks Yahoo's
+  once more before it stands, through `tickers.reachable`, and so does an
+  empty sector, industry or market before "Yahoo returned nothing", since
+  yfinance catches every failure of their request, a rate limit included: it asks Yahoo's
   quote endpoint `v7/finance/quote` through yfinance's own session, which
   raises an HTTP status, a network error and the outage page alike, where an
   unknown symbol gets HTTP 200 and an empty result (measured 2026-12-18). It
   costs one request, on an empty answer only, and one per `get_quotes` call.
+  An option chain with neither calls nor puts for an expiration Yahoo lists
+  asks the same and is then an error that asks to try again, not an empty
+  chain, since an error is never kept in the result cache.
   An HTTP status, a network error or a rate limit then goes through
   `wrap_upstream` like any other.
 - Yahoo's own outage is no network error. Its endpoints answer HTTP 200 with
@@ -88,8 +93,11 @@ Part of the [concept](../CONCEPT.md): section 9.
   `JSONDecodeError` with a traceback in the log, and the rest an unknown
   symbol or a stock that never paid. `server_status` reads the request as
   not reached, and so does every tool that reads Yahoo's search, `search`,
-  an ISIN and the news. `get_market` passes on yfinance's own text for the
-  page, `*** YAHOO! FINANCE IS CURRENTLY DOWN! ***`, which says the same.
+  an ISIN and the news. Where yfinance sees the page itself, in the search,
+  the market summary, the lookup, a price history and the news, it raises
+  its own sentence, `*** YAHOO! FINANCE IS CURRENTLY DOWN! ***`.
+  `wrap_upstream` reads that as the same outage, with the same text and
+  Yahoo not reached, where `get_market` passed it on as it came.
   yfinance's own switch, `raise_errors`, is deprecated, and its replacement
   `hide_exceptions` holds for every call at once.
 - `ToolError` derives from the SDK's own `ToolError`, and that is what carries
