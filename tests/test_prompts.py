@@ -445,3 +445,26 @@ def test_asset_analysis_asks_weekly_bars_for_a_coin():
     assert "`get_history` with period 1y and interval 1wk" in crypto
     assert "a day or two at the start are missing" in text
     assert "For a stock or a fund a year of daily bars meets the cap" in text
+
+
+# The currencies Yahoo quotes in a subunit, which every text that names one
+# names together, so a fifth added to one text cannot leave the others behind.
+SUBUNITS = ("GBp", "ZAc", "ILA", "KWF")
+
+
+def test_every_text_that_names_a_subunit_names_all_of_them():
+    """The instructions, the tool descriptions and the prompts each state the
+    rule on their own, and each was tested only on its own sentence."""
+    texts = [("instructions", SERVER.instructions or "")]
+    texts += [(t.name, t.description or "") for t in asyncio.run(SERVER.list_tools())]
+    texts += [(p.name, _placeholders(p.name)) for p in PROMPTS]
+    short = [
+        (name, [unit for unit in SUBUNITS if unit not in text])
+        for name, text in texts
+        if any(unit in text for unit in SUBUNITS)
+        and not all(unit in text for unit in SUBUNITS)
+    ]
+    # find_symbol names the pence of a London listing as an example of two
+    # listings of one company, not as the rule.
+    assert short in ([], [("find_symbol", ["ZAc", "ILA", "KWF"])]), short
+    assert len([n for n, text in texts if all(u in text for u in SUBUNITS)]) >= 4
