@@ -193,6 +193,17 @@ def test_a_port_out_of_range_under_http_is_a_settings_error():
     assert load_settings({"transport": "stdio", "port": 0}, {}).port == 0
 
 
+def test_an_unusable_variable_other_than_the_port_only_records_under_http():
+    """Only the port and the transport stop a start among the values from_env
+    reads. A loud log level or a TTL of no kind of data is recorded."""
+    env = {"YF_MCP_LOG_LEVEL": "loud", "YF_MCP_CACHE_TTL_QUOTEZ": "5"}
+    resolved = load_settings({"transport": "streamable-http"}, env)
+    assert set(resolved.ignored) == {
+        ("YF_MCP_LOG_LEVEL", "loud"),
+        ("YF_MCP_CACHE_TTL_QUOTEZ", "5"),
+    }
+
+
 def test_an_environment_port_out_of_range_names_the_variable():
     """It named --port, a flag nobody had set, and under stdio went unrecorded."""
     env = {"YF_MCP_PORT": "70000"}
