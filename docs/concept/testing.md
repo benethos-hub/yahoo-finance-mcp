@@ -128,7 +128,13 @@ Part of the [concept](../CONCEPT.md): section 10.
   initialize handshake and no session header, through the older handshake,
   and negotiating by itself. Each lists the same tools in the same order and
   calls `server_status`, the new revision carries a `ToolError`'s text, and
-  without the token it gets a 401 and nothing else.
+  without the token it gets a 401 and nothing else. A
+  `MCPDeprecationWarning` fails the suite (`filterwarnings` in
+  `pyproject.toml`), so an `mcp` that announces it will drop something the
+  registration uses turns its bump red, not the major that removes it
+  (`tests/test_server.py`). The filter turns the SDK's other deprecations
+  into errors as well, such as those of `ctx.info` and its kin, which this
+  server does not use.
 - CI (GitHub Actions): a `lint` job (ruff + mypy), a `test` matrix running
   `pytest` on Python 3.11-3.15, where only 3.15, the newest, measures
   coverage and enforces the floor, a `docker` job that builds the
