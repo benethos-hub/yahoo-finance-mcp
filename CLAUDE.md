@@ -283,6 +283,10 @@ trusting the suite. `tests/test_tools_integration.py` is where that happens,
 and it now asserts the message text as well.
 `tests/test_protocol_revisions.py` does the same over HTTP, with the SDK's
 own client on each protocol revision it speaks, behind the bearer guard.
+A `MCPDeprecationWarning` fails the suite (`filterwarnings` in
+`pyproject.toml`), so an SDK that announces it will drop something the
+registration of the tools and prompts uses turns the bump red, not the
+major that removes it.
 `tests/test_tool_sizes.py` turns red when a new `mcp` or `pydantic` writes
 a tool's definition differently, since the table it holds counts the
 definitions as the server sends them. A red run there after a bump is the
