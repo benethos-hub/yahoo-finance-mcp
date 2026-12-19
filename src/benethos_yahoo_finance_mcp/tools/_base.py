@@ -106,13 +106,14 @@ def _logged(tool: Callable[..., Any]) -> Callable[..., Any]:
 def _packed(result: Any) -> CallToolResult:
     """The result as the client receives it: compact text, structured copy.
 
-    Handed a plain value, the SDK serializes it twice, as ``structuredContent``
-    and as a text block indented by two spaces. The text is what Claude Desktop
-    hands the model, and the indentation made it two fifths larger than the
-    same JSON compact (measured on a 250-row history). So the text is written
-    here, without indentation and with non-ASCII characters as they are, and
-    the SDK only validates the structured copy against the tool's output
-    schema before sending both.
+    The text is what Claude Desktop hands the model, so its form is decided
+    here and not by the SDK. Handed a plain value, the SDK writes an object
+    as the same compact JSON since 2.4.0, where it indented by two spaces
+    before, two fifths more bytes on a 250-row history. A list it sends as
+    one text block per item, so ``search`` would arrive in pieces. The text
+    is written here as one block, without indentation and with non-ASCII
+    characters as they are, and the SDK only validates the structured copy
+    against the tool's output schema before sending both.
 
     A tool returning a list (``search``) is published with the schema
     ``{"result": [...]}``, since the SDK wraps anything but an object, and the
