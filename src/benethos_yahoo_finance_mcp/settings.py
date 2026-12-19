@@ -16,7 +16,7 @@ from __future__ import annotations
 import math
 import os
 import sys
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, TypeVar
@@ -78,7 +78,7 @@ _FALSY = {"0", "false", "no", "off", ""}
 
 # How an origin starts whose authority is the Host a browser sends. Any other
 # scheme, a browser extension's, carries an id there.
-WEB_SCHEMES = ("http://", "https://")
+_WEB_SCHEMES = ("http://", "https://")
 
 
 class SettingsError(ValueError):
@@ -262,14 +262,13 @@ def load_settings(
         )
     # The origin of a browser extension, moz-extension://* say, names no host
     # a client sends, so no Host list can be derived from it, and the guard
-    # would refuse every request with 421.
+    # would refuse every request with 421. The same rule the transport
+    # derives its hosts with, so the two cannot drift apart.
     if (
         settings.transport != "stdio"
         and settings.allowed_origins
         and not settings.allowed_hosts
-        and not any(
-            origin.startswith(WEB_SCHEMES) for origin in settings.allowed_origins
-        )
+        and not hosts_from_origins(settings.allowed_origins)
     ):
         raise SettingsError(
             "--allowed-origins or YF_MCP_ALLOWED_ORIGINS names no http or https "
@@ -377,7 +376,7 @@ def origins_from(value: str | None) -> tuple[str, ...]:
                 "YF_MCP_ALLOWED_ORIGINS, expected scheme://host[:port] such as "
                 "http://localhost:8000"
             )
-        if origin.startswith(WEB_SCHEMES) and _wildcard_host(parts.netloc):
+        if origin.startswith(_WEB_SCHEMES) and _wildcard_host(parts.netloc):
             raise SettingsError(
                 f"invalid allowed origin {item!r} in --allowed-origins or "
                 "YF_MCP_ALLOWED_ORIGINS, an http or https origin takes no "
@@ -385,6 +384,25 @@ def origins_from(value: str | None) -> tuple[str, ...]:
             )
         origins.append(origin)
     return tuple(origins)
+
+
+def hosts_from_origins(origins: Sequence[str]) -> list[str]:
+    """The Host header values the given origins imply, in order, deduplicated.
+
+    An origin's authority is exactly what a browser at that origin sends as
+    ``Host``, including a ``:*`` port wildcard, which the SDK understands in
+    both lists. That holds for http and https only: the origin of a browser
+    extension, ``moz-extension://*`` say, carries an id or a wildcard there
+    and gives no host.
+    """
+    hosts: list[str] = []
+    for origin in origins:
+        if not origin.startswith(_WEB_SCHEMES):
+            continue
+        netloc = urlsplit(origin).netloc
+        if netloc and netloc not in hosts:
+            hosts.append(netloc)
+    return hosts
 
 
 def _wildcard_host(host: str) -> bool:
