@@ -6,6 +6,8 @@ yfinance is mocked completely, nothing here reaches the network.
 from __future__ import annotations
 
 import json
+import os
+import stat
 from datetime import date, timedelta
 from types import SimpleNamespace
 
@@ -492,3 +494,48 @@ def test_reachable_names_the_outage_page():
     ticker = _Ticker(json.JSONDecodeError("Expecting value", "<html>", 0))
     with pytest.raises(ToolError, match="instead of data"):
         tickers.reachable(ticker, "Failed to load x")
+
+
+# --- private_cache_folder -------------------------------------------------
+
+
+@pytest.fixture
+def yfinance_folder(tmp_path, monkeypatch):
+    """yfinance's cache folder moved into ``tmp_path``, not created yet."""
+    from yfinance import cache as yf_cache
+
+    folder = tmp_path / "c" / "py-yfinance"
+    monkeypatch.setattr(yf_cache._TzDBManager, "_cache_dir", str(folder))
+    return folder
+
+
+@pytest.mark.skipif(os.name == "nt", reason="Windows ignores POSIX modes")
+def test_yfinances_folder_is_readable_by_its_owner_only(yfinance_folder):
+    """It names every ticker and ISIN looked up, whatever the umask says."""
+    old = os.umask(0o022)
+    try:
+        tickers.private_cache_folder()
+    finally:
+        os.umask(old)
+    assert stat.S_IMODE(yfinance_folder.stat().st_mode) == 0o700
+
+
+@pytest.mark.skipif(os.name == "nt", reason="Windows ignores POSIX modes")
+def test_yfinances_folder_that_exists_keeps_its_mode(yfinance_folder):
+    yfinance_folder.mkdir(parents=True, mode=0o755)
+    yfinance_folder.chmod(0o755)
+    tickers.private_cache_folder()
+    assert stat.S_IMODE(yfinance_folder.stat().st_mode) == 0o755
+
+
+def test_yfinances_folder_is_created_before_yfinance_asks(yfinance_folder):
+    tickers.private_cache_folder()
+    assert yfinance_folder.is_dir()
+
+
+def test_a_yfinance_without_that_folder_is_left_alone(yfinance_folder, monkeypatch):
+    from yfinance import cache as yf_cache
+
+    monkeypatch.delattr(yf_cache, "_TzDBManager")
+    tickers.private_cache_folder()
+    assert not yfinance_folder.exists()

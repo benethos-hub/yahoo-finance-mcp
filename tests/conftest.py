@@ -7,7 +7,7 @@ import logging
 
 import pytest
 
-from benethos_yahoo_finance_mcp import cache
+from benethos_yahoo_finance_mcp import cache, yahoo
 from benethos_yahoo_finance_mcp.server import build_server
 from benethos_yahoo_finance_mcp.settings import Settings
 from benethos_yahoo_finance_mcp.yahoo import tickers
@@ -77,6 +77,12 @@ def _logging_levels_restored():
     yield
     for name, level in saved.items():
         logging.getLogger(name).setLevel(level)
+
+
+@pytest.fixture(autouse=True)
+def no_folder_for_yfinance(monkeypatch):
+    """``cli.main`` creates yfinance's cache folder, never in a real home."""
+    monkeypatch.setattr(yahoo, "private_cache_folder", lambda: None)
 
 
 @pytest.fixture

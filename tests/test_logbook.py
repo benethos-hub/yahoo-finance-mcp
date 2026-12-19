@@ -349,3 +349,35 @@ def test_debug_lowers_this_server_and_the_request_log_only():
 def test_streamed_responses_never_reach_the_log():
     """sse_starlette logs every chunk at DEBUG, and a chunk is a whole tool result."""
     assert {"mcp", "sse_starlette"} <= set(output.QUIET)
+
+
+def test_a_library_traceback_keeps_its_frames_but_not_its_text(stderr_lines):
+    """The SDK's SSE transport logs a malformed message with its traceback, and
+    pydantic's error text quotes the body the caller sent."""
+    # Built here, since a frame shows its source line and the raise below would
+    # carry a literal into the log.
+    sent = "SEC" + "RET\x1b[31m body\nsecond line"
+    try:
+        try:
+            raise KeyError(sent)
+        except KeyError as cause:
+            raise ValueError(sent) from cause
+    except ValueError:
+        logging.getLogger("mcp.server.sse").exception("Failed to parse message")
+    out = stderr_lines.getvalue()
+    assert "Failed to parse message" in out
+    assert out.count("Traceback (most recent call last):") == 2
+    assert "\nKeyError" in out
+    assert "\nValueError" in out
+    assert "test_a_library_traceback_keeps_its_frames_but_not_its_text" in out
+    assert "SECRET" not in out
+    assert "\x1b" not in out
+
+
+def test_a_traceback_of_ours_keeps_its_text(stderr_lines):
+    """This package's own lines are shaped already, upstream.unexpected say."""
+    try:
+        raise ValueError("kept as it is")
+    except ValueError:
+        logging.getLogger(f"{PACKAGE}.yahoo").exception("Unexpected")
+    assert "ValueError: kept as it is" in stderr_lines.getvalue()

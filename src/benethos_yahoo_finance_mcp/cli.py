@@ -15,7 +15,7 @@ from __future__ import annotations
 import argparse
 from typing import TYPE_CHECKING
 
-from . import __version__, cache, transport
+from . import __version__, cache, transport, yahoo
 from .logbook import lifecycle, output
 from .server import build_server
 from .settings import (
@@ -150,6 +150,8 @@ def main(argv: list[str] | None = None) -> None:
         lifecycle.setting_ignored(variable, value)
 
     cache.configure(settings)
+    # Before yfinance asks Yahoo anything, which creates its folder itself.
+    yahoo.private_cache_folder()
     server = build_server(settings.transport)
 
     try:

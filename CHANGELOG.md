@@ -118,6 +118,16 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   file that exists already keeps its permissions. Deleting the file, or a
   `chmod`, brings it in line. Windows and the container image were not
   affected.
+- yfinance's own cache folder, `py-yfinance` in the user's cache
+  directory, is created at the start with mode 0700 on Linux and macOS,
+  whether the result cache is on or not. yfinance keeps the time zone of
+  every ticker it read and every ISIN it resolved there, and created the
+  folder with the umask's mode. A folder that exists already keeps its
+  permissions.
+- A traceback another library writes to the log keeps its frames and the
+  class of each exception, but no longer their text. A malformed message
+  on the SSE transport made the SDK log one whose last line was pydantic's
+  error text, which quotes the body the caller sent.
 
 ## [0.16.0] - 2026-12-18
 
