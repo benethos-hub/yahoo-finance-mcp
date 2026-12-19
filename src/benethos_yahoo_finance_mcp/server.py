@@ -13,7 +13,7 @@ from typing import Any
 from mcp import MCPError
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError as SDKToolError
-from mcp.types import INVALID_PARAMS, Tool
+from mcp.types import INVALID_PARAMS
 from pydantic import ValidationError
 
 from . import __version__, logbook
@@ -74,27 +74,11 @@ Data is delayed and may be incomplete. This is not investment advice.
 
 
 class _Server(MCPServer):
-    """The SDK's server, with leaner schemas and a note on refused arguments.
+    """The SDK's server, with a note on refused arguments and a prompt
+    refusal that carries none of the request's input.
 
     Validation runs before the tool, so its own line never sees such a call.
     """
-
-    async def list_tools(self) -> list[Tool]:
-        """The tools, their schemas without pydantic's ``title`` keys.
-
-        pydantic names every argument model and every field in its schema
-        (``get_quoteArguments``, ``Symbol``). The SDK drops the titles it
-        generated since 2.4.0, and the title of a model under ``$defs``
-        (``ScreenFilter``) is what still reaches this point. A client shows a
-        tool by its own title and the model reads descriptions, so no key of
-        that kind is read by anyone.
-        """
-        tools = await super().list_tools()
-        for tool in tools:
-            tool.input_schema = _without_titles(tool.input_schema)
-            if tool.output_schema is not None:
-                tool.output_schema = _without_titles(tool.output_schema)
-        return tools
 
     async def call_tool(
         self, name: str, arguments: dict[str, Any], *args: Any, **kwargs: Any
@@ -136,28 +120,6 @@ class _Server(MCPServer):
                 "Unknown prompt or invalid arguments. prompts/list names every "
                 "prompt and its arguments.",
             ) from None
-
-
-def _without_titles(schema: Any) -> Any:
-    """``schema`` with every ``title`` key dropped, property names untouched.
-
-    The values under ``properties`` and ``$defs`` are keyed by name, and a
-    parameter may be called ``title``, so those two levels are walked by
-    value only.
-    """
-    if isinstance(schema, list):
-        return [_without_titles(item) for item in schema]
-    if not isinstance(schema, dict):
-        return schema
-    stripped: dict[str, Any] = {}
-    for key, value in schema.items():
-        if key == "title":
-            continue
-        if key in ("properties", "$defs") and isinstance(value, dict):
-            stripped[key] = {name: _without_titles(sub) for name, sub in value.items()}
-        else:
-            stripped[key] = _without_titles(value)
-    return stripped
 
 
 def build_server(transport: str = "stdio") -> MCPServer:
