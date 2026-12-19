@@ -262,6 +262,13 @@ stocks Yahoo reports the ex-date but no pay date, and the calendar then
 estimates the pay date at 14 days later and
 marks it.
 
+**Skills for the same data.** A prompt is a short recipe. Two longer
+methods, an analysis of a single security and a dividend calendar for a
+portfolio, come as Agent Skills in
+[benethos-hub/agent-skills](https://github.com/benethos-hub/agent-skills/blob/main/skills/finance/README.md).
+A skill is installed in the client and not served by this server, and the
+model takes it up on its own when a question fits.
+
 ## Tools
 
 Every tool only reads, and each one says so to the client with the MCP
