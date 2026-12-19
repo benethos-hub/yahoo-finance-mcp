@@ -9,7 +9,7 @@ containers/
       Dockerfile          # what CI lints, builds and publishes, build context: the repository root
   production/             # in operation, the published image, no clone needed
     compose.yaml          #   the server on 127.0.0.1, version from .env, Caddy with the profile https
-    Caddyfile             #   Caddy's configuration: domain, certificate, 401 without a token
+    Caddyfile             #   Caddy's configuration: domain, certificate, 401 without an Authorization header
     .env.example          #   template of .env: the version, the port, the token, HTTPS
   development/            # for development, built from this checkout
     compose.yaml          #   the server on 127.0.0.1:8001

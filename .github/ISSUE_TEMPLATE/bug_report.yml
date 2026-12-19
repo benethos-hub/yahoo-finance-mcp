@@ -10,7 +10,7 @@ body:
         Thanks for taking the time to report this.
 
         This server reads Yahoo Finance through the unofficial endpoints that
-        `yfinance` uses. Two things are therefore normal rather than bugs, and
+        `yfinance` uses. Three things are therefore normal rather than bugs, and
         the checks below exist to sort them out quickly.
 
   - type: checkboxes
@@ -19,8 +19,14 @@ body:
       label: Please confirm first
       options:
         - label: >-
-            The error is not `RateLimitError`. Yahoo throttles aggressively and
-            the fix is to wait and retry, not a change here.
+            The error does not say that Yahoo Finance is rate limiting
+            requests. Yahoo throttles aggressively and the fix is to wait and
+            retry, not a change here.
+          required: true
+        - label: >-
+            The error does not say that Yahoo answered with a page instead of
+            data or with an HTTP error status. Yahoo is then down or refusing
+            requests, and a retry later is the fix.
           required: true
         - label: >-
             The field is not simply empty for this kind of instrument. Analyst,

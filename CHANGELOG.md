@@ -12,13 +12,16 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   skills that work with this server's tools, with a link to where they
   are installed from. The server itself serves no skills.
 - `get_calendar` lists under `announced` what Yahoo shows as announced
-  for about the coming month: a dividend by its ex-date, a split with its
-  ratio as new:old and a stock dividend with its percent. A dividend
-  stands without its amount, since Yahoo writes the quote currency of the
-  listing before the amount the company declared, "EUR 1.11" for the
-  Xetra listing of a US company that declared 1.11 dollars. A call now
-  asks Yahoo twice instead of once, and a symbol without a calendar but
-  with an announced action now answers with the list instead of an error.
+  from the day before to about a month ahead, so an entry dated before
+  today has passed, and the description says so: a dividend by its
+  ex-date, a split with its ratio as new:old and a stock dividend with
+  its percent. A dividend stands without its amount, since Yahoo writes
+  the quote currency of the listing before the amount the company
+  declared, "EUR 1.11" for the Xetra listing of a US company that
+  declared 1.11 dollars. A call now asks Yahoo twice instead of once, and
+  a symbol without a calendar but with an announced action now answers
+  with an empty `calendar` and the list instead of an error, which the
+  description says too.
   A list Yahoo's answer does not let yfinance read leaves the calendar
   standing with an empty list, and a ratio that is no finite number, or
   one too small for four decimal places, is passed on as Yahoo wrote it.
@@ -31,7 +34,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - The prompts `event_calendar` and `asset_analysis` read the new
   `announced` of `get_calendar`. `event_calendar` lists an announced split
   with its ratio and a stock dividend with its percent as events of their
-  own, and `asset_analysis` names either with its date.
+  own, and `asset_analysis` names either with its date, one dated before
+  today as past. The description of `event_calendar` names them as well,
+  "Coming reports, dividend dates, splits and stock dividends, in date
+  order.", where it named report and dividend dates only. The Claude
+  Desktop bundles carry the new texts.
 - `mcp` 2.4.0 (was 2.3.0), with the window raised to `~=2.4.0`, which
   together with `mcp-types` 2.4.0 reaches every installation. When a
   tool refuses its arguments, the error no longer repeats the value it
@@ -82,7 +89,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `beautifulsoup4`, with fixes to several CSS pseudo-classes and one that
   took quadratic time. yfinance parses Yahoo's consent page with
   BeautifulSoup and calls no CSS selector, so nothing changes here. It
-  reaches the container image and the pinned Claude Desktop bundle.
+  reaches the container image and the pinned Claude Desktop bundle. An
+  index installation resolves it on its own.
 - The container image is built on the `python:3.15-slim` index of
   2026-12-19 (digest `614f3605`, was `b70a7fb3`), a rebuild under the
   same tag for amd64, arm64, armv7, 386 and s390x, and later the same day
@@ -104,13 +112,17 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   definitions are the same byte for byte.
 - An unusable `YF_MCP_TRANSPORT`, `http` or `streamable_http` for
   instance, stops the start with a message that names the variable and
-  the three values it takes, under every transport. It fell back to stdio
-  with a warning, and in the container image that ended the server at
+  the three values it takes, whichever transport was meant. A
+  `--transport` flag still wins over the variable, which is then not
+  read. It fell back to stdio with a warning, and in the container image that ended the server at
   once on its closed stdin, so the container restarted it in a silent
   loop.
-- The description of `get_calendar` says that `announced` starts the
-  day before, so an entry dated before today has passed. It read as the
-  coming month, and an announced split of yesterday as one to come.
+- The description of `get_shares` says that with `start` given an empty
+  series is the error of the range, not the one for a symbol of another
+  kind. `--help` says that an unusable `YF_MCP_TRANSPORT` stops the start,
+  that a host takes no wildcard but `:*` for its port, that an exposed
+  bind accepts any `Host` only with neither list, and that origins without
+  an http or https one need `--allowed-hosts`.
 
 ### Fixed
 

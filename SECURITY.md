@@ -34,7 +34,9 @@ set, getting past the `Host` allow-list that guards against DNS rebinding,
 the token or a URL's query string in the log or in a response, the dividend
 calendar prompt passing the share counts it is given on to the log, a cache or
 Yahoo, the symbols looked up readable by another user of the same machine, in
-the result cache or in yfinance's own cache folder, a tool argument that makes the server reach a host other than Yahoo's
+a result cache or a yfinance cache folder the server created on Linux or macOS
+(a folder or file that existed already keeps its permissions, a shared
+`--cache-dir` among them), a tool argument that makes the server reach a host other than Yahoo's
 or write outside its cache directory, a crash or a hang that one request can
 cause, and anything that undoes the container's hardening (non-root user,
 read-only root file system, no capabilities).

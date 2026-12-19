@@ -68,6 +68,9 @@ Part of the [concept](../CONCEPT.md): sections 8 and 8a.
   It stays off because the ordinary case is an interactive stdio session,
   where a repeat is rare and fresh data counts for more, and a file on disk
   is the operator's choice. Enable it with `--cache` / `YF_MCP_CACHE=1`.
+  `YF_MCP_CACHE` is off for `0`, `false`, `no`, `off` and an empty value,
+  in any case, and on for any other value, so it is never ignored with a
+  warning.
 - Disabled until `configure(settings)` is called (which `cli.main` does), so
   importing the package or calling the yahoo functions in tests/library use
   does not touch disk unless caching is explicitly enabled.
@@ -76,7 +79,17 @@ Part of the [concept](../CONCEPT.md): sections 8 and 8a.
   (`YF_MCP_CACHE_MAX_ENTRIES`, default 10 000, at least 1),
   `--cache-ttl <NAME>=<SECONDS>` (`YF_MCP_CACHE_TTL_<NAME>`). A TTL of `0`
   bypasses the cache for that tool, reading included, so an entry stored
-  under an earlier TTL is not served.
+  under an earlier TTL is not served. A TTL is a finite number of seconds,
+  zero or more. `nan`, `inf` and a negative value are refused, from the
+  flag as a usage error, from the environment with a warning and the
+  default, since a nan TTL made every write fail and inf kept entries for
+  ever.
+- The file is `cache.sqlite` in the cache folder. Without `--cache-dir` the
+  folder is `benethos-yahoo-finance-mcp` in the user's own cache directory:
+  `LOCALAPPDATA` on Windows, `~/Library/Caches` on macOS, `XDG_CACHE_HOME`
+  or `~/.cache` elsewhere. It is looked up only when the cache is on. It
+  used to be the system temp directory, which every user shares, so another
+  user could leave a file there whose contents were served as tool results.
 - On Linux and macOS the server creates its cache folder with mode 0700 and
   the file with 0600, and yfinance's own folder with 0700, since both name
   every symbol looked up. Folders above them, and a folder or file that
@@ -87,7 +100,8 @@ Part of the [concept](../CONCEPT.md): sections 8 and 8a.
   `get_news` without articles say (`cache.has_content`). A function whose
   "nothing found" looks different passes its own test via
   `cached(..., worth_keeping=...)`: a `get_quotes` call in which every symbol
-  missed is not stored.
+  missed is not stored. A result that does not turn into JSON is returned
+  and not stored, with a DEBUG line.
 - The key is a hash of the package version, the category and the arguments.
   Text is trimmed and lower-cased, so a symbol is case-insensitive, and every
   other value keeps its type (`True` and `"true"` are two keys). The version
@@ -100,7 +114,9 @@ Part of the [concept](../CONCEPT.md): sections 8 and 8a.
   where every tool call stands still. Past it the call asks Yahoo, and a
   result worth keeping then tries the write and waits once more, so a
   call against a held file takes about 2.2 s longer.
-- The cache never fails a call, and never the start. A database another
+- The cache never fails a call. It stops the start only when it is on and
+  has no folder: no `--cache-dir`, no `YF_MCP_CACHE_DIR` and no home
+  directory to find the default in, a usage error like any other (§4). A database another
   process holds locked, or a damaged file, is logged as a warning and the
   result is fetched and returned as if caching were off. At startup the same
   goes for the file or its directory: `configure` logs a warning and the

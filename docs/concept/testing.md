@@ -8,9 +8,12 @@ Part of the [concept](../CONCEPT.md): section 10.
   functions and error normalization (`tests/yahoo/`, one file per yahoo
   module, `test_tickers.py` included, plus the cross-module
   `test_empty_answers.py` and `test_outage.py`, which runs the real
-  yfinance with its transport made to fail: the fixture `yahoo_answers` in
-  `tests/conftest.py` replaces only yfinance's session, so yfinance's own
-  handling of an error status and of a rate limit runs), formatting, the cache,
+  yfinance with its transport made to fail. The fixture `yahoo_answers` in
+  `tests/conftest.py` does that for every test that needs yfinance's own
+  handling, `test_tickers.py`, `test_browse.py` and
+  `test_tools_integration.py` among them: it replaces only yfinance's
+  session and keeps yfinance's caches in a temporary folder, so yfinance's
+  own handling of an error status and of a rate limit runs), formatting, the cache,
   settings, CLI/transport selection, the log lines and how they look, tool
   registration/schema, end-to-end tool invocation via `mcp.call_tool`, the
   server over HTTP as a client of each protocol revision reaches it, and
@@ -23,19 +26,43 @@ Part of the [concept](../CONCEPT.md): section 10.
   count in any log record (`test_prompts.py`). A bind host that is a name
   asks the resolver, so `tests/conftest.py` fails every lookup, and a test
   that binds one says what it resolves to through the fixture `resolves`
-  in `test_transport.py`. Three guard the shape of
+  in `test_transport.py`. The same file starts every test with the result
+  cache off (`YF_MCP_CACHE=0`, the cache reset after it), restores the log
+  levels `cli.main` sets, keeps `cli.main` from creating yfinance's folder
+  in a real home, and offers the server built once per session and
+  `call_tool` through the SDK as a client calls it. The yahoo tests
+  replace the `Ticker` with a `FakeTicker` from `tests/fakes.py` through
+  the fixture `patch_ticker`, which patches `tickers.get_ticker`, and
+  `tests/yahoo/conftest.py` puts an empty `FakeSearch` in place of
+  yfinance's search for every one of them, so a test with no news never
+  asks Yahoo. What several tests share stands in a helper module
+  (`fakes.py`, `repo_helpers.py`, `content_helpers.py`), never in another
+  test module. Three guard the shape of
   the code: `test_layers.py` the import table in both directions, that a
   package is entered through its `__init__.py` and inside it only its
   shared modules are imported, that every library is imported only where
   the table allows and, where named, for the type checker only, that only
   `settings.py` reads the environment (`NO_COLOR` excepted), and that every
-  subject of `tools/` has its twin in `yahoo/` with a test file, `test_logbook_catalog.py` that every
-  line is a logbook function, and `test_cache.py` that every cached category
+  subject of `tools/` has its twin in `yahoo/` with a test file, that only
+  `yahoo/tickers.py` asks Yahoo's search and nothing names yfinance's
+  deprecated `fast_info`, that only the command-line entry imports `cli`,
+  and that no test imports another test module or reaches into `tickers`
+  from above the yahoo package, `test_logbook_catalog.py` that nothing
+  outside `logbook/` imports `logging`, that every parameter of a line is
+  in its vocabulary and that every line is written somewhere, and `test_cache.py` that every cached category
   has a default TTL and a row in §8a. Seven more guard what ships rather
   than what runs: `test_packaging.py` on the PEP 561 marker, the version
   examples, the supported Pythons and the layout block in CLAUDE.md (every
   path in it exists, every folder at the root and every script outside
-  `src/` is named in it, and every module is named there or in `docs/`),
+  `src/` is named in it, and every module is named there or in `docs/`,
+  and besides that no text file outside the changelog holds a copyable pin
+  of an older release, the changelog closes the current version with its
+  date and compare links, the installed version is the one in
+  `pyproject.toml`, the build backend is pinned exactly, since `uv.lock`
+  pins what runs and not what builds, and an image build and the first
+  start of the pinned bundle build the wheel, and the six patch windows
+  and Dependabot's `increase-if-necessary` with a proposal of its own for
+  each of them stay as described below),
   `test_readme.py` on the table of contents naming every section in order
   and on the tool list matching the registry, `test_docs.py` on every
   document a person reads here, the
@@ -43,7 +70,9 @@ Part of the [concept](../CONCEPT.md): section 10.
   README relative, since PyPI cannot resolve it, a document in
   `docs/` is named in capitals, each part of the concept names its document
   and leads back, and the overview lists every part with its sections, each
-  number once, the bounds in the tool table of §7 are the schemas', the
+  number once, the bounds in the tool table of §7 are the schemas', and so
+  is the longest key it names, a link to this repository on GitHub at
+  `main` leads to a file and heading that exist here, the
   cache's TTL tables and most entries are the ones in `settings.py`, this
   section names every folder mypy reads, every count of tools, prompts and
   data recipes the prose states is the server's, and the count of
@@ -64,10 +93,22 @@ Part of the [concept](../CONCEPT.md): section 10.
   credential in a form the pre-commit hook in `.githooks/` knows, on an
   e-mail address on a domain not reserved for examples and on a path of a
   machine or a user, so CI holds what the hook holds on a clone that
-  enabled it. `test_pre_commit.py` runs the hook itself on the same lines.
+  enabled it. `test_pre_commit.py` runs the hook itself on the same lines
+  and holds it executable in git. The hook is turned on once per clone
+  with `git config core.hooksPath .githooks`, and CI does not run it.
+  Besides credential lines it refuses staged files that hold a token, a
+  key or local state: an `.env` other than an example, anything in a
+  folder `secrets/`, the result cache and other SQLite files, key files
+  and Claude Code's per-machine settings. It shows only the start of each
+  credential it finds. A line that must show such a form, an invented
+  token in a test say, ends with `pragma: allowlist secret`, which the
+  hook and `test_repo_content.py` both honour. The patterns stand twice,
+  in the hook and in `tests/content_helpers.py`, and a change to one
+  changes the other.
   `tests/repo_helpers.py` reads the repository's own files the way several
   tests need them, a job cut out of a workflow, a script loaded as a
-  module and the links and heading anchors of a Markdown file, and
+  module, the files git tracks and the links and heading anchors of a
+  Markdown file, and
   `test_repo_helpers.py` checks its workflow reader, `workflow_job`,
   `test_readme.py` and `test_docs.py` its Markdown reader.
   `test_tool_sizes.py` holds the table of tool sizes and the prompts'
@@ -106,17 +147,30 @@ Part of the [concept](../CONCEPT.md): section 10.
   required check, and a pull request runs neither.
 - `tests/smoke.py` is an ad-hoc **live** check against Yahoo, and it is not part of
   the pytest suite (no `test_*` functions, so it is not collected). It exits
-  with 1 when a section or one of its lists comes back empty, `announced` of
-  `get_calendar` excepted, which is empty on most days, and with 3 when
-  Yahoo rate-limits the run, does not answer in time or answers with its
-  outage page ("Will be right back"), which `test_smoke.py` holds. Any other
+  with 1 when a section or one of its lists or objects comes back empty,
+  `announced` of `get_calendar` excepted, which is empty on most days, and
+  with 3 when Yahoo rate-limits the run, does not answer in time or answers
+  with its outage page ("Will be right back"), whether yfinance reads it as
+  data, names it in its own sentence or the search comes back with nothing
+  to read while Yahoo was not reached, which `test_smoke.py` holds. Its
+  sections call every tool that asks Yahoo with fixed symbols: a quote for
+  each kind of instrument, since the fields differ by kind (a London share
+  priced in pence, an ETF, a mutual fund, an index, a future, two currency
+  pairs, a coin), a search by name and by ISIN, and a batch with a symbol
+  that does not exist. `--pause` waits that many seconds after each call,
+  and the daily check passes one second, since a runner shares its
+  address with everyone else on GitHub. An error
+  body at the search reached Yahoo and ends the run with 1. Any other
   failure to reach Yahoo, a refused connection, a broken TLS handshake or a
   page other than the outage page, can come from a new version of `curl_cffi`
   or `certifi` and still ends the run with 1. After a run with a verdict it
   prints the characters of each tool's answer through the server, for
-  `docs/TOOL-SIZES.md`, a measurement that changes no exit code.
+  `docs/TOOL-SIZES.md`, a measurement that changes no exit code. The size
+  calls make one call per registered tool, and `test_smoke.py` holds that
+  every tool has one and that each passes only arguments its tool takes.
 - Quality gates: ruff (lint + format), mypy (type check), and a coverage floor
-  of 80% (the badge in the README shows the current figure). mypy reads
+  of 80%, branches counted (the badge in the README shows the current
+  figure). mypy reads
   `src/`, the bundle scripts in `.github/publish/mcpb/`, which run in CI and
   at every release, the two checks of the docker job in `containers/`, and
   the tool-size script in `scripts/`.
@@ -125,7 +179,9 @@ Part of the [concept](../CONCEPT.md): section 10.
   `yfinance` the answer is `tests/smoke.py` run before and after a bump, with a
   baseline to compare against. For `mcp` it is `tests/test_tools_integration.py`,
   which travels through `mcp.call_tool` and asserts a `ToolError`'s message
-  arrives, since 2.1.0 dropped exactly that while 246 tests stayed green.
+  arrives, that an argument a tool does not have is refused with the names
+  it has, and that every tool call asks Yahoo anew while one call keeps
+  what yfinance fetched, since 2.1.0 dropped exactly that while 246 tests stayed green.
   `tests/test_protocol_revisions.py` runs the server behind uvicorn on a
   loopback port with the bearer guard in front and connects the SDK's own
   client three times: pinned to the 2026-07-28 revision, which has no
@@ -139,13 +195,17 @@ Part of the [concept](../CONCEPT.md): section 10.
   (`tests/test_server.py`). The filter turns the SDK's other deprecations
   into errors as well, such as those of `ctx.info` and its kin, which this
   server does not use.
-- CI (GitHub Actions): a `lint` job (ruff + mypy), a `test` matrix running
+- CI (GitHub Actions): a `lint` job (`uv.lock` in step with
+  `pyproject.toml`, ruff with its formatting, and mypy), a `test` matrix running
   `pytest` on Python 3.11-3.15, where only 3.15, the newest, measures
   coverage and enforces the floor, a `docker` job that builds the
   image for amd64 and arm64, smoke-tests that the container serves HTTP and
   passes its health check, lists every tool of the bundle manifest over
   stdio without a network or settings, the way directories such as Glama
-  introspect a server, and checks both compose files, production with
+  introspect a server, and fails on any line on stdout that is not
+  JSON-RPC, the one place where a stray `print()` in the server or a
+  library turns red before a client sees it, and on a tool list in more
+  than one page, and checks both compose files, production with
   its profile `https` (valid, every port on the loopback address except
   Caddy's 443, read-only root, development builds and production
   pulls), and a `fresh-install`
@@ -224,6 +284,13 @@ Part of the [concept](../CONCEPT.md): section 10.
   their tag. A tag is a pointer its owner can
   move, and the publish workflow holds the credentials that push to PyPI and
   ghcr. Dependabot reads the comment and raises SHA and comment together.
+  Every workflow gives its token `contents: read` and nothing more, and a
+  job that needs a write grant names it for itself: `id-token: write` for
+  PyPI and the MCP Registry, `packages: write` for ghcr, `contents: write`
+  for the bundle and the coverage badge, `security-events: write` for the
+  two scanners and `issues: write` for the freshness report. No checkout
+  keeps its credentials (`persist-credentials: false`), so no later step
+  finds a token in the git config.
   Caddy in the production compose file is the deliberate exception: `caddy:2`
   follows its major line. It is a server facing the internet that someone
   else runs, so `docker compose pull` should bring its security fixes the
@@ -265,7 +332,9 @@ Part of the [concept](../CONCEPT.md): section 10.
   uploads. Its first job, `ci-passed`, lets nothing be built until the CI
   run of the release commit on `main` has passed, and audits `uv.lock` once
   more. The upload jobs after it are independent of each other. It builds the sdist + wheel (`uv build`) and uploads
-  them to **PyPI via Trusted Publishing (OIDC)**, and it builds the container
+  them to **PyPI via Trusted Publishing (OIDC)**, and the upload and the
+  trial both stop on a wheel without `py.typed`, since losing the marker
+  from the wheel fails no test, no import and no build. It builds the container
   image for `linux/amd64` and `linux/arm64` and pushes it to **ghcr.io** as
   `ghcr.io/benethos-hub/benethos-yahoo-finance-mcp`, authenticating with the
   automatic `GITHUB_TOKEN`. The image carries the distribution's name, and
@@ -308,7 +377,8 @@ Part of the [concept](../CONCEPT.md): section 10.
   `--cap-drop ALL` and `no-new-privileges`, plus `--no-healthcheck`, since
   the image's check probes an HTTP port a stdio container never opens. A
   test holds the mounts to the compose file. The entry lists the Claude
-  Desktop bundle as a third package (`registryType: "mcpb"`), by the
+  Desktop bundle as a third package (`registryType: "mcpb"`), the pinned
+  one, since the auto-update bundle is not listed there, by the
   download URL of this release's versioned asset, which is the only form the
   registry takes for a GitHub-hosted bundle. Its required `fileSha256`
   exists only once the release has built the bundle, so the committed entry

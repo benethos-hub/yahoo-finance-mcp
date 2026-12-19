@@ -37,24 +37,24 @@ How to work in this repository. Read this before making changes. See
 
 ```
 src/benethos_yahoo_finance_mcp/
-  cli.py          # parser + main(): settings, log, cache, build, hand to transport
+  cli.py          # parser + main(): settings, log, cache, yfinance's folder, build, hand to transport
   __main__.py     # enables `python -m benethos_yahoo_finance_mcp`
   settings.py     # every YF_MCP_* variable and flag, resolved once, TTL defaults
-  server.py       # instructions + build_server() + refused-arguments logging
+  server.py       # instructions + build_server(), unknown tool arguments refused and logged, prompt errors without input
   prompts/        # the prompts a client offers, recipes in plain text that chain the tools
     _base.py      #   Prompt (the abstract base), Symbol, RESOLVE, RULES
                   #   one module per prompt, named like it, dividend_calendar.py the one
                   #   taking share counts, which reach no tool and no log line
   tools/          # the tools a client sees, one module per subject, thin
-    _base.py      #   Symbol, READ_ONLY, register_tool (adds the log line)
+    _base.py      #   Symbol, READ_ONLY, register_tool (adds the log line, packs the result as compact text)
     status.py     #   server_status: plain text, no log line, asks Yahoo nothing
   yahoo/          # all yfinance access, the eight subjects of tools/, status has no twin
-    tickers.py    #   get_ticker, upstream(), normalize(), last_answer()
+    tickers.py    #   get_ticker, upstream(), searched(), reachable(), normalize(), last_answer(), private_cache_folder()
   cache.py        # opt-in persistent result cache (SQLite) with per-tool TTLs
   formatting.py   # pandas/yfinance -> compact JSON-safe values
   logbook/        # every log line as a function, the one stderr handler
     _describe.py  #   what a line may carry: printable(), subject(), size()
-    output.py     #   the one stderr handler, other libraries' lines made printable
+    output.py     #   the one stderr handler, other libraries' lines made printable, their tracebacks without text
     formats.py    #   how a line looks, plain or in colour
     access.py     #   uvicorn's request log, without the query string
     lifecycle.py  #   the lines: starting, the guard, settings ignored
@@ -66,7 +66,8 @@ src/benethos_yahoo_finance_mcp/
   py.typed        # PEP 561 marker, without it the annotations reach nobody
 tests/            # mocked, offline unit tests (+ live smoke.py, not collected), FakeTicker and FakeSearch in fakes.py,
                   #   workflow, script, tracked-file and Markdown link readers in repo_helpers.py,
-                  #   credential patterns in content_helpers.py
+                  #   credential patterns in content_helpers.py, shared fixtures in conftest.py
+                  #   (patch_ticker, yahoo_answers, which answers yfinance's own requests, call_tool)
   yahoo/          #   one test file per yahoo module, test_tickers.py included,
                   #   plus the cross-module test_empty_answers.py and test_outage.py
 docs/
@@ -76,7 +77,7 @@ docs/
   TOOL-SIZES.md   # what each tool's definition and answer cost, the definition table written by
                   #   scripts/sync_tool_sizes.py, the answer table measured by tests/smoke.py
 scripts/
-  sync_tool_sizes.py  # writes the size of each tool definition into docs/TOOL-SIZES.md and README
+  sync_tool_sizes.py  # writes the size of each tool definition into docs/TOOL-SIZES.md, their total into README
 containers/
   README.md       # hosting with Docker and Compose
   images/yahoo-finance-mcp/Dockerfile   # build context: the repository root
@@ -86,7 +87,7 @@ containers/
   smoke_stdio.py    # the docker job of CI: the image lists its tools over stdio
 .github/workflows/
   ci.yml          # brand, lint, test, lowest-versions, audit, coverage-badge, codeql, dockerfile-lint (the organisation's workflows), fresh-install, docker (HTTP and stdio smoke tests)
-  publish.yml     # PyPI, ghcr, .mcpb bundle, MCP Registry on a published release, through the organisation's actions
+  publish.yml     # PyPI, ghcr, the two .mcpb bundles, MCP Registry on a published release, through the organisation's actions, a manual run on main the trial
   freshness.yml   # daily and after each Publish run: the organisation's freshness report with its newest and index jobs, do the newest versions allowed still work, two issues
   codeql.yml      # weekly: the organisation's CodeQL analysis, the security and the quality queries on code nobody changed, findings under Security
 .github/dependabot.yml   # weekly proposals for uv, the actions, the Dockerfile and the production compose file
@@ -122,8 +123,10 @@ number of tools or prompts than the server has.
 Keep the layers separate: **tools stay thin** and hand their arguments to the
 yahoo function of the same name. Put any new yfinance call in `yahoo/`, never
 in a tool. `tests/test_layers.py` holds the import table (which unit imports
-which, checked in both directions), so a new top-level module or package
-needs a line there and a new or dropped import changes its row. The same
+which, checked in both directions, bottom to top), so a new top-level
+module or package needs a line there and a new or dropped import changes its
+row, in that table and in the copy CONCEPT §3 shows a reader, which a test
+holds to it. The same
 file names, for every library, the units that may import it
 (`LIBRARY_HOMES`) and which of them import it for the type checker only
 (`TYPING_ONLY`), and keeps the environment out of every module but
@@ -137,7 +140,11 @@ the package's shared modules, `_base` in `tools/` and `prompts/`, `tickers` in
 line is a function in `logbook/lifecycle.py`, `calls.py`, `cache.py` or
 `upstream.py`, taking parameters from the vocabulary in
 `tests/test_logbook_catalog.py`, and it never carries a search query, the
-token, a URL's query string, Yahoo's data or an error's text (see CONCEPT §4).
+token, a URL's query string, Yahoo's data, a prompt's argument or the text
+of an error this server raised (see CONCEPT §4). A failure of this machine,
+a locked cache file say, is written with its message through
+`_describe.fault`, and an unexpected exception while asking Yahoo with its
+traceback.
 A tool writes no line of its own, `register_tool` writes one per call.
 `server_status` is registered past it and writes none, see CONCEPT §4.
 `logbook/formats.py` reads `NO_COLOR` from the environment itself, the one
@@ -150,7 +157,11 @@ exception to `settings.py` being the only module that does.
    `with tickers.upstream("Failed to load ... for {symbol!r}"):`, which routes
    failures through `wrap_upstream` so rate limits map to `RateLimitError`
    and other errors keep context. An exception that means "no such data for
-   this symbol" goes in its `not_found=` and becomes a `SymbolNotFoundError`.
+   this symbol" goes in its `not_found=`, with the symbol as `symbol=`, and
+   becomes a `SymbolNotFoundError`, whose reason, such as
+   `tickers.EQUITY_ONLY_REASON`, goes in `not_found_reason=`. A route that
+   answers an unknown symbol with one HTTP status names it in
+   `not_found_status=`.
    A call to Yahoo's search goes through
    `tickers.searched(query, message, **kwargs)`, never `yf.Search` directly,
    so an error answer is an error and not an empty result.
@@ -179,7 +190,7 @@ exception to `settings.py` being the only module that does.
    and `tests/test_mcpb.py` fails until it has run. A changed docstring
    also changes the size of the tool's definition, which
    `uv run python scripts/sync_tool_sizes.py` writes into
-   `docs/TOOL-SIZES.md` and the README, and `tests/test_tool_sizes.py`
+   `docs/TOOL-SIZES.md`, with the total in the README, and `tests/test_tool_sizes.py`
    fails until it has run.
    `register_tool` gives it the shared
    `readOnlyHint`/`openWorldHint` pair every tool carries (a test asserts it
@@ -199,7 +210,9 @@ exception to `settings.py` being the only module that does.
    `tests/test_server.py` holds every number a description names to its
    constant.
 4. Add unit tests in `tests/yahoo/test_<module>.py` using the `FakeTicker`
-   pattern (the `patch_ticker` fixture patches `tickers.get_ticker`).
+   pattern (the `patch_ticker` fixture of `tests/conftest.py` patches
+   `tickers.get_ticker`, and `yahoo_answers` serves yfinance's own requests
+   where its handling of an answer is what the test is about).
    `tests/yahoo/conftest.py` puts an empty `FakeSearch` in place of
    `tickers.yf.Search` for every test there, and a test that needs results
    patches in its own `FakeSearch(news=..., quotes=...)`. Do not hit the
@@ -207,6 +220,16 @@ exception to `settings.py` being the only module that does.
    `SIZE_CALLS` in `tests/smoke.py` and a measured row to the answer table
    in `docs/TOOL-SIZES.md`, its number from the last section of
    `uv run python tests/smoke.py`.
+5. A new tool also needs its name in `EXPECTED_TOOLS` of
+   `tests/test_server.py` and its arguments in `TOOL_ARGS` of
+   `tests/test_tools_integration.py`, a row in the README's tool table, a
+   row in the tool table of CONCEPT §7 with each bounded parameter written
+   as `` `limit` 1-25 (=8) ``, and the row of its cache category in the TTL
+   tables of the README and CONCEPT §8a. The count of tools stands in the
+   README, in `docs/concept/architecture.md` and `tool-coverage.md` and on
+   the architecture page, whose PNGs are then rendered again.
+   `tests/test_docs.py`, `tests/test_cache.py` and `tests/test_assets.py`
+   name each place that is behind.
 
 ## How to add or change a prompt
 
@@ -236,7 +259,13 @@ exception to `settings.py` being the only module that does.
    `render`) or argument, also changes the prompts' total in
    `docs/TOOL-SIZES.md`: run `uv run python scripts/sync_tool_sizes.py`,
    `tests/test_tool_sizes.py` fails until it has. A changed recipe text does
-   not, `prompts/list` carries no text.
+   not, `prompts/list` carries no text. A new prompt also goes into the list
+   of `test_the_client_lists_seven_prompts_in_this_order` in
+   `tests/test_prompts.py`, a data recipe into the list of
+   `test_every_data_recipe_ends_with_the_rules`, and the count of prompts
+   stands in the README, `docs/CONCEPT.md`, `docs/concept/architecture.md`,
+   `prompts.md` and on the architecture page, whose PNGs are then rendered
+   again.
 4. A prompt asks Yahoo nothing and writes no log line. One that takes
    personal data says so in README, CONCEPT §7a and SECURITY.md and keeps it
    out of every tool call, as `dividend_calendar.py` does with share counts.

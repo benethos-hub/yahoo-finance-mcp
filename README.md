@@ -205,7 +205,7 @@ Each one gathers and reports data and gives no recommendation.
 
 | Prompt | Asks for | What you get |
 |--------|----------|--------------|
-| Asset analysis | a symbol | price, market cap and range, the distance to every analyst target, a check of the share count behind the market cap, revenue, earnings and shares over several years, P/E with its basis or, for a loss, price to sales where the statements are in the price's currency, the next report, its date named as estimated where Yahoo only estimates it, a split or stock dividend announced for the coming month, and the headlines. Facts and own calculations, no outlook and no case for or against. For an ETF the fund profile, for an index, a currency or a future the price, its range, the averages and the drawdown |
+| Asset analysis | a symbol | price, market cap and range, the distance to every analyst target, a check of the share count behind the market cap, revenue, earnings and shares over several years, P/E with its basis or, for a loss, price to sales where the statements are in the price's currency, the next report, its date named as estimated where Yahoo only estimates it, a split or stock dividend announced from the day before to about a month ahead, and the headlines. Facts and own calculations, no outlook and no case for or against. For an ETF the fund profile, for an index, a currency or a future the price, its range, the averages and the drawdown |
 | Compare instruments | symbols, a period (=1y) | one table: performance rebased to 100, drawdown, market cap, P/E and dividend yield, each on one basis |
 | Earnings preview | a symbol | the next report date with its time of day, named as estimated where Yahoo only estimates it, and what is expected, beats and misses over the last four reports and how the share price reacted to each, the move the options price in for a US listing, how the estimates moved, recent rating changes, where the price stands against its averages. No scenarios and no expectation of its own |
 | Event calendar | symbols, a horizon (=90 days) | the coming report and dividend dates by date, a report date named as estimated where Yahoo only estimates it, with the time of day for a report close at hand and the entries without a date, and the splits and stock dividends announced for the coming month, a split with its ratio and a stock dividend with its percent |
@@ -280,7 +280,7 @@ annotation `readOnlyHint`. Every tool that asks Yahoo also carries
 honours them may run the tools without asking for confirmation each time.
 Each tool also has a short title, such as "Stock screener", that a client may
 show in place of its name.
-The 24 tool definitions come to 27,803 characters, about 6,951 tokens by a simple
+The 24 tool definitions come to 27,959 characters, about 6,990 tokens by a simple
 estimate, and a client loads them in every session.
 [Tool sizes](https://github.com/benethos-hub/yahoo-finance-mcp/blob/main/docs/TOOL-SIZES.md#what-a-tool-costs) lists them by tool.
 
@@ -302,7 +302,7 @@ estimate, and a client loads them in every session.
 | `get_holders` | Ownership breakdown (insider/institutional %, top institutional and mutual-fund holders). |
 | `get_insider_activity` | Insider transactions, 6-month purchases/sales summary, and current roster. |
 | `get_sec_filings` | Recent SEC filings (type, date, title, EDGAR/exhibit links). |
-| `get_calendar` | Upcoming earnings and dividend / ex-dividend dates with estimate ranges, and the dividends, splits and stock dividends announced for about the coming month, a dividend without its amount. |
+| `get_calendar` | Upcoming earnings and dividend / ex-dividend dates with estimate ranges, and the dividends, splits and stock dividends announced from the day before to about a month ahead, a dividend without its amount. |
 | `get_shares` | Shares-outstanding history (date → shares), the last 18 months unless a start date is given. |
 | `get_fund_data` | Fund/ETF profile: overview, expense ratio, size and returns, asset-class & sector weightings, top holdings. |
 | `get_sector` | Browse a market sector by key: overview, top companies/ETFs/funds, industries. |
@@ -768,22 +768,35 @@ setting and has none. Precedence is
 | `--cache-max-entries <N>` | `YF_MCP_CACHE_MAX_ENTRIES` | `10000` | Most entries the cache keeps, the oldest go first. |
 | `--cache-ttl <NAME>=<SECONDS>` | `YF_MCP_CACHE_TTL_<NAME>` | per-tool defaults | Override one tool's TTL. |
 
+An environment value that cannot be used for the log level, the cache size
+or a TTL falls back to its default, and the log says so in a `WARNING`, as
+it does for a `YF_MCP_CACHE_TTL_<NAME>` whose name is no cache name. The
+same value given as a flag stops the start.
+
 Logging always goes to stderr, so under stdio stdout stays reserved for the
-JSON-RPC protocol. At `INFO` every tool call leaves one line with its symbol,
-the size of the answer, the time it took and whether the result cache
-answered, for example `get_history SAP.DE 250 rows, truncated, 412 ms`. A
-failed call is a `WARNING` naming the error's class, and so is a Yahoo rate
-limit. Over HTTP a refused request (status 400 and up, 401 and 421 included)
+JSON-RPC protocol. At `INFO` every tool call but `server_status` leaves one
+line with its symbol, the size of the answer, the time it took and whether
+the result cache answered, for example
+`get_history SAP.DE 250 rows, truncated, 412 ms`. A failed call is a
+`WARNING` naming the error's class, and so is a Yahoo rate limit. A call
+refused before the tool runs, for an argument the tool does not have or one
+that fails its schema, is a `WARNING` naming the fields, never their values.
+Over HTTP a refused request (status 400 and up, 401 and 421 included)
 is logged with the address that tried. `DEBUG` adds every answered request.
 The log never contains the bearer token, a search query, a URL's query
-string, the data Yahoo returned or the text of an error message. A line another
+string, the data Yahoo returned or the text of an error the server sends to
+the model. Two lines carry an error's text on purpose: a cache file that
+fails names the error of the standard library, such as
+`OperationalError: database is locked`, and an error nobody planned for goes
+to the log with its traceback. A line another
 library writes is reduced to printable characters on its way out, so nothing
 a caller sends can forge a second line or reach a terminal as an escape
 sequence.
 
 Every line names its source short: `server`, `tools`, `yahoo`, `cache`,
-`uvicorn` for uvicorn's server log and `http` for requests, and the time as
-ISO 8601 to the millisecond with its offset, for example
+`uvicorn` for uvicorn's server log and `http` for requests. A line another
+library writes, the MCP SDK's say, keeps the name of its logger. The time
+comes as ISO 8601 to the millisecond with its offset, for example
 `2026-09-30T13:19:02.840+02:00 INFO     tools: get_quote AAPL 312 ms`. The
 time is the machine's local time. A container's is UTC (`+00:00`) unless you
 set `TZ`, e.g. `TZ=Europe/Berlin`. At a terminal the lines come in colour,
@@ -912,7 +925,10 @@ docker run --rm -p 127.0.0.1:8000:8000 --read-only --tmpfs /tmp \
 
 The server needs a home directory it can resolve, because `yfinance` keeps a
 small cache of its own there and looks the location up as soon as it is
-imported. The image's user has one, and Docker and Kubernetes give any other
+imported. It holds the time zone of every ticker read and every ISIN
+resolved, so on Linux and macOS the server creates that folder at start,
+readable by its owner only, where it does not exist yet. The image's user
+has one, and Docker and Kubernetes give any other
 UID `HOME=/`, so nothing needs doing in the usual setups. If you run as a UID
 with no passwd entry **and** remove `HOME`, which a hardened pod spec or a
 systemd unit can do, the server stops at startup with
@@ -980,7 +996,8 @@ capabilities and `no-new-privileges`, with a tmpfs for `/tmp` and for
 of 10 MB, the oldest dropped first (`x-logging`). To keep more, raise
 `max-size` or `max-file`. To keep the log elsewhere, replace the driver, for
 example with `journald`, and read it with
-`journalctl CONTAINER_NAME=benethos-yahoo-finance-mcp`.
+`journalctl CONTAINER_NAME=benethos-yahoo-finance-mcp`, the name the
+production file gives the container.
 
 Secrets go in the `.env` beside the compose file, which Compose reads through
 `env_file` and git and the Docker build context both ignore. Set
@@ -1059,11 +1076,15 @@ Cache names (used for `--cache-ttl <NAME>=<SECONDS>` and
 
 - Off by default. Enable with `--cache` or `YF_MCP_CACHE=1`.
 - Location: the OS user cache directory, or `--cache-dir` / `YF_MCP_CACHE_DIR`.
-  On Linux and macOS only its owner can read the folder and the file.
+  On Linux and macOS a folder or a file the server creates for the cache is
+  readable by its owner only. One that exists already keeps its mode, so a
+  `--cache-dir` can be a folder shared on purpose.
   The file grows with what it holds and shrinks again after expired entries
   are swept. A file made by an earlier version is rewritten once at start.
-- Size: at most 10 000 entries, the most recently written kept, set with
-  `--cache-max-entries` / `YF_MCP_CACHE_MAX_ENTRIES`.
+- Size: at most 10 000 entries after each sweep, the most recently written
+  kept, set with `--cache-max-entries` / `YF_MCP_CACHE_MAX_ENTRIES`. A sweep
+  runs at the start and every 100 writes, so between two the count can run
+  up to 100 past the limit.
 - Override a TTL: `--cache-ttl quote=15` (repeatable) or the
   `YF_MCP_CACHE_TTL_<NAME>` env var (e.g. `YF_MCP_CACHE_TTL_QUOTE=15`).
   Set a TTL to `0` to bypass caching for that tool.

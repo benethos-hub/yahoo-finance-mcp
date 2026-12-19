@@ -264,8 +264,8 @@ jobs:
           done
 
           # The Dockerfile declares a HEALTHCHECK and the Compose service leans
-          # on it, but it is a shell command inside a string that nothing else
-          # here ever runs. The loop leaves early when the container is gone,
+          # on it, but it is a command inside the image that nothing else here
+          # ever runs. The loop leaves early when the container is gone,
           # so a crash is not paid for with the full wait.
           status=missing
           health=missing

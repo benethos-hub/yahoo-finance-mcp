@@ -22,7 +22,14 @@ converts every amount to one currency and forecasts the coming months by
 fixed rules: the
 pay date from the gap `get_calendar` reports or else 14 days and marked
 estimated, the payments of the last 365 days recurring without growth,
-gross amounts, and every gap listed. It is the only prompt that takes
+gross amounts, and every gap listed. The gap counts only when it is 0 to
+70 days, and a month that appears twice in the basis keeps the later
+payment. Months before the current one show what was paid, at today's
+share count. An amount without an exchange rate stays in its own currency
+and out of the total, each payment is rounded to cents before the sum, and
+one of at least one and a half times the position's median is named as a
+possible special dividend. An entry without a share count is a watch item,
+shown per share and left out of the totals. It is the only prompt that takes
 personal data, the share count of each position. **The share counts reach
 this server** as part of the `positions` argument, and with the HTTP
 transports that means the machine that hosts it. The server puts them into
@@ -45,8 +52,8 @@ the person to leave the account number out.
 
 | Prompt | Arguments | Tools it chains |
 |--------|-----------|-----------------|
-| `asset_analysis` | `symbol` | `get_quote`, then by `quoteType` for a stock `get_company_info`, `get_recommendations`, `get_calendar` (a split or stock dividend in its `announced` named with the date), `get_shares`, `get_financials` (annual income), `get_news` and `get_history` 1y in one block, for a fund `get_fund_data` and `get_history`, for crypto `get_history` 1y in weekly bars, since a year of daily ones runs past the cap, for an index, a currency or a future `get_history` only. Own calculations: distance to every target, share count implied by the market cap against the diluted average shares of the last annual report, a multi-year table, price to sales for a loss where the statements are in the price's currency. The next report date is named as estimated where Yahoo only estimates it |
-| `compare` | `symbols` (comma-separated), `period` (empty: 1y) | `get_quotes`, `get_history` and `get_company_info` for each |
+| `asset_analysis` | `symbol` | `get_quote`, then by `quoteType` for a stock `get_company_info`, `get_recommendations`, `get_calendar` (a split or stock dividend in its `announced` named with the date), `get_shares`, `get_financials` (annual income), `get_news` and `get_history` 1y in one block, for a fund `get_fund_data` and `get_history`, for crypto `get_history` 1y in weekly bars, since a year of daily ones runs past the cap, for an index, a currency or a future `get_history` only. Own calculations: distance to every target, share count implied by the market cap against the diluted average shares of the last annual report, a multi-year table, price to sales for a loss where the statements are in the price's currency, and the price against its 50- and 200-day averages with the deepest drawdown of the year. The next report date is named as estimated where Yahoo only estimates it |
+| `compare` | `symbols` (comma-separated), `period` (empty: 1y) | `get_quotes`, `get_history` and `get_company_info` for each, the history in daily bars up to 6mo and weekly beyond, so a series stays under the cap |
 | `earnings_preview` | `symbol` | `get_calendar` (its date named as estimated where Yahoo only estimates it), `get_earnings` (limit 5, the year the history covers), `get_estimates` (one `methodology` for both), `get_upgrades_downgrades`, `get_history` 1y, `get_quote`, `get_options` (US listings only). Beats and misses counted from `earnings_history`, the time of the next report converted from New York time, the reaction to each past report from the close before its day to the close of the session after, the move the options price in from the call and the put closest to the money at the first expiration after the report, the price against its 50- and 200-day averages and over 30 days. No scenarios and no expectation of its own |
 | `event_calendar` | `symbols` (comma-separated), `horizon` (empty: 90 days) | `get_calendar` for each, a report date named as estimated where Yahoo only estimates it, the splits and stock dividends of its `announced` as events of their own, `get_earnings` for a report within 14 days, for its time of day. A past ex-dividend date stays out, no amount is named |
 | `etf_profile` | `symbol` | `get_fund_data`, `get_quote`, `get_history` 5y monthly for the one-year return and any other missing, `get_dividends` for whether it distributes and its trailing yield |
@@ -54,7 +61,12 @@ the person to leave the account number out.
 | `find_symbol` | `query`, `exchange` (empty: the home exchange) | `search` with limit 25, for an ISIN once more by the name of its one match, `get_quotes` once for the currency of every listing, a WKN named as unresolvable |
 
 Each recipe resolves a name through `search` first. Every argument is
-a string, as MCP prompt arguments are. `tests/test_prompts.py` checks every
+a string, as MCP prompt arguments are. Each prompt has a short title as
+well, "Asset analysis" for `asset_analysis` say, which a client shows a
+person in place of the name, and the table above is the order a client
+lists them in. A year of daily bars meets the cap of 250 rows, so
+`asset_analysis` and `earnings_preview` tell the model that `truncated` is
+then set and a missing day or two at the start is no gap. `tests/test_prompts.py` checks every
 tool and field a recipe names against what the server registers and returns,
 and the bundle manifest lists the prompts with their text (see
 `tests/test_mcpb.py`).

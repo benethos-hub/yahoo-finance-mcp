@@ -82,4 +82,7 @@ A release is its own `release/X.Y.Z` branch and pull request. In this order:
    same version, with its notes, on the listing's releases page. Check that
    the version shows up there. Do not start "Build & Release" on Glama
    between releases: newer code would land under the version the server
-   still reports.
+   still reports. The Freshness run that each Publish starts installs the
+   release from PyPI into a fresh environment and runs the smoke run with
+   it. Its alarm issue, "Newest dependency versions break the server",
+   says whether the release installs as a user gets it.

@@ -27,8 +27,8 @@ updates:
         patterns: ["*"]
         update-types: ["minor", "patch"]
         # Always alone, whatever the size of the bump: the suite mocks
-        # yfinance completely and never travels through the SDK, so neither
-        # change is seen by it. Each needs its own checks, the smoke run
+        # yfinance completely and most of it never travels through the SDK, so
+        # neither change is seen by it in full. Each needs its own checks, the smoke run
         # before and after for yfinance and a call through the SDK for mcp
         # (CLAUDE.md, Verifying). The other four stay inside a patch window too,
         # and a minor of theirs is checked the same way (docs/RELEASING.md).
