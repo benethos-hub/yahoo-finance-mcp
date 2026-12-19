@@ -10,6 +10,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - **README:** the settings section says that an unusable `YF_MCP_PORT`
   under stdio falls back with a warning, as the table row above it implies.
+  The tool table says that `get_market` brings the trading status for US
+  only.
 
 ## [0.17.0] - 2026-12-19
 

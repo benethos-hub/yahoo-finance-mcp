@@ -307,7 +307,7 @@ estimate, and a client loads them in every session.
 | `get_fund_data` | Fund/ETF profile: overview, expense ratio, size and returns, asset-class & sector weightings, top holdings. |
 | `get_sector` | Browse a market sector by key: overview, top companies/ETFs/funds, industries. |
 | `get_industry` | Browse an industry by key: overview, parent sector, top/top-performing/top-growth companies. |
-| `get_market` | Trading status and headline index summary for a market (US, EUROPE, ASIA, …). |
+| `get_market` | Headline index summary for a market (US, EUROPE, ASIA, …), with the trading status for US only. |
 | `screen` | Find stocks by criteria (dividend yield, P/E, market cap, region, sector, …), ranked, with the total number of matches. |
 | `server_status` | This server's version, transport and uptime, and with `details` the yfinance version in use, whether its last request reached Yahoo, how long ago and whether Yahoo held it off with a rate limit. Asks Yahoo nothing. |
 
