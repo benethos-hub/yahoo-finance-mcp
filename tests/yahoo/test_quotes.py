@@ -333,6 +333,26 @@ def test_get_quotes_one_failure_is_a_per_symbol_miss(monkeypatch):
     assert out["not_found"] == ["BOOM"]
 
 
+def test_a_fault_beside_a_quote_reaches_the_log(monkeypatch, caplog):
+    """A fault in code read as an unknown symbol when another symbol
+    answered, and nothing reached the log."""
+    _patch_tickers(
+        monkeypatch,
+        {
+            "MSFT": FakeTicker(info={"regularMarketPrice": 1.0}),
+            "BAD": FakeTicker(info=KeyError("regularMarketPrice")),
+        },
+    )
+    out = yahoo.get_quotes(["MSFT", "BAD"])
+    assert out["not_found"] == ["BAD"]
+    lines = [r for r in caplog.records if "Unexpected KeyError" in r.getMessage()]
+    assert len(lines) == 1
+    with pytest.raises(
+        ToolError, match=r"Failed to load quotes: unexpected KeyError\."
+    ):
+        yahoo.get_quotes(["BAD"])
+
+
 def test_get_quotes_reports_the_failure_when_every_symbol_fails(monkeypatch):
     monkeypatch.setattr(
         tickers, "get_ticker", lambda s: FakeTicker(info=RuntimeError("simulated"))

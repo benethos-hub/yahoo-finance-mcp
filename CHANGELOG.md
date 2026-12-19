@@ -61,6 +61,27 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   same Python 3.15.3, pip, OpenSSL 3.5.10 and the same 90 Debian packages
   as before. It reaches the container image only.
 
+### Fixed
+
+- An HTTP error status at Yahoo's search no longer reads as a search
+  without a match. `search` answered an empty list, an ISIN read as an
+  unknown symbol, `get_quotes` listed every ISIN as not found, and
+  `get_news` answered no news, where yfinance had read Yahoo's error body
+  as an empty search. Each now reports that the search answered with an
+  error, and `get_quotes` ends the call as on any other outage. A search
+  that finds nothing still answers an empty list. The page Yahoo serves
+  while it is down reads at the search as it does at every other tool,
+  "a page instead of data", and `server_status` counts it as not reached,
+  where `search`, an ISIN and the news passed on yfinance's
+  `*** YAHOO! FINANCE IS CURRENTLY DOWN! ***` and counted it as reached.
+- An HTTP error status at Yahoo's share series no longer reads as a fault
+  in the server. `get_shares` answered "unexpected KeyError" and logged a
+  traceback, now it reports an error status as on every other tool, or
+  that Yahoo's answer held no share series.
+- A fault in code at one symbol of `get_quotes` is logged when another
+  symbol answers, too. It stayed a symbol not found, and nothing reached
+  the operator's log.
+
 ### Security
 
 - The result cache is readable by its owner only on Linux and macOS: the
