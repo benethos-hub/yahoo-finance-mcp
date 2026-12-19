@@ -151,7 +151,9 @@ Part of the [concept](../CONCEPT.md): section 4.
   (`streamable_http_app` / `sse_app`, via `transport.http_app`) as an
   explicit argument: a localhost bind keeps the protective localhost allow-list
   (decided by address, so `LOCALHOST`, `localhost.`, `127.0.0.2` and
-  `[::1]` count, and `YF_MCP_HOST` is trimmed first). Any other name is
+  `[::1]` count, and `YF_MCP_HOST` is trimmed first, an IPv6 address
+  bound without its brackets, which the Linux resolver does not read).
+  Any other name is
   resolved the way the bind resolves it and counts as loopback when every
   address it has is: the machine's own name where the hosts file points it
   at 127.0.1.1, as Debian's does, or a short spelling such as `127.1` that

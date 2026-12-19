@@ -218,7 +218,7 @@ def load_settings(
 
     settings = Settings(
         transport=transport,
-        host=(given("host") or env.get("YF_MCP_HOST") or "").strip() or Settings.host,
+        host=_bind_host(given("host") or env.get("YF_MCP_HOST")),
         port=port,
         path=given("path") or env.get("YF_MCP_PATH") or None,
         allowed_hosts=split_csv(
@@ -436,6 +436,19 @@ def hosts_from_origins(origins: Sequence[str]) -> list[str]:
         if netloc and netloc not in hosts:
             hosts.append(netloc)
     return hosts
+
+
+def _bind_host(value: str | None) -> str:
+    """The address to bind, an IPv6 address without the brackets of a URL.
+
+    ``[::1]`` is how a URL writes it, but the resolver under Linux knows no
+    such name, so uvicorn failed after the start lines while Windows bound
+    it. The guard puts the brackets back for the Host it allows.
+    """
+    host = (value or "").strip() or Settings.host
+    if host.startswith("[") and host.endswith("]"):
+        return host[1:-1]
+    return host
 
 
 def _not_a_host(host: str) -> bool:

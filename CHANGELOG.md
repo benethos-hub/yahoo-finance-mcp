@@ -127,6 +127,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   written in lower case, since `HTTP://localhost:8000` read as a form
   that was wrong.
 
+- `--host [::1]` binds the IPv6 loopback address under Linux too. The
+  brackets went to the resolver, which knows no such name there, and the
+  server failed after its start lines. Windows bound it as it was.
+
 ### Security
 
 - The result cache is readable by its owner only on Linux and macOS: the

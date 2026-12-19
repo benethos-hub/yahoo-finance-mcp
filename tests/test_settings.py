@@ -15,6 +15,7 @@ from benethos_yahoo_finance_mcp.settings import (
     SettingsError,
     load_settings,
 )
+from benethos_yahoo_finance_mcp.transport.http import transport_security_for
 
 
 def test_a_bare_start_gets_the_dataclass_defaults():
@@ -405,3 +406,15 @@ def test_a_broken_ipv6_origin_is_a_settings_error(origin):
     traceback and exit 1."""
     with pytest.raises(SettingsError, match="expected scheme://host"):
         load_settings({"allowed_origins": origin}, {})
+
+
+@pytest.mark.parametrize("given", ["[::1]", " [::1] ", "::1"])
+def test_an_ipv6_host_is_bound_without_its_brackets(given):
+    """getaddrinfo("[::1]") fails under Linux, after the start lines."""
+    assert load_settings({"host": given}, {}).host == "::1"
+
+
+def test_the_guard_still_allows_the_bracketed_host():
+    host = load_settings({}, {"YF_MCP_HOST": "[::1]"}).host
+    guard = transport_security_for(host, (), ())
+    assert "[::1]:*" in guard.allowed_hosts
