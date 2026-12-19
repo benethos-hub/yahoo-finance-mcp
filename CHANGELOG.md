@@ -68,6 +68,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   message that names `YF_MCP_PORT`, where it named `--port`, a flag
   nobody had set. Under stdio it is now recorded like a port that is no
   number. A path without a leading `/` names `--path or YF_MCP_PATH`.
+- A tool refuses an argument it does not have, with an error that names
+  the arguments it has. The SDK dropped it without a word, so
+  `get_history` with `limit` answered the default period as if asked for
+  it. A client that sends extra keys now gets an error. The tool
+  definitions are the same byte for byte.
 
 ### Fixed
 
