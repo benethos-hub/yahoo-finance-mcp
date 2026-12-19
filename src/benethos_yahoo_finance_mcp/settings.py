@@ -16,7 +16,7 @@ from __future__ import annotations
 import math
 import os
 import sys
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, TypeVar
@@ -24,6 +24,8 @@ from urllib.parse import urlsplit
 
 LOG_LEVELS = ("DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL")
 TRANSPORTS = ("stdio", "streamable-http", "sse")
+# Where streamable-http serves without --path, read by the SSE warning too.
+STREAMABLE_HTTP_PATH = "/mcp"
 
 # There is deliberately no command-line flag for the token. An argument is
 # visible in the process list to every other user on the machine and lands in
@@ -78,7 +80,7 @@ _FALSY = {"0", "false", "no", "off", ""}
 
 # How an origin starts whose authority is the Host a browser sends. Any other
 # scheme, a browser extension's, carries an id there.
-WEB_SCHEMES = ("http://", "https://")
+_WEB_SCHEMES = ("http://", "https://")
 
 
 class SettingsError(ValueError):
@@ -120,7 +122,7 @@ class Settings:
         """The URL path an HTTP transport serves on, defaulted per transport."""
         if self.path:
             return self.path
-        return "/sse" if self.transport == "sse" else "/mcp"
+        return "/sse" if self.transport == "sse" else STREAMABLE_HTTP_PATH
 
 
 def load_settings(
@@ -158,14 +160,14 @@ def load_settings(
             return default
 
     transport = given("transport") or from_env(
-        "YF_MCP_TRANSPORT", _choice(TRANSPORTS, str.lower), "stdio"
+        "YF_MCP_TRANSPORT", _choice(TRANSPORTS, str.lower), Settings.transport
     )
     log_level = given("log_level") or from_env(
-        "YF_MCP_LOG_LEVEL", _choice(LOG_LEVELS, str.upper), "INFO"
+        "YF_MCP_LOG_LEVEL", _choice(LOG_LEVELS, str.upper), Settings.log_level
     )
     port = given("port")
     if port is None:
-        port = from_env("YF_MCP_PORT", _port, 8000)
+        port = from_env("YF_MCP_PORT", _port, Settings.port)
 
     cache_enabled = given("cache")
     if cache_enabled is None:
@@ -206,7 +208,7 @@ def load_settings(
 
     settings = Settings(
         transport=transport,
-        host=(given("host") or env.get("YF_MCP_HOST") or "").strip() or "127.0.0.1",
+        host=(given("host") or env.get("YF_MCP_HOST") or "").strip() or Settings.host,
         port=port,
         path=given("path") or env.get("YF_MCP_PATH") or None,
         allowed_hosts=split_csv(
@@ -262,14 +264,13 @@ def load_settings(
         )
     # The origin of a browser extension, moz-extension://* say, names no host
     # a client sends, so no Host list can be derived from it, and the guard
-    # would refuse every request with 421.
+    # would refuse every request with 421. The same rule the transport
+    # derives its hosts with, so the two cannot drift apart.
     if (
         settings.transport != "stdio"
         and settings.allowed_origins
         and not settings.allowed_hosts
-        and not any(
-            origin.startswith(WEB_SCHEMES) for origin in settings.allowed_origins
-        )
+        and not hosts_from_origins(settings.allowed_origins)
     ):
         raise SettingsError(
             "--allowed-origins or YF_MCP_ALLOWED_ORIGINS names no http or https "
@@ -377,7 +378,7 @@ def origins_from(value: str | None) -> tuple[str, ...]:
                 "YF_MCP_ALLOWED_ORIGINS, expected scheme://host[:port] such as "
                 "http://localhost:8000"
             )
-        if origin.startswith(WEB_SCHEMES) and _wildcard_host(parts.netloc):
+        if origin.startswith(_WEB_SCHEMES) and _wildcard_host(parts.netloc):
             raise SettingsError(
                 f"invalid allowed origin {item!r} in --allowed-origins or "
                 "YF_MCP_ALLOWED_ORIGINS, an http or https origin takes no "
@@ -385,6 +386,25 @@ def origins_from(value: str | None) -> tuple[str, ...]:
             )
         origins.append(origin)
     return tuple(origins)
+
+
+def hosts_from_origins(origins: Sequence[str]) -> list[str]:
+    """The Host header values the given origins imply, in order, deduplicated.
+
+    An origin's authority is exactly what a browser at that origin sends as
+    ``Host``, including a ``:*`` port wildcard, which the SDK understands in
+    both lists. That holds for http and https only: the origin of a browser
+    extension, ``moz-extension://*`` say, carries an id or a wildcard there
+    and gives no host.
+    """
+    hosts: list[str] = []
+    for origin in origins:
+        if not origin.startswith(_WEB_SCHEMES):
+            continue
+        netloc = urlsplit(origin).netloc
+        if netloc and netloc not in hosts:
+            hosts.append(netloc)
+    return hosts
 
 
 def _wildcard_host(host: str) -> bool:

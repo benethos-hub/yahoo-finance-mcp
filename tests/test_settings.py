@@ -276,6 +276,37 @@ class TestOrigins:
         assert loaded.allowed_origins == ("http://localhost:*", "moz-extension://*")
 
 
+def test_hosts_follow_from_web_origins_only():
+    assert settings.hosts_from_origins(
+        ("moz-extension://*", "http://a:1", "http://a:1")
+    ) == ["a:1"]
+    assert settings.hosts_from_origins(("http://localhost:*",)) == ["localhost:*"]
+
+
+@pytest.mark.parametrize(
+    "origins",
+    [
+        "http://a:1",
+        "https://b.example",
+        "http://localhost:*",
+        "moz-extension://*, http://c:3",
+        "chrome-extension://abc, https://d.example/",
+        "moz-extension://*",
+        "chrome-extension://abc",
+    ],
+)
+def test_no_origin_list_an_http_start_takes_leaves_the_hosts_empty(origins):
+    """The start check and the transport's derivation share one rule, so an
+    accepted list of origins alone always gives the guard a host."""
+    try:
+        loaded = load_settings(
+            {"transport": "streamable-http"}, {"YF_MCP_ALLOWED_ORIGINS": origins}
+        )
+    except SettingsError:
+        return
+    assert settings.hosts_from_origins(loaded.allowed_origins)
+
+
 def test_unusable_environment_values_fall_back_and_are_recorded():
     env = {
         "YF_MCP_TRANSPORT": "carrier-pigeon",

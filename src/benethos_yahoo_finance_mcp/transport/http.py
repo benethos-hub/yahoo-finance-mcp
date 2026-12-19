@@ -27,13 +27,12 @@ import ipaddress
 import socket
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
-from urllib.parse import urlsplit
 
 from mcp.server.transport_security import TransportSecuritySettings
 
 from .. import __version__
 from ..logbook import access, lifecycle
-from ..settings import TOKEN_VAR, WEB_SCHEMES
+from ..settings import STREAMABLE_HTTP_PATH, TOKEN_VAR, hosts_from_origins
 
 if TYPE_CHECKING:  # pragma: no cover - imported for typing only
     from mcp.server.mcpserver import MCPServer
@@ -87,25 +86,6 @@ def _loopback_bind(host: str) -> list[str] | None:
     return None
 
 
-def _hosts_from_origins(origins: Sequence[str]) -> list[str]:
-    """The Host header values the given origins imply, in order, deduplicated.
-
-    An origin's authority is exactly what a browser at that origin sends as
-    ``Host``, including a ``:*`` port wildcard, which the SDK understands in
-    both lists. That holds for http and https only: the origin of a browser
-    extension, ``moz-extension://*`` say, carries an id or a wildcard there
-    and gives no host.
-    """
-    hosts: list[str] = []
-    for origin in origins:
-        if not origin.startswith(WEB_SCHEMES):
-            continue
-        netloc = urlsplit(origin).netloc
-        if netloc and netloc not in hosts:
-            hosts.append(netloc)
-    return hosts
-
-
 def transport_security_for(
     host: str, allowed_hosts: Sequence[str], allowed_origins: Sequence[str]
 ) -> TransportSecuritySettings:
@@ -134,7 +114,7 @@ def transport_security_for(
         origins = list(allowed_origins) or [
             f"{scheme}://{h}" for h in allowed_hosts for scheme in ("http", "https")
         ]
-        hosts = list(allowed_hosts) or _hosts_from_origins(allowed_origins)
+        hosts = list(allowed_hosts) or hosts_from_origins(allowed_origins)
         return TransportSecuritySettings(
             enable_dns_rebinding_protection=True,
             allowed_hosts=hosts,
@@ -309,7 +289,7 @@ def run_http(server: MCPServer, settings: Settings) -> None:
     if settings.transport == "sse":
         # A path that was set carries over to streamable-http, the default
         # does not: /sse becomes /mcp.
-        lifecycle.sse_deprecated(settings.path or "/mcp")
+        lifecycle.sse_deprecated(settings.path or STREAMABLE_HTTP_PATH)
     if settings.bearer_token is None:
         lifecycle.port_unguarded(TOKEN_VAR, settings.host, settings.port)
     else:
