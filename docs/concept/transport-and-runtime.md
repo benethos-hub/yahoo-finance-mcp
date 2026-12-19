@@ -111,7 +111,10 @@ Part of the [concept](../CONCEPT.md): section 4.
   then not used at all. A flag value that cannot be used is a usage error.
   Some values stop every start, stdio included: a path without a leading
   `/`, an origin that is not `scheme://host[:port]`, since an allow-list
-  ignored would turn the guard off for an exposed bind, and a cache that is
+  ignored would turn the guard off for an exposed bind, a `*` in an
+  allowed host or in the host of an http or https origin other than `:*`
+  for any port, since the SDK knows no other wildcard and every request
+  would get 421, and a cache that is
   on without a home directory to keep it in. The port is the other
   exception: a value that
   is no whole number from 1 to 65535, from the flag or the environment,
@@ -156,7 +159,10 @@ Part of the [concept](../CONCEPT.md): section 4.
   without regard to case, takes `:*` at the end of an entry for any port
   of digits, and refuses a request that carries two `Host` or two `Origin`
   headers. Either list is
-  derived from the other when only one is given. An origin may be the
+  derived from the other when only one is given. A `*` anywhere else in a
+  host, `*`, `*.example.com` or `http://*`, stops the start, since the
+  SDK would take it as a name no client sends. To accept any `Host`, both
+  lists stay empty at an exposed bind. An origin may be the
   scheme of a browser extension with a wildcard, `moz-extension://*`. It
   names no host, so none is derived from it, and a start with such origins
   alone stops and asks for `--allowed-hosts`. stdio has no HTTP

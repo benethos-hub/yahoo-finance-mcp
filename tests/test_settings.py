@@ -241,6 +241,30 @@ class TestOrigins:
         with pytest.raises(SettingsError, match="scheme://host"):
             load_settings({}, {"YF_MCP_ALLOWED_ORIGINS": origin})
 
+    @pytest.mark.parametrize("transport", ["stdio", "streamable-http"])
+    @pytest.mark.parametrize(
+        ("variable", "value"),
+        [
+            ("YF_MCP_ALLOWED_ORIGINS", "http://*"),
+            ("YF_MCP_ALLOWED_ORIGINS", "https://*.example.com"),
+            ("YF_MCP_ALLOWED_HOSTS", "*"),
+            ("YF_MCP_ALLOWED_HOSTS", "*.example.com"),
+        ],
+    )
+    def test_a_wildcard_host_stops_the_start(self, variable, value, transport):
+        """The SDK takes only :* for any port, so the host * refused everyone."""
+        with pytest.raises(SettingsError, match="Only the port may be :\\*"):
+            load_settings({"transport": transport}, {variable: value})
+
+    def test_a_port_wildcard_and_an_extension_origin_still_load(self):
+        env = {
+            "YF_MCP_ALLOWED_ORIGINS": "http://localhost:*, moz-extension://*",
+            "YF_MCP_ALLOWED_HOSTS": "localhost:*",
+        }
+        loaded = load_settings({"transport": "streamable-http"}, env)
+        assert loaded.allowed_hosts == ("localhost:*",)
+        assert loaded.allowed_origins == ("http://localhost:*", "moz-extension://*")
+
 
 def test_unusable_environment_values_fall_back_and_are_recorded():
     env = {

@@ -812,7 +812,9 @@ line is plain text.
 > it down again, set `--allowed-hosts` (e.g. `benethos-yahoo-finance-mcp:8000`) — clients
 > whose `Host` is not on the list then get **HTTP 421**. `--allowed-origins`
 > works on its own as well, and either list is derived from the other when
-> only one is given. The origin of a browser extension, `moz-extension://*`
+> only one is given. Only the port may be a wildcard, `localhost:*`. A host
+> such as `*` or `*.example.com`, or an origin such as `http://*`, stops the
+> start, since no client sends that name. The origin of a browser extension, `moz-extension://*`
 > for every Firefox extension, names no host and needs `--allowed-hosts`
 > beside it, or the server does not start. The image and both compose files
 > in `containers/` set the
