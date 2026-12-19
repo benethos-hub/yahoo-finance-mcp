@@ -83,7 +83,7 @@ containers/
   images/yahoo-finance-mcp/Dockerfile   # build context: the repository root
   production/     # compose.yaml + Caddyfile + .env.example, the published image
   development/    # compose.yaml, built from the checkout, port 8001
-  check_compose.py  # the docker job of CI: both Compose files loopback only and what their folder says
+  check_compose.py  # the docker job of CI: both Compose files loopback only, every capability dropped, and what their folder says
   smoke_stdio.py    # the docker job of CI: the image lists its tools over stdio
 .github/workflows/
   ci.yml          # brand, lint, test, lowest-versions, audit, coverage-badge, codeql, dockerfile-lint (the organisation's workflows), fresh-install, docker (HTTP and stdio smoke tests)

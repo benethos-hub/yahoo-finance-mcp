@@ -187,8 +187,9 @@ jobs:
 
       # No test reaches the Compose files: the suite is offline Python and a
       # Compose file is neither. Both are read as compose resolves them, and
-      # three things are asserted. That they are valid at all. That every
-      # published port stays on the loopback address, which is a deliberate
+      # four things are asserted. That they are valid at all. That every
+      # service drops every capability and cannot gain new privileges. That
+      # every published port stays on the loopback address, which is a deliberate
       # choice - the server has no authentication of its own and no business
       # on the LAN. And that each folder is what its name says: development
       # builds from the checkout, production pulls the published image and

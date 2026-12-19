@@ -131,6 +131,8 @@ Part of the [concept](../CONCEPT.md): section 9.
   `mcp` 2.4.0 names the field and the rule but not the value, and of a list
   only the first refused entry. An argument the tool does not have is
   refused by `server.py` with the arguments it has (§7). Either writes
-  `<tool> refused arguments:` with the field paths at WARNING. An optional
+  `<tool> refused arguments:` at WARNING, the first with the field paths,
+  the second with the words `unknown argument`, since the name is the
+  caller's text. An optional
   text argument is taken as the text it is, so `"null"` for `start` is a
   date the tool refuses, not a missing argument.

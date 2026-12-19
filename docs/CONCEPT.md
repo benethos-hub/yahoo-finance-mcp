@@ -45,7 +45,8 @@ and are kept nowhere.
 
 ## 11. Future work (not yet implemented)
 
-Nothing. The roadmap in §12 is done or dropped. Serving an expired cache entry
+Nothing. The roadmap in §12 is done or dropped, and the one method it leaves
+undecided, `valuation`, is named there. Serving an expired cache entry
 while Yahoo rate-limits was considered and dropped: the cache is off by
 default, a quote from hours ago is worse than the rate-limit message, and
 every answer would need to carry its age.

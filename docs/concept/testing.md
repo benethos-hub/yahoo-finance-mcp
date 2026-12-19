@@ -26,7 +26,7 @@ Part of the [concept](../CONCEPT.md): section 10.
   count in any log record (`test_prompts.py`). A bind host that is a name
   asks the resolver, so `tests/conftest.py` fails every lookup, and a test
   that binds one says what it resolves to through the fixture `resolves`
-  in `test_transport.py`. The same file starts every test with the result
+  in `test_transport.py`. `tests/conftest.py` also starts every test with the result
   cache off (`YF_MCP_CACHE=0`, the cache reset after it), restores the log
   levels `cli.main` sets, keeps `cli.main` from creating yfinance's folder
   in a real home, and offers the server built once per session and
@@ -206,8 +206,8 @@ Part of the [concept](../CONCEPT.md): section 10.
   JSON-RPC, the one place where a stray `print()` in the server or a
   library turns red before a client sees it, and on a tool list in more
   than one page, and checks both compose files, production with
-  its profile `https` (valid, no capability and no new privileges in any
-  service, every port on the loopback address except Caddy's 443,
+  its profile `https` (valid, every capability dropped and no new privileges
+  in every service, every port on the loopback address except Caddy's 443,
   read-only root, development builds and production pulls), and a
   `fresh-install`
   job. The first three install from `uv.lock` (`uv sync --frozen`) for
