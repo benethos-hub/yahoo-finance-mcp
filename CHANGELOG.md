@@ -68,13 +68,21 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   and a start over HTTP with such origins alone stops and asks for
   `--allowed-hosts`. Before, the host derived was the extension's id or
   `*`, and every request got HTTP 421.
-- Lock refresh: `starlette` 1.11.1 (was 1.11.0), under `mcp`, which
+- Lock refresh: `starlette` 1.11.2 (was 1.11.0), under `mcp`, which
   serves both HTTP transports through it. A route no longer matches a
   path that ends in an encoded line break, so a request to `/mcp%0A`
   gets 404 where 1.11.0 answered it as `/mcp`, and `/sse%0A` 404 where
-  it got 405. Every request to the path itself answers as before. It
-  reaches the container image and the pinned Claude Desktop bundle. An
-  index installation resolves it on its own.
+  it got 405. Every request to the path itself answers as before. 1.11.2
+  keeps two parameters in one path segment from matching each other's
+  separator and refuses a path with a colon in `StaticFiles` on Windows.
+  The server has neither, and both HTTP transports answered the same
+  requests as with 1.11.1. It reaches the container image and the pinned
+  Claude Desktop bundle. An index installation resolves it on its own.
+- Lock refresh: `soupsieve` 4.1.6 (was 4.1.5), under `yfinance` through
+  `beautifulsoup4`, with fixes to several CSS pseudo-classes and one that
+  took quadratic time. yfinance parses Yahoo's consent page with
+  BeautifulSoup and calls no CSS selector, so nothing changes here. It
+  reaches the container image and the pinned Claude Desktop bundle.
 - The container image is built on the `python:3.15-slim` index of
   2026-12-19 (digest `5983850b`, was `b70a7fb3`), a rebuild under the
   same tag for amd64, arm64, armv7, 386 and s390x. On amd64 it carries the
