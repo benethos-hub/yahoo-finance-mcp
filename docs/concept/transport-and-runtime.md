@@ -71,7 +71,8 @@ Part of the [concept](../CONCEPT.md): section 4.
     `Yahoo rate limited get_options for SAP.DE`. A call refused before it
     ran, by its schema or for an argument the tool does not have, writes
     `get_options refused arguments: symbol` from `server.py` instead, the
-    fields named, never the values. The line names the symbol upper-cased,
+    fields named, never the values, and `unknown argument` in place of a
+    name the tool does not have, which is the caller's text. The line names the symbol upper-cased,
     a sector or industry key, or how many symbols a `get_quotes` call asked
     for, and counts the result: matches for `search`, found and missing for
     `get_quotes`, and the rows of every list for the rest.
@@ -88,7 +89,7 @@ Part of the [concept](../CONCEPT.md): section 4.
     more. A failure of the cache file names the SQLite or OS error with its
     text, which says what went wrong on this machine and holds nothing a
     caller sent. A setting that was ignored is quoted with its value, a
-    port, a level, a size or a TTL, never the token, since any value is a
+    port, the cache switch, a level, a size or a TTL, never the token, since any value is a
     valid token. The resolved settings leave the token out of their `repr`,
     so a traceback that shows them does not show it.
     A line another library wrote, which may quote what a caller sent, is
@@ -268,8 +269,8 @@ Part of the [concept](../CONCEPT.md): section 4.
   for `/tmp` and for `yfinance`'s cookie and time zone cache in the home
   directory, and cap the log Docker keeps of the container at 5 files of
   10 MB, since uvicorn writes a line per request and Docker's default keeps
-  everything. CI asserts the loopback port, the read-only root, no
-  capability and no new privileges in any service, that development builds
+  everything. CI asserts the loopback port, the read-only root, every
+  capability dropped and no new privileges in every service, that development builds
   and that production pulls the published image.
   The same holds for the README: every `docker run` it shows publishes its
   port on `127.0.0.1`, since the image binds every interface, and
