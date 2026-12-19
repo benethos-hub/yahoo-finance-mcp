@@ -178,7 +178,7 @@ def get_quotes(symbols: list[str], *, limit: int = QUOTES_MAX) -> dict[str, Any]
 
     quotes: list[dict[str, Any]] = []
     not_found: list[str] = []
-    failed: Exception | None = None
+    failed: ToolError | None = None
     probed = False
     for sym in cleaned:
         try:
@@ -194,7 +194,8 @@ def get_quotes(symbols: list[str], *, limit: int = QUOTES_MAX) -> dict[str, Any]
         except ToolError as exc:
             if isinstance(exc.__cause__, tickers.OUTAGE_ERRORS):
                 raise  # every further symbol would end the same way
-            failed = failed or exc
+            if failed is None:
+                failed = exc
             not_found.append(sym)
             continue
         try:
