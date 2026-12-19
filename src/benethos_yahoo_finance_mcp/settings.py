@@ -24,6 +24,8 @@ from urllib.parse import urlsplit
 
 LOG_LEVELS = ("DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL")
 TRANSPORTS = ("stdio", "streamable-http", "sse")
+# Where streamable-http serves without --path, read by the SSE warning too.
+STREAMABLE_HTTP_PATH = "/mcp"
 
 # There is deliberately no command-line flag for the token. An argument is
 # visible in the process list to every other user on the machine and lands in
@@ -120,7 +122,7 @@ class Settings:
         """The URL path an HTTP transport serves on, defaulted per transport."""
         if self.path:
             return self.path
-        return "/sse" if self.transport == "sse" else "/mcp"
+        return "/sse" if self.transport == "sse" else STREAMABLE_HTTP_PATH
 
 
 def load_settings(
@@ -158,14 +160,14 @@ def load_settings(
             return default
 
     transport = given("transport") or from_env(
-        "YF_MCP_TRANSPORT", _choice(TRANSPORTS, str.lower), "stdio"
+        "YF_MCP_TRANSPORT", _choice(TRANSPORTS, str.lower), Settings.transport
     )
     log_level = given("log_level") or from_env(
-        "YF_MCP_LOG_LEVEL", _choice(LOG_LEVELS, str.upper), "INFO"
+        "YF_MCP_LOG_LEVEL", _choice(LOG_LEVELS, str.upper), Settings.log_level
     )
     port = given("port")
     if port is None:
-        port = from_env("YF_MCP_PORT", _port, 8000)
+        port = from_env("YF_MCP_PORT", _port, Settings.port)
 
     cache_enabled = given("cache")
     if cache_enabled is None:
@@ -206,7 +208,7 @@ def load_settings(
 
     settings = Settings(
         transport=transport,
-        host=(given("host") or env.get("YF_MCP_HOST") or "").strip() or "127.0.0.1",
+        host=(given("host") or env.get("YF_MCP_HOST") or "").strip() or Settings.host,
         port=port,
         path=given("path") or env.get("YF_MCP_PATH") or None,
         allowed_hosts=split_csv(

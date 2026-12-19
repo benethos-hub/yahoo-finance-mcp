@@ -32,7 +32,7 @@ from mcp.server.transport_security import TransportSecuritySettings
 
 from .. import __version__
 from ..logbook import access, lifecycle
-from ..settings import TOKEN_VAR, hosts_from_origins
+from ..settings import STREAMABLE_HTTP_PATH, TOKEN_VAR, hosts_from_origins
 
 if TYPE_CHECKING:  # pragma: no cover - imported for typing only
     from mcp.server.mcpserver import MCPServer
@@ -289,7 +289,7 @@ def run_http(server: MCPServer, settings: Settings) -> None:
     if settings.transport == "sse":
         # A path that was set carries over to streamable-http, the default
         # does not: /sse becomes /mcp.
-        lifecycle.sse_deprecated(settings.path or "/mcp")
+        lifecycle.sse_deprecated(settings.path or STREAMABLE_HTTP_PATH)
     if settings.bearer_token is None:
         lifecycle.port_unguarded(TOKEN_VAR, settings.host, settings.port)
     else:
