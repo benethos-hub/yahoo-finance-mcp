@@ -53,22 +53,23 @@ except (ImportError, AttributeError):  # pragma: no cover - see above
     _HTTP_ERRORS = ()
 
 
-# What a request raises when Yahoo is down. A network error is one. The other
-# is Yahoo's own outage: its endpoints answer HTTP 200 with an HTML page
-# ("Will be right back"), and yfinance raises the JSONDecodeError of reading
-# it as data, or swallows it and answers with nothing. The third is a search
-# that answered without results to read, see searched().
 class SearchFailed(Exception):
     """Yahoo's search answered without results to read."""
 
 
+# What a request raises when Yahoo is down. A network error is one. Yahoo's
+# own outage is another: its endpoints answer HTTP 200 with an HTML page
+# ("Will be right back"), and yfinance raises the JSONDecodeError of reading
+# it as data, or swallows it and answers with nothing. A search that gave no
+# answer to read, an error body or that page, is a third, see searched().
 OUTAGE_ERRORS: tuple[type[Exception], ...] = (
     OSError,
     json.JSONDecodeError,
     SearchFailed,
 )
 
-# What wrap_upstream and searched() say of the page Yahoo serves while it is down.
+# What wrap_upstream, for the page and for yfinance's own sentence about it,
+# searched() and get_ticker say of the page Yahoo serves while it is down.
 _PAGE = "Yahoo answered with a page instead of data and may be down."
 # What yfinance raises where it sees that page itself: the search, the market
 # summary, the lookup, a price history and the news.
@@ -283,7 +284,7 @@ def upstream(
 
 
 def searched(query: str, message: str, **kwargs: Any) -> yf.Search:
-    """Yahoo's search for ``query``, or the error that it gave no results.
+    """Yahoo's search for ``query``, or the error that it gave no answer to read.
 
     yfinance reads the search without looking at the HTTP status. An error
     status comes back as Yahoo's error body, and the page Yahoo serves while
