@@ -18,11 +18,14 @@ Part of the [concept](../CONCEPT.md): section 4.
 - **Logging:** always to stderr, one handler, installed by `cli.main` through
   `logbook.output.configure` and never at import, so under stdio stdout
   carries JSON-RPC only. `build_server` builds the SDK's server with
-  `log_level=None`, so its constructor installs no `RichHandler` and a
-  program that imports the package keeps its own logging. Every line is a
+  `log_level=None`, so its constructor installs no handler of its own,
+  Rich's where rich is installed, and a program that imports the package
+  keeps its own logging. Every line is a
   function in `logbook/` (`lifecycle`, `calls`, `cache`, `upstream`), and
   nothing else imports `logging`, which
   `tests/test_logbook_catalog.py` checks along with the parameter vocabulary.
+  It also fails on a line function nothing outside the logbook calls, so
+  the catalog holds only lines that are written.
   - **How a line looks** (`logbook/formats.py`). Every line names its
     source short: `server`, `tools`, `yahoo`, `cache`, `uvicorn`, `http`, and
     any other library by its logger name. uvicorn calls its server log
@@ -52,7 +55,11 @@ Part of the [concept](../CONCEPT.md): section 4.
     `Stopped by an interrupt` and exits with 130, stdio included. Uncaught it
     printed a traceback after `Finished server process`. SIGTERM, which
     `docker stop` sends, is not affected: Python turns only SIGINT into an
-    exception.
+    exception. A port that is taken, or an address that cannot be bound,
+    ends the start after its start lines: uvicorn logs the operating
+    system's error as an ERROR line and exits with 3. So a start ends with
+    2 for a value that cannot be used, 3 for a bind that failed and 130 for
+    Ctrl+C.
   - **One line per call**, written by the wrapper `register_tool` puts around
     every tool: `get_history SAP.DE 250 rows, truncated, 412 ms`, with
     `cached` appended when the result cache answered (the cache notes that in
@@ -63,7 +70,10 @@ Part of the [concept](../CONCEPT.md): section 4.
     `Yahoo rate limited get_options for SAP.DE`. A call refused before it
     ran, by its schema or for an argument the tool does not have, writes
     `get_options refused arguments: symbol` from `server.py` instead, the
-    fields named, never the values.
+    fields named, never the values. The line names the symbol upper-cased,
+    a sector or industry key, or how many symbols a `get_quotes` call asked
+    for, and counts the result: matches for `search`, found and missing for
+    `get_quotes`, and the rows of every list for the rest.
   - **What a line may carry.** A symbol or a key, since both are public
     identifiers, with printable characters only and cut at 32, because the
     caller chose them and the line is written before Yahoo says whether they
@@ -78,7 +88,8 @@ Part of the [concept](../CONCEPT.md): section 4.
     text, which says what went wrong on this machine and holds nothing a
     caller sent. A setting that was ignored is quoted with its value, a
     port, a level, a size or a TTL, never the token, since any value is a
-    valid token.
+    valid token. The resolved settings leave the token out of their `repr`,
+    so a traceback that shows them does not show it.
     A line another library wrote, which may quote what a caller sent, is
     reduced to printable characters on its way to stderr, so it cannot forge
     a second line either. A traceback it carries keeps its frames and the
@@ -88,7 +99,9 @@ Part of the [concept](../CONCEPT.md): section 4.
   - **Other loggers.** The chosen level applies to this package and to
     uvicorn's request log only. The root logger stays at WARNING, so every
     other library, including one nobody thought of, says only what went
-    wrong. `mcp`, `sse_starlette`, `curl_cffi`, `urllib3`,
+    wrong. The handler holds the chosen level too, so at `ERROR` or
+    `CRITICAL` the warnings of every library, this server's own included,
+    stay out of the log. `mcp`, `sse_starlette`, `curl_cffi`, `urllib3`,
     `peewee`, `httpx2` and `httpcore2` (the SDK's HTTP client) are also
     pinned at WARNING by name:
     `mcp` quotes every failed call's text at INFO and `sse_starlette` logs
@@ -124,7 +137,9 @@ Part of the [concept](../CONCEPT.md): section 4.
   `YF_MCP_CACHE_TTL_<NAME>`.
   `YF_MCP_BEARER_TOKEN` is the one exception with no flag: an argument is
   visible in the process list to every other user on the machine. All of them
-  are read once, by `settings.load_settings`. A value that cannot be used
+  are read once, by `settings.load_settings`. The transport and the log
+  level are read from the environment trimmed and in any case, the flags
+  take them only as `--help` lists them. A value that cannot be used
   falls back to its default with a warning in the log, and so does a
   `YF_MCP_CACHE_TTL_<NAME>` whose name is no cached kind of data, which is
   then not used at all. A flag value that cannot be used is a usage error.
@@ -154,7 +169,13 @@ Part of the [concept](../CONCEPT.md): section 4.
   the first patch soupsieve 4 runs on.
 - **HTTP security:** an **optional** bearer token. With
   `YF_MCP_BEARER_TOKEN` set, every HTTP request must carry
-  `Authorization: Bearer <token>` or gets HTTP 401. A single shared secret
+  `Authorization: Bearer <token>` or gets HTTP 401. The scheme `Bearer` is
+  read in any case. The 401 carries `WWW-Authenticate: Bearer` and the body
+  `{"error":"unauthorized"}`, and says nothing about whether a token was
+  sent or how close it was. An empty or blank `YF_MCP_BEARER_TOKEN` counts
+  as unset, since `YF_MCP_BEARER_TOKEN=` in a compose file reads as off to
+  whoever writes it, and the start then warns that the port is unguarded.
+  A start with a token says at INFO that it is required. A single shared secret
   compared in constant time, not an OAuth flow: this server speaks for nobody
   and has no user to authorize. Off by default, since the ordinary case is a
   loopback bind on the machine that uses it. stdio ignores it. A token does not
@@ -181,14 +202,19 @@ Part of the [concept](../CONCEPT.md): section 4.
   holds `127.0.0.1`, `localhost` and `[::1]` with and without a port, since
   a client of port 80 sends none, and the bound host when it is another,
   `127.0.0.2` say, which got 421 before, a name together with its
-  addresses. An
+  addresses. The origins allowed with it are the same names behind
+  `http://`, with and without a port, so a page from an `https` origin on
+  this machine gets 403 unless `--allowed-origins` names it. An
   exposed bind accepts any `Host` unless `--allowed-hosts` /
   `--allowed-origins` narrow it (a `Host` that does not match gets HTTP
   421, an `Origin` that does not match 403). The SDK compares both
   without regard to case, takes `:*` at the end of an entry for any port
   of digits, and refuses a request that carries two `Host` or two `Origin`
   headers. Either list is
-  derived from the other when only one is given. A `*` anywhere else in a
+  derived from the other when only one is given, origins from hosts as
+  `http://` and `https://` of each. A list that is set replaces the derived
+  one at every bind, a loopback bind included, so it names `localhost` and
+  `127.0.0.1` itself when clients use them. A `*` anywhere else in a
   host, `*`, `*.example.com` or `http://*`, stops the start, since the
   SDK would take it as a name no client sends. To accept any `Host`, both
   lists stay empty at an exposed bind. An origin may be the
@@ -212,13 +238,16 @@ Part of the [concept](../CONCEPT.md): section 4.
   anything sent after the closing body, every other scope passed through.
   Streamable HTTP answers once and is not wrapped. The wrapper can go once
   the SDK's endpoint stops answering twice (modelcontextprotocol/python-sdk
-  issue 883).
-- **Deployment:** everything for containers sits in `containers/`. The
+  issue 883). How to report a vulnerability, and what the server guards,
+  stands in [SECURITY.md](../../SECURITY.md).
+- **Deployment:** everything for containers sits in `containers/`, and how
+  to host them stands in [its README](../../containers/README.md). The
   `Dockerfile` in `containers/images/yahoo-finance-mcp/` (multi-stage,
   non-root, healthcheck, dependencies installed reproducibly from `uv.lock`
   via uv, build context the repository root) hosts the server over
   streamable-HTTP on port 8000. The image is configured entirely via env vars
-  (no default CMD args) and persists its cache to a `/cache` volume. Two
+  (no default CMD args). Its result cache is off as everywhere else, and
+  `YF_MCP_CACHE=1` in `.env` turns it on, kept in the `/cache` volume. Two
   compose files run it: `containers/production/` pulls the published image at
   the version `.env` names, required and without a default, and needs no
   clone, `containers/development/` builds from the checkout under a project
@@ -239,6 +268,9 @@ Part of the [concept](../CONCEPT.md): section 4.
   10 MB, since uvicorn writes a line per request and Docker's default keeps
   everything. CI asserts the loopback port, the read-only root, that
   development builds and that production pulls the published image.
+  The same holds for the README: every `docker run` it shows publishes its
+  port on `127.0.0.1`, since the image binds every interface, and
+  `tests/test_readme.py` fails on one that does not.
   Drop the loopback prefix only behind a reverse proxy that authenticates, or
   at the very least with `YF_MCP_BEARER_TOKEN` set.
   Production brings that proxy along under the compose profile `https`
