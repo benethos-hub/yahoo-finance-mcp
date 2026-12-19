@@ -137,6 +137,10 @@ select = [
     "BLE",  # blind except, each one here carries its reason
 ]
 
+[tool.ruff.lint.isort]
+# The convention of CLAUDE.md, held by I002 for every file with code in it.
+required-imports = ["from __future__ import annotations"]
+
 [tool.mypy]
 python_version = "3.11"
 files = ["src", ".github/publish/mcpb", "containers", "scripts"]

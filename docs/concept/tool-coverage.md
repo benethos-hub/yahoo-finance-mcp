@@ -129,7 +129,7 @@ Not exposed: `sustainability` and `capital_gains` (empty upstream), `isin`
 and `history_metadata` (minor, `get_company_info` reports the resolved
 symbol instead), and `recommendations_summary`, which is identical to
 `recommendations`, already returned by `get_recommendations` as
-`recommendation_trend`. Two more were measured on 2026-12-19 and left out:
+`recommendation_trend`. Three more were measured on 2026-12-19 and left out:
 
 - `top_analysts`: rows for US listings and ADRs only, and every firm and
   nearly every rating in it already stands in `upgrades_downgrades`.
@@ -138,6 +138,12 @@ symbol instead), and `recommendations_summary`, which is identical to
   in ten of ten secondary listings, such as the Xetra listing of a US
   company, and listings in pence. `get_calendar` names the
   dividend without it.
+- `valuation`: five multiples at the last five quarter ends (trailing P/E,
+  price to sales, price to book, enterprise value to revenue and to
+  EBITDA), four of its nine rows empty for MSFT and SAP.DE, its current
+  column filled for the two enterprise value rows only, and an empty frame
+  for VWCE.DE. Today's values already stand in `get_company_info`. Left out
+  so far, not decided.
 
 ### Module-level (no per-symbol `Ticker`)
 

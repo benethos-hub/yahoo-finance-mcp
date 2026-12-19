@@ -13,7 +13,7 @@ containers/
     .env.example          #   template of .env: the version, the port, the token, HTTPS
   development/            # for development, built from this checkout
     compose.yaml          #   the server on 127.0.0.1:8001
-  check_compose.py        # CI: both compose files valid, their ports, what each folder holds
+  check_compose.py        # CI: both compose files valid, capabilities, their ports, what each folder holds
   smoke_stdio.py          # CI: the image lists its tools over stdio
 ```
 
@@ -27,8 +27,9 @@ container with a read-only root file system, no capabilities and
 `no-new-privileges`, and cap the log Docker keeps at 5 files of 10 MB. The
 one service that answers beyond the loopback address is Caddy in
 production, and only with the profile `https`. CI checks with
-`check_compose.py` that both files are valid, keep every port but Caddy's on
-the loopback address and hold what their folder says. Their project names
+`check_compose.py` that both files are valid, drop every capability and new
+privileges in each service, keep every port but Caddy's on the loopback
+address and hold what their folder says. Their project names
 differ, so the two can run side by side, each with a cache volume of its
 own.
 

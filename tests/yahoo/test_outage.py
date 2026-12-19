@@ -254,13 +254,16 @@ def _unknown_symbol(url):
     """What Yahoo answers a symbol it does not know, measured 2026-12-18.
 
     Its search answers a term without a match with an empty list of quotes.
+    The share series answers one result with its meta and no series,
+    measured 2026-12-19 for ZZZZNOTREAL and for SPY alike.
     """
     if "/v1/finance/search" in url:
         return _Status(url, 200, {"count": 0, "quotes": [], "news": []})
     if "/v7/finance/quote" in url:
         return _Status(url, 200, {"quoteResponse": {"result": [], "error": None}})
     if "timeseries" in url:
-        return _Status(url, 200, {"timeseries": {"result": [], "error": None}})
+        nothing = {"meta": {"symbol": ["ZZZZNOTREAL"], "type": ["shares_out"]}}
+        return _Status(url, 200, {"timeseries": {"result": [nothing], "error": None}})
     not_found = {"code": "Not Found", "description": "No data found"}
     if "quoteSummary" in url:
         body = {"quoteSummary": {"result": None, "error": not_found}}
@@ -275,13 +278,7 @@ def yahoo_status(yahoo_answers):
 
 
 STATUS_CALLS = PAGE_CALLS
-# get_shares is left out of the unknown symbol: its series needs a body this
-# fake does not shape, and live Yahoo answers it with no series at all.
-UNKNOWN_CALLS = [
-    (call, args)
-    for call, args in STATUS_CALLS
-    if call not in ("get_quotes", "get_shares")
-]
+UNKNOWN_CALLS = [(call, args) for call, args in STATUS_CALLS if call != "get_quotes"]
 
 
 @pytest.mark.parametrize(

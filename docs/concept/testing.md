@@ -206,9 +206,10 @@ Part of the [concept](../CONCEPT.md): section 10.
   JSON-RPC, the one place where a stray `print()` in the server or a
   library turns red before a client sees it, and on a tool list in more
   than one page, and checks both compose files, production with
-  its profile `https` (valid, every port on the loopback address except
-  Caddy's 443, read-only root, development builds and production
-  pulls), and a `fresh-install`
+  its profile `https` (valid, no capability and no new privileges in any
+  service, every port on the loopback address except Caddy's 443,
+  read-only root, development builds and production pulls), and a
+  `fresh-install`
   job. The first three install from `uv.lock` (`uv sync --frozen`) for
   reproducibility. `fresh-install` deliberately does **not**: it builds the
   wheel and installs it into a clean environment with no lockfile, then imports

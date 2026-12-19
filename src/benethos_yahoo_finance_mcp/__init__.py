@@ -5,6 +5,8 @@ to MCP clients such as Claude Desktop over stdio or HTTP. Not affiliated with
 Yahoo.
 """
 
+from __future__ import annotations
+
 from importlib.metadata import PackageNotFoundError, version
 
 try:
