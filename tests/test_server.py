@@ -99,9 +99,9 @@ def test_root_logging_is_ours_not_the_sdks():
 
 
 def test_building_a_server_leaves_the_root_logger_alone():
-    """The SDK's constructor calls basicConfig with a RichHandler.
-
-    Nothing may be left of it, whatever order a program builds and logs in.
+    """Left at its default, the SDK's constructor calls basicConfig with a
+    RichHandler. A server built before the log is set up, or by a program
+    that logs nowhere, would get Rich's layout for every line after it.
     """
     code = (
         "import logging; "
