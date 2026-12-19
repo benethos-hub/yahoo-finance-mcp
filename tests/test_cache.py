@@ -47,11 +47,14 @@ def test_result_cache_miss(tmp_path):
         rc.close()
 
 
-def test_result_cache_expiry(tmp_path):
+def test_result_cache_expiry(tmp_path, monkeypatch):
     rc = cache.ResultCache(tmp_path / "c.sqlite")
+    now = time.time()
     try:
-        rc.set("k", "x", ttl=0.05)
-        time.sleep(0.07)
+        monkeypatch.setattr(cache.time, "time", lambda: now)
+        rc.set("k", "x", ttl=60)
+        assert rc.get("k") == (True, "x")
+        monkeypatch.setattr(cache.time, "time", lambda: now + 61)
         assert rc.get("k") == (False, None)
     finally:
         rc.close()
@@ -254,6 +257,8 @@ def test_a_foreign_lock_waits_the_timeout_and_gives_up(tmp_path):
         with pytest.raises(sqlite3.OperationalError, match="locked"):
             rc.set("k", {"ok": True}, ttl=60)
         waited = time.monotonic() - started
+        # Measured about 1.1 s (CONCEPT §8a). The upper bound leaves a slow
+        # runner room and still catches a wait without its timeout.
         assert cache.LOCK_TIMEOUT <= waited + 0.05 < 2
     finally:
         holder.rollback()
