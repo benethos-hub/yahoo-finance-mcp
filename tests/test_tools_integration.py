@@ -86,7 +86,8 @@ def test_tool_invokes_client_and_result_serializes(call_tool, monkeypatch, tool,
     # published for the tool.
     structured = {"result": payload} if tool == "search" else payload
     assert result.structured_content == structured, tool
-    # The text block is the same JSON compact, not the SDK's indented dump.
+    # The text block is one block of compact JSON, also for the list `search`
+    # returns, which the SDK would send as one block per item.
     (block,) = result.content
     assert block.type == "text", tool
     assert block.text == json.dumps(payload, separators=(",", ":")), tool

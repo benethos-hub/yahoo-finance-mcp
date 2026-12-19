@@ -114,13 +114,14 @@ Part of the [concept](../CONCEPT.md): section 4.
   ignored would turn the guard off for an exposed bind, a `*` in an
   allowed host or in the host of an http or https origin other than `:*`
   for any port, since the SDK knows no other wildcard and every request
-  would get 421, and a cache that is
-  on without a home directory to keep it in. The port is the other
-  exception: a value that
-  is no whole number from 1 to 65535, from the flag or the environment,
-  stops an HTTP start as a usage error, since a server that silently moved
-  to 8000 would listen on the wrong port while the image's healthcheck, which
-  reads `YF_MCP_PORT` too, failed for good. Under stdio it is only recorded.
+  would get 421, and a cache that is on without a home directory to keep
+  it in. Two more stop an HTTP start only, as a usage error. A port that is
+  no whole number from 1 to 65535, from the flag or the environment, since
+  a server that silently moved to 8000 would listen on the wrong port while
+  the image's healthcheck, which reads `YF_MCP_PORT` too, failed for good.
+  Under stdio it is only recorded. And a list of origins with no http or
+  https origin and no allowed hosts beside it, since no `Host` can be
+  derived from it and the guard would refuse every request.
 - **Entry points:** `python -m benethos_yahoo_finance_mcp` or the
   `benethos-yahoo-finance-mcp` console script.
 - **Python:** 3.11-3.15, all covered by the CI matrix, 3.11 from 3.11.5 on,

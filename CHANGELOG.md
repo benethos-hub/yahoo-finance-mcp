@@ -30,11 +30,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `initialize`, every result and error text otherwise, the JSON-RPC
   error codes and this server's own log lines. Under the 2026-07-28
   revision a refused prompt is now answered with HTTP 200 instead of 400,
-  its JSON-RPC error unchanged. The SDK drops the schema titles it generated itself,
-  so the server strips only the one left, `ScreenFilter` of `screen`.
+  its JSON-RPC error unchanged. The SDK drops the schema titles it
+  generated itself, and `ScreenFilter` of `screen`, the one model of the
+  server's own, leaves out its title itself, so the listing is the same.
 - With `mcp` 2.4.0 the `Host` and `Origin` guard of the HTTP transports
-  compares names without regard to case: an entry of `--allowed-hosts`
-  or `--allowed-origins` written in capitals now matches, and so does a
+  compares names without regard to case: a host written in capitals in
+  `--allowed-hosts` or `--allowed-origins` now matches (the scheme of an
+  origin stays lowercase), and so does a
   `Host` a client sends in capitals, where both got HTTP 421 or 403. An
   entry ending in `:*` stands for a port of digits only, so `localhost:80a`
   and `localhost:` are refused where they passed. A request with two

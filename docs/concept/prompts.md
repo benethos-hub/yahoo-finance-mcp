@@ -32,7 +32,10 @@ for it in every log record). That holds for a request the server refuses as
 well, an unknown prompt or a misnamed or undeclared argument: the SDK logged
 its error with the values of every argument, so the server answers it with
 a fixed `INVALID_PARAMS` error instead, which carries none of the input and
-reaches no log. The text tells the model to pass them to no tool.
+reaches no log. The text tells the model to pass them to no tool. The
+instruments themselves go to Yahoo like any symbol, into the cache when it
+is on, and into the log line of each call. Only the share counts and the
+other pasted columns stay in the text.
 `positions` takes any form a model can read, `SAP.DE:50`, `50x
 IE00B3RBWM25` or rows pasted from a bank export with columns of their own,
 decimal commas included. Whatever else such rows carry, an account number

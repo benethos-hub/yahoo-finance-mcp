@@ -256,7 +256,10 @@ It is the one prompt that takes personal data. The share counts go to the
 server as part of that argument, as does anything else pasted with them,
 which for a server you host over HTTP means that machine. The server only
 puts them into the prompt's text: no tool receives them, Yahoo never sees
-them, and no log line carries them. The forecast repeats the last twelve
+them, and no log line carries them. The instruments themselves go to Yahoo
+like any symbol, into the cache when it is on, and into the log line of
+each call. Only the share counts and the other pasted columns stay in the
+prompt's text. The forecast repeats the last twelve
 months without growth, so it is a plan, not a promise. For many European
 stocks Yahoo reports the ex-date but no pay date, and the calendar then
 estimates the pay date at 14 days later and
@@ -814,9 +817,10 @@ line is plain text.
 > works on its own as well, and either list is derived from the other when
 > only one is given. Only the port may be a wildcard, `localhost:*`. A host
 > such as `*` or `*.example.com`, or an origin such as `http://*`, stops the
-> start, since no client sends that name. The origin of a browser extension, `moz-extension://*`
-> for every Firefox extension, names no host and needs `--allowed-hosts`
-> beside it, or the server does not start. The image and both compose files
+> start, since no client sends that name. The origin of a browser
+> extension, `moz-extension://*` for every Firefox extension, names no
+> host. A list of such origins alone needs `--allowed-hosts` beside it, or
+> the server does not start. The image and both compose files
 > in `containers/` set the
 > list for you: `localhost:*,127.0.0.1:*,[::1]:*,benethos-yahoo-finance-mcp:*`.
 > Without it a web page whose domain an attacker points at 127.0.0.1 could call
