@@ -46,7 +46,8 @@ Part of the [concept](../CONCEPT.md): section 4.
     unguarded port, a token under stdio, an unusable setting, a start on
     `sse`, a yfinance constant that is missing, and an exception nobody
     planned for while asking Yahoo, the one WARNING with a traceback. INFO for
-    startup, the cache state, one line per tool call, an HTTP request that
+    startup (an IPv6 address in the start line and the unguarded port in
+    brackets, as a URL writes it), the cache state, one line per tool call, an HTTP request that
     was refused (status 400 and up) and a stop by Ctrl+C. DEBUG for every
     answered HTTP request and for a result the cache could not store as
     JSON.

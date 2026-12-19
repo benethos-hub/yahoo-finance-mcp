@@ -126,6 +126,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- The start line over HTTP and the warning about an unguarded port write
+  an IPv6 address in brackets, `http://[::1]:8000/mcp`, so the address can
+  be copied as a URL. They wrote `http://::1:8000/mcp` before.
 - An HTTP error status at Yahoo's search no longer reads as a search
   without a match. `search` answered an empty list, an ISIN read as an
   unknown symbol, `get_quotes` listed every ISIN as not found, and
