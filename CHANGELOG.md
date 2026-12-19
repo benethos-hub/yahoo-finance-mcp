@@ -124,6 +124,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   every ticker it read and every ISIN it resolved there, and created the
   folder with the umask's mode. A folder that exists already keeps its
   permissions.
+- A traceback another library writes to the log keeps its frames and the
+  class of each exception, but no longer their text. A malformed message
+  on the SSE transport made the SDK log one whose last line was pydantic's
+  error text, which quotes the body the caller sent.
 
 ## [0.16.0] - 2026-12-18
 

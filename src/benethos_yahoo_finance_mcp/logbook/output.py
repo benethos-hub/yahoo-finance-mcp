@@ -6,13 +6,15 @@ called once from ``cli.main``, and a program that imports the package and
 builds a server itself keeps whatever logging it set up.
 
 A line another library writes is reduced to printable characters on its way
-out, since it may quote what a caller sent.
+out, since it may quote what a caller sent, and its traceback keeps its frames
+but not the text of the exception.
 """
 
 from __future__ import annotations
 
 import logging
 import sys
+import traceback
 
 from . import access, formats
 from ._describe import PACKAGE, one_line
@@ -59,9 +61,12 @@ class _ForeignLines(logging.Filter):
     Such a line may quote what a caller sent, the SDK's SSE transport names a
     rejected ``session_id`` from the query string say, and a line break in it
     would forge a second line. This package's lines and uvicorn's request log
-    are shaped already and pass untouched. A traceback keeps its lines. A
-    line whose arguments do not fit its placeholders goes out as written,
-    since logging lets a filter's error through to the library that logged.
+    are shaped already and pass untouched. A traceback keeps its frames and
+    the class of each exception, but not its text: the SDK logs a malformed
+    message on its SSE transport with ``logger.exception``, and pydantic's
+    error text quotes the body the caller sent. A line whose arguments do
+    not fit its placeholders goes out as written, since logging lets a
+    filter's error through to the library that logged.
     """
 
     def filter(self, record: logging.LogRecord) -> bool:
@@ -74,7 +79,34 @@ class _ForeignLines(logging.Filter):
             text = str(record.msg)
         record.msg = one_line(text)
         record.args = ()
+        if record.exc_info and record.exc_info[1] is not None:
+            record.msg += "\n" + _frames_only(record.exc_info[1])
+            record.exc_info = None
+            record.exc_text = None
         return True
+
+
+def _frames_only(exc: BaseException) -> str:
+    """The traceback of ``exc`` and of what caused it, without their texts.
+
+    Each exception of the chain is named by its class after its frames, the
+    oldest first as Python prints them. A frame shows a line of the
+    library's source, never a value.
+    """
+    chain: list[BaseException] = []
+    current: BaseException | None = exc
+    while current is not None and all(current is not seen for seen in chain):
+        chain.append(current)
+        context = None if current.__suppress_context__ else current.__context__
+        current = current.__cause__ or context
+    lines: list[str] = []
+    for item in reversed(chain):
+        lines.append("Traceback (most recent call last):\n")
+        lines.extend(traceback.format_list(traceback.extract_tb(item.__traceback__)))
+        kind = type(item)
+        module = "" if kind.__module__ == "builtins" else f"{kind.__module__}."
+        lines.append(f"{module}{kind.__qualname__}\n")
+    return "".join(lines).rstrip("\n")
 
 
 def configure(level: str) -> None:

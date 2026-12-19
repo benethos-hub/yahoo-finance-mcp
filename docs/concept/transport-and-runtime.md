@@ -65,7 +65,10 @@ Part of the [concept](../CONCEPT.md): section 4.
     instead, and a prompt writes no line at all (§7a).
     A line another library wrote, which may quote what a caller sent, is
     reduced to printable characters on its way to stderr, so it cannot forge
-    a second line either.
+    a second line either. A traceback it carries keeps its frames and the
+    class of each exception, but not their text: the SDK logs a malformed
+    message on its SSE transport with its traceback, and pydantic's error
+    text quotes the body the caller sent.
   - **Other loggers.** The chosen level applies to this package and to
     uvicorn's request log only. The root logger stays at WARNING, so every
     other library, including one nobody thought of, says only what went
