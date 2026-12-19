@@ -18,9 +18,15 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   together with `mcp-types` 2.4.0 reaches every installation. When a
   tool refuses its arguments, the error no longer repeats the value it
   was given (`input_value`, `input_type`), where 2.3.0 quoted its start
-  and end and its type. The rest was compared with 2.3.0
-  over stdio, streamable HTTP in each protocol mode and SSE, and is the
-  same: the tool definitions byte for byte, the prompts, the answer to
+  and end and its type. Of a list with several entries it refuses, the
+  error names the first only, where 2.3.0 named each. An optional text
+  argument now arrives as it was sent: the text `null` for `start`,
+  `end`, `expiration` or `methodology` counted as left out under 2.3.0
+  and is refused now, with an error that says what the argument takes.
+  Under Windows a line the server writes over stdio ends with a line
+  feed alone, where 2.3.0 wrote a carriage return before it. The rest
+  was compared with 2.3.0 over stdio, streamable HTTP in each protocol
+  mode and SSE, and is the same: the tool definitions byte for byte, the prompts, the answer to
   `initialize`, every result and error text otherwise, the JSON-RPC
   error codes and this server's own log lines. Under the 2026-07-28
   revision a refused prompt is now answered with HTTP 200 instead of 400,

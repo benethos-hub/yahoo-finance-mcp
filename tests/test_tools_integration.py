@@ -253,6 +253,54 @@ def test_an_overlong_query_is_refused_and_named_not_quoted(
     assert "xxx" not in caplog.text
 
 
+@pytest.mark.parametrize(
+    ("tool", "argument"),
+    [
+        ("get_history", "start"),
+        ("get_shares", "start"),
+        ("get_shares", "end"),
+        ("get_options", "expiration"),
+        ("get_earnings", "methodology"),
+        ("get_estimates", "methodology"),
+    ],
+)
+def test_the_text_null_is_an_argument_and_not_a_missing_one(
+    call_tool, monkeypatch, tool, argument
+):
+    """Since mcp 2.4.0 an optional text argument arrives as it was sent.
+
+    2.3.0 read a text that is JSON as JSON, so ``"null"`` counted as left
+    out. The changelog says the server refuses it now, and this holds it:
+    a later SDK that reads it as nothing again turns this red.
+    """
+    captured: dict[str, object] = {}
+
+    def spy(*a, **k):
+        captured.update(k)
+        return {"ok": True}
+
+    monkeypatch.setattr(yahoo, tool, spy)
+    call_tool(tool, {"symbol": "AAPL", argument: "null"})
+    assert captured[argument] == "null"
+
+
+def test_of_several_refused_list_entries_the_first_is_named(call_tool, monkeypatch):
+    """Since mcp 2.4.0 the check of a list stops at its first refused entry."""
+
+    def never(*a, **k):  # pragma: no cover - must not be reached
+        raise AssertionError("Yahoo was asked")
+
+    monkeypatch.setattr(yahoo, "get_quotes", never)
+    too_long = "A" * (yahoo.SYMBOL_MAX + 1)
+    with pytest.raises(Exception) as excinfo:  # noqa: B017 - the type is the SDK's
+        call_tool("get_quotes", {"symbols": [too_long, too_long, "AAPL"]})
+
+    message = str(excinfo.value)
+    assert "symbols.0" in message, message
+    assert "symbols.1" not in message, message
+    assert too_long not in message, message
+
+
 @pytest.mark.parametrize("value", [True, [1, True]])
 def test_a_boolean_screen_value_is_refused_not_read_as_one(
     call_tool, monkeypatch, value
