@@ -38,6 +38,11 @@ class FakeTicker:
         return self._attrs.get("dividends")
 
     @property
+    def corporate_actions(self):
+        # Empty is the normal state of a real symbol: nothing announced.
+        return self._attrs.get("corporate_actions", pd.DataFrame())
+
+    @property
     def splits(self):
         return self._attrs.get("splits")
 

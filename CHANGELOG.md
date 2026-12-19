@@ -11,6 +11,14 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **README:** the section on the built-in prompts names the two finance
   skills that work with this server's tools, with a link to where they
   are installed from. The server itself serves no skills.
+- `get_calendar` lists under `announced` what Yahoo shows as announced
+  for about the coming month: a dividend by its ex-date, a split with its
+  ratio as new:old and a stock dividend with its percent. A dividend
+  stands without its amount, since Yahoo writes the quote currency of the
+  listing before the amount the company declared, "EUR 1.11" for the
+  Xetra listing of a US company that declared 1.11 dollars. A call now
+  asks Yahoo twice instead of once, and a symbol without a calendar but
+  with an announced action now answers with the list instead of an error.
 
 ### Changed
 

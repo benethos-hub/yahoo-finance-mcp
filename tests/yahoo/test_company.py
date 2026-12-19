@@ -306,6 +306,109 @@ def test_get_calendar_empty_raises(patch_ticker):
         yahoo.get_calendar("nope")
 
 
+def _actions(*rows):
+    """Yahoo's announced actions as yfinance 1.9.0 shapes them."""
+    frame = pd.DataFrame(
+        list(rows), columns=["Date", "Type", "Amount", "Ratio", "Description"]
+    )
+    return frame.set_index("Date")
+
+
+def test_get_calendar_lists_nothing_announced_as_an_empty_list(patch_ticker):
+    """The normal state of a stock: 87 of 119 symbols had no entry."""
+    patch_ticker(FakeTicker(calendar={"Earnings Average": 1.89}))
+    assert yahoo.get_calendar("AAPL")["announced"] == []
+
+
+def test_get_calendar_names_an_announced_dividend_without_its_amount(patch_ticker):
+    """Yahoo labels the declared amount with the listing's quote currency:
+    "EUR 1.11" for a US company that declared 1.11 dollars. So neither the
+    amount nor the sentence leaves the server."""
+    actions = _actions(
+        (
+            pd.Timestamp("2026-12-28"),
+            "DIVIDEND",
+            1.11,
+            None,
+            "XXX.DE announced a cash dividend of EUR 1.11 with an ex-date",
+        )
+    )
+    patch_ticker(
+        FakeTicker(calendar={"Earnings Average": 1.0}, corporate_actions=actions)
+    )
+    out = yahoo.get_calendar("XXX.DE")
+    assert out["announced"] == [{"date": "2026-12-28", "type": "DIVIDEND"}]
+    assert "1.11" not in str(out)
+
+
+def test_get_calendar_names_a_split_with_its_ratio_and_a_stock_dividend_with_its_size(
+    patch_ticker,
+):
+    actions = _actions(
+        (
+            pd.Timestamp("2027-01-06"),
+            "STOCK_DIVIDEND",
+            None,
+            None,
+            "XXX announced a 12.5% stock dividend with an ex-date of Jan. 6, 2027",
+        ),
+        (
+            pd.Timestamp("2026-12-30"),
+            "SPLIT",
+            None,
+            "0.7080000042915344:1",
+            "XXX announces a split",
+        ),
+        (
+            pd.Timestamp("2026-12-30"),
+            "SPLIT",
+            None,
+            "5:1",
+            "XXX announces 5 for 1 split",
+        ),
+    )
+    patch_ticker(
+        FakeTicker(calendar={"Earnings Average": 1.0}, corporate_actions=actions)
+    )
+    assert yahoo.get_calendar("XXX")["announced"] == [
+        {"date": "2026-12-30", "type": "SPLIT", "ratio": "0.708:1"},
+        {"date": "2026-12-30", "type": "SPLIT", "ratio": "5:1"},
+        {"date": "2027-01-06", "type": "STOCK_DIVIDEND", "percent": "12.5%"},
+    ]
+
+
+def test_get_calendar_answers_with_an_announced_action_alone(patch_ticker):
+    """Measured for Korean shares before a split: no calendar, one entry."""
+    actions = _actions(
+        (pd.Timestamp("2026-12-30"), "SPLIT", None, "1:5", "XXX announces")
+    )
+    patch_ticker(FakeTicker(calendar={}, corporate_actions=actions))
+    out = yahoo.get_calendar("XXX")
+    assert out["calendar"] == {}
+    assert out["announced"] == [{"date": "2026-12-30", "type": "SPLIT", "ratio": "1:5"}]
+
+
+def test_get_calendar_keeps_the_nearest_announced_actions(patch_ticker):
+    rows = [
+        (
+            pd.Timestamp("2027-01-01") + pd.Timedelta(days=n),
+            "DIVIDEND",
+            1.0,
+            None,
+            "text",
+        )
+        for n in range(30, 0, -1)
+    ]
+    patch_ticker(
+        FakeTicker(
+            calendar={"Earnings Average": 1.0}, corporate_actions=_actions(*rows)
+        )
+    )
+    announced = yahoo.get_calendar("XXX")["announced"]
+    assert [entry["date"] for entry in announced][:2] == ["2027-01-02", "2027-01-03"]
+    assert len(announced) == 10
+
+
 # --- get_shares -----------------------------------------------------------
 
 

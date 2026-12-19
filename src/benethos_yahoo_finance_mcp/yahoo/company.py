@@ -3,6 +3,7 @@ news and corporate calendar."""
 
 from __future__ import annotations
 
+import re
 from datetime import UTC, datetime
 from typing import Any
 
@@ -287,23 +288,86 @@ def _searched_article(item: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+# The most announced actions get_calendar lists, the nearest first. Two for one
+# symbol is the most Yahoo was seen to hold.
+_ANNOUNCED_ROWS = 10
+# Yahoo's sentence for a stock dividend, the one place its size survives in:
+# "announced a 10% stock dividend with an ex-date of ...".
+_STOCK_DIVIDEND_SIZE = re.compile(r"([0-9]+(?:\.[0-9]+)?%) stock dividend")
+
+
+def _ratio(value: Any) -> str | None:
+    """A split's ratio as new:old, without the float noise of an odd one.
+
+    Yahoo sends "5:1", and for an odd ratio "0.7080000042915344:1".
+    """
+    if not isinstance(value, str) or not value:
+        return None
+    parts = []
+    for part in value.split(":"):
+        try:
+            number = round(float(part), 4)
+        except ValueError:
+            return value
+        parts.append(str(int(number)) if number == int(number) else str(number))
+    return ":".join(parts)
+
+
+def _announced(frame: Any) -> list[dict[str, Any]]:
+    """What Yahoo shows as announced, one entry per action, the nearest first.
+
+    The amount of a dividend and Yahoo's sentence are left out on purpose.
+    The amount is the one the company declared, and the sentence writes the
+    listing's quote currency before it: "EUR 1.11" for the Xetra listing of a
+    US company that declared 1.11 dollars, "GBp 0.613" for 61.3 pence
+    (measured 2026-12-19, ten of ten such listings).
+    """
+    if frame is None or len(frame) == 0:
+        return []
+    entries: list[dict[str, Any]] = []
+    for day, row in frame.sort_index().head(_ANNOUNCED_ROWS).iterrows():
+        entry: dict[str, Any] = {
+            "date": to_jsonable(day.date()),
+            "type": to_jsonable(row.get("Type")),
+        }
+        ratio = _ratio(row.get("Ratio"))
+        if ratio is not None:
+            entry["ratio"] = ratio
+        size = _STOCK_DIVIDEND_SIZE.search(str(row.get("Description") or ""))
+        if size is not None:
+            entry["percent"] = size.group(1)
+        entries.append(entry)
+    return entries
+
+
 @cache.cached("calendar")
 def get_calendar(symbol: str) -> dict[str, Any]:
     """Return upcoming corporate-calendar events for ``symbol``.
 
     Includes the next earnings date(s) with analyst estimate ranges and the next
-    dividend / ex-dividend dates. Equity-only: an ETF, fund or crypto symbol
-    raises SymbolNotFoundError with ``tickers.EQUITY_ONLY_REASON``.
+    dividend / ex-dividend dates, and under ``announced`` the dividends, splits
+    and stock dividends Yahoo shows as announced, from the day before to
+    about a month ahead. That list is empty for most symbols on most days,
+    and costs a second request.
+
+    Equity-only: an ETF, fund or crypto symbol, which has neither, raises
+    SymbolNotFoundError with ``tickers.EQUITY_ONLY_REASON``. A symbol without
+    a calendar but with an announced action answers with the list alone.
     """
     ticker = tickers.get_ticker(symbol)
     with tickers.upstream(f"Failed to load calendar for {symbol!r}"):
         cal = ticker.calendar
+        announced = _announced(ticker.corporate_actions)
 
-    if not cal:
+    if not cal and not announced:
         tickers.reachable(ticker, f"Failed to load calendar for {symbol!r}")
         raise SymbolNotFoundError(symbol, reason=tickers.EQUITY_ONLY_REASON)
 
-    return {"symbol": tickers.normalize(symbol), "calendar": to_jsonable(cal)}
+    return {
+        "symbol": tickers.normalize(symbol),
+        "calendar": to_jsonable(cal or {}),
+        "announced": announced,
+    }
 
 
 # The most points get_shares returns, the same cap as a history's rows.

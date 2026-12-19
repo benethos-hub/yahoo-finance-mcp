@@ -280,7 +280,7 @@ annotation `readOnlyHint`. Every tool that asks Yahoo also carries
 honours them may run the tools without asking for confirmation each time.
 Each tool also has a short title, such as "Stock screener", that a client may
 show in place of its name.
-The 24 tool definitions come to 27,555 characters, about 6,889 tokens by a simple
+The 24 tool definitions come to 27,754 characters, about 6,938 tokens by a simple
 estimate, and a client loads them in every session.
 [Tool sizes](https://github.com/benethos-hub/yahoo-finance-mcp/blob/main/docs/TOOL-SIZES.md#what-a-tool-costs) lists them by tool.
 
@@ -302,7 +302,7 @@ estimate, and a client loads them in every session.
 | `get_holders` | Ownership breakdown (insider/institutional %, top institutional and mutual-fund holders). |
 | `get_insider_activity` | Insider transactions, 6-month purchases/sales summary, and current roster. |
 | `get_sec_filings` | Recent SEC filings (type, date, title, EDGAR/exhibit links). |
-| `get_calendar` | Upcoming earnings and dividend / ex-dividend dates with estimate ranges. |
+| `get_calendar` | Upcoming earnings and dividend / ex-dividend dates with estimate ranges, and the dividends, splits and stock dividends announced for about the coming month, a dividend without its amount. |
 | `get_shares` | Shares-outstanding history (date → shares), the last 18 months unless a start date is given. |
 | `get_fund_data` | Fund/ETF profile: overview, expense ratio, size and returns, asset-class & sector weightings, top holdings. |
 | `get_sector` | Browse a market sector by key: overview, top companies/ETFs/funds, industries. |

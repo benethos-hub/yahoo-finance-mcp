@@ -112,7 +112,7 @@ per-tool TTL and row-capped.
 | `get_holders` | `major_holders`, `institutional_holders`, `mutualfund_holders` | ownership breakdown |
 | `get_insider_activity` | `insider_transactions`, `insider_purchases`, `insider_roster_holders` | insider trading |
 | `get_sec_filings` | `sec_filings` | recent filings |
-| `get_calendar` | `calendar` | next earnings/ex-div dates |
+| `get_calendar` | `calendar`, `corporate_actions` | next earnings/ex-div dates, announced dividends, splits and stock dividends |
 | `get_shares` | `get_shares_full` | shares outstanding over time |
 | `get_fund_data` | `funds_data` (with `fund_operations`), `info` | holdings/sector weights, costs, size and returns — ETFs & funds. Yahoo gives `info`'s ytdReturn and netExpenseRatio in percent and the rest as fractions, the answer has fractions throughout. US funds carry every figure, European ETFs mostly the expense ratio and turnover only (probed 2026-11-03: SPY, QQQ, FFOJX full, EUNL.DE, CSPX.L, XDWD.DE costs only, VWCE.DE size without costs) |
 | `get_financials` with `freq=ttm` | `ttm_income_stmt`, `ttm_cashflow` | income/cashflow only, there is no `ttm_balance_sheet` upstream |
@@ -121,7 +121,14 @@ Not exposed: `sustainability` and `capital_gains` (empty upstream), `isin`
 and `history_metadata` (minor, `get_company_info` reports the resolved
 symbol instead), and `recommendations_summary`, which is identical to
 `recommendations`, already returned by `get_recommendations` as
-`recommendation_trend`.
+`recommendation_trend`. Two more were measured on 2026-12-19 and left out:
+
+- `top_analysts`: rows for US listings and ADRs only, and every firm and
+  nearly every rating in it already stands in `upgrades_downgrades`.
+- The amount of a dividend in `corporate_actions`: Yahoo writes the quote
+  currency of the listing before the amount the company declared, measured
+  in ten of ten second and pence listings. `get_calendar` names the
+  dividend without it.
 
 ### Module-level (no per-symbol `Ticker`)
 
