@@ -25,10 +25,9 @@ from pathlib import Path
 
 import pytest
 
-import benethos_yahoo_finance_mcp
 from benethos_yahoo_finance_mcp import tools, yahoo
 
-PACKAGE = Path(benethos_yahoo_finance_mcp.__file__).resolve().parent
+PACKAGE = Path(tools.__file__).resolve().parent.parent
 ROOT = "__init__"
 
 # unit -> the units it imports, exactly. Order is bottom to top. A new edge
@@ -58,37 +57,45 @@ def _unit(parts: tuple[str, ...]) -> str:
     return parts[0].removesuffix(".py") if parts else ROOT
 
 
-def _sources() -> list[Path]:
-    return sorted(PACKAGE.rglob("*.py"))
+def _sources(root: Path = PACKAGE) -> list[Path]:
+    """Every module of the package at ``root``, the real one by default. The
+    checks take a root so each can be shown a small package that breaks it."""
+    return sorted(root.rglob("*.py"))
 
 
-def _module_parts(path: Path) -> tuple[str, ...]:
+def _module_parts(path: Path, root: Path = PACKAGE) -> tuple[str, ...]:
     """``('tools', 'options')`` for tools/options.py, ``('tools',)`` for its init."""
-    parts = path.relative_to(PACKAGE).with_suffix("").parts
+    parts = path.relative_to(root).with_suffix("").parts
     return parts[:-1] if parts[-1] == "__init__" else parts
 
 
-def _imports(path: Path) -> Iterator[tuple[tuple[str, ...], list[str], int]]:
+def _imports(
+    path: Path, root: Path = PACKAGE
+) -> Iterator[tuple[tuple[str, ...], list[str], int]]:
     """Every in-package import as ``(module path, names, line)``.
 
     The module path is relative to the package root: ``from ..yahoo import
     tickers`` in tools/options.py gives ``(('yahoo',), ['tickers'], line)``.
+    The package imported whole, ``import <package>``, and an import by name
+    at run time are not imports of a part, see
+    test_the_package_is_imported_by_its_parts.
     """
-    here = _module_parts(path)
+    here = _module_parts(path, root)
     package = here if path.name == "__init__.py" else here[:-1]
     for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
         if isinstance(node, ast.ImportFrom) and node.level:
             base = package[: len(package) - (node.level - 1)]
             target = base + tuple(node.module.split(".") if node.module else ())
             yield target, [a.name for a in node.names], node.lineno
-        elif isinstance(node, ast.ImportFrom) and (node.module or "").startswith(
-            "benethos_yahoo_finance_mcp"
+        elif (
+            isinstance(node, ast.ImportFrom)
+            and (node.module or "").split(".")[0] == root.name
         ):
             target = tuple(node.module.split(".")[1:])  # type: ignore[union-attr]
             yield target, [a.name for a in node.names], node.lineno
         elif isinstance(node, ast.Import):
             for alias in node.names:
-                if alias.name.startswith("benethos_yahoo_finance_mcp."):
+                if alias.name.startswith(root.name + "."):
                     yield tuple(alias.name.split(".")[1:]), [], node.lineno
 
 
@@ -215,14 +222,123 @@ def test_only_the_command_line_entry_imports_cli():
     assert importers <= {"__main__"}
 
 
+_ENVIRONMENT = {"environ", "getenv"}
+
+
+def _environment_readers(root: Path = PACKAGE) -> set[str]:
+    """The modules that read ``os.environ`` or ``os.getenv``, in either form:
+    through ``os.`` or taken with ``from os import``."""
+    readers = set()
+    for path in _sources(root):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            through_os = (
+                isinstance(node, ast.Attribute)
+                and node.attr in _ENVIRONMENT
+                and isinstance(node.value, ast.Name)
+                and node.value.id == "os"
+            )
+            taken = (
+                isinstance(node, ast.ImportFrom)
+                and node.module == "os"
+                and any(a.name in _ENVIRONMENT for a in node.names)
+            )
+            if through_os or taken:
+                readers.add(path.relative_to(root).as_posix())
+    return readers
+
+
 def test_only_settings_reads_the_environment():
     """And logbook/formats, for NO_COLOR, a terminal convention."""
-    readers = {
-        path.relative_to(PACKAGE).as_posix()
-        for path in _sources()
-        if re.search(r"\b(os\.environ|getenv)\b", path.read_text(encoding="utf-8"))
-    }
-    assert readers == {"settings.py", "logbook/formats.py"}
+    assert _environment_readers() == {"settings.py", "logbook/formats.py"}
+
+
+_BY_NAME = {"import_module", "__import__"}
+
+
+def _whole_package_imports(root: Path = PACKAGE) -> list[str]:
+    """Where a module takes the package as a whole, or a module by its name.
+
+    ``import <package> as p`` and then ``p.cli``, ``importlib.import_module``
+    and ``__import__`` all pass the import reader above, which sees the parts
+    an import names, so an edge made that way would stand in no table. The
+    two functions count wherever they are named, called or not, since a name
+    taken first can be called later under another.
+    """
+    found = []
+    for path in _sources(root):
+        where = path.relative_to(root).as_posix()
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if isinstance(node, ast.Import) and any(
+                a.name == root.name for a in node.names
+            ):
+                found.append(f"{where}:{node.lineno} imports the package whole")
+            elif (isinstance(node, ast.Name) and node.id in _BY_NAME) or (
+                isinstance(node, ast.Attribute) and node.attr in _BY_NAME
+            ):
+                found.append(f"{where}:{node.lineno} imports a module by name")
+    return found
+
+
+def test_the_package_is_imported_by_its_parts():
+    assert _whole_package_imports() == []
+
+
+def _tree(tmp_path: Path, module: str, text: str) -> Path:
+    """A package ``pkg`` with a yahoo package of two modules, and ``text`` as
+    the module ``module``."""
+    root = tmp_path / "pkg"
+    files = {"__init__.py": "", "cli.py": "", "yahoo/__init__.py": ""}
+    files |= {"yahoo/tickers.py": "", "yahoo/company.py": ""}
+    files[module] = text
+    for name, body in files.items():
+        (root / name).parent.mkdir(parents=True, exist_ok=True)
+        (root / name).write_text(body, encoding="utf-8")
+    return root
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "import pkg as _pkg\n_pkg.cli\n",
+        "import importlib\nimportlib.import_module('pkg.cli')\n",
+        "import importlib\nload = importlib.import_module\nload('pkg.cli')\n",
+        "from importlib import import_module\nimport_module('pkg.cli')\n",
+        "__import__('pkg.cli')\n",
+    ],
+    ids=["import as", "import_module", "under another name", "from", "__import__"],
+)
+def test_the_check_sees_the_package_taken_whole(tmp_path, text):
+    root = _tree(tmp_path, "yahoo/company.py", text)
+    assert _whole_package_imports(root)
+    root = _tree(tmp_path, "yahoo/company.py", "from . import tickers\n")
+    assert _whole_package_imports(root) == []
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["from .. import yahoo\n", "from pkg import yahoo\n", "from . import get\n"],
+    ids=["relative", "absolute", "a name of the init"],
+)
+def test_the_check_sees_a_package_taken_from_inside(tmp_path, text):
+    shared = {"yahoo": ("tickers",)}
+    root = _tree(tmp_path, "yahoo/company.py", text)
+    assert _wrong_inside(root, shared) == ["yahoo/company.py:1 imports __init__"]
+    root = _tree(tmp_path, "yahoo/company.py", "from . import tickers\n")
+    assert _wrong_inside(root, shared) == []
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "from os import environ\n",
+        "from os import getenv\n",
+        "import os\nos.environ['X']\n",
+        "import os\nos.getenv('X')\n",
+    ],
+)
+def test_the_check_sees_the_environment_read(tmp_path, text):
+    assert _environment_readers(_tree(tmp_path, "cli.py", text)) == {"cli.py"}
+    assert _environment_readers(_tree(tmp_path, "cli.py", "import os\n")) == set()
 
 
 # Each library this package builds on, and the units that import it. A second
@@ -287,22 +403,37 @@ def _packages() -> list[str]:
     return sorted(p.parent.name for p in PACKAGE.glob("*/__init__.py"))
 
 
-def _modules(package: str) -> set[str]:
-    return {p.stem for p in (PACKAGE / package).glob("*.py")} - {"__init__"}
+def _modules(package: str, root: Path = PACKAGE) -> set[str]:
+    return {p.stem for p in (root / package).glob("*.py")} - {"__init__"}
 
 
-def _inside() -> Iterator[tuple[str, str, str, int]]:
-    """``(package, module, module of the same package it imports, line)``."""
-    for path in _sources():
-        here = _module_parts(path)
+def _inside(root: Path = PACKAGE) -> Iterator[tuple[str, str, str, int]]:
+    """``(package, module, module of the same package it imports, line)``.
+
+    The package's own ``__init__`` counts as a module it imports, named
+    ``__init__``, whether it comes as ``from .. import yahoo`` or as a name
+    of ``from . import``. It holds every subject, so no module may take it.
+    """
+    for path in _sources(root):
+        here = _module_parts(path, root)
         if path.name == "__init__.py" or len(here) != 2:
             continue
         package, module = here
-        for target, names, line in _imports(path):
-            if not target or target[0] != package:
+        modules = _modules(package, root)
+        for target, names, line in _imports(path, root):
+            if not target:
+                if package in names:
+                    yield package, module, ROOT, line
                 continue
-            taken = {target[1]} if len(target) > 1 else set(names)
-            for other in taken & _modules(package):
+            if target[0] != package:
+                continue
+            if len(target) > 1:
+                taken = {target[1]}
+            else:
+                taken = set(names)
+                if taken - modules:
+                    yield package, module, ROOT, line
+            for other in taken & modules:
                 yield package, module, other, line
 
 
@@ -310,13 +441,20 @@ def test_every_package_has_a_line_for_its_shared_modules():
     assert set(SHARED) == set(_packages())
 
 
-def test_inside_a_package_only_its_shared_modules_are_imported():
+def _wrong_inside(
+    root: Path = PACKAGE, shared_by: dict[str, tuple[str, ...]] = SHARED
+) -> list[str]:
     wrong = []
-    for package, module, other, line in _inside():
-        shared = SHARED[package]
+    for package, module, other, line in _inside(root):
+        shared = shared_by[package]
         before = shared[: shared.index(module)] if module in shared else shared
         if other not in before:
             wrong.append(f"{package}/{module}.py:{line} imports {other}")
+    return wrong
+
+
+def test_inside_a_package_only_its_shared_modules_are_imported():
+    wrong = _wrong_inside()
     assert not wrong, wrong
 
 
