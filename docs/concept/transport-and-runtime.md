@@ -141,7 +141,8 @@ Part of the [concept](../CONCEPT.md): section 4.
   are read once, by `settings.load_settings`. The transport and the log
   level are read from the environment trimmed and in any case, the flags
   take them only as `--help` lists them. A value that cannot be used
-  falls back to its default with a warning in the log, and so does a
+  falls back to its default with a warning in the log, `YF_MCP_CACHE`
+  included, whose default is off, and so does a
   `YF_MCP_CACHE_TTL_<NAME>` whose name is no cached kind of data, which is
   then not used at all. A flag value that cannot be used is a usage error.
   Some values stop every start, stdio included: a transport that is none of

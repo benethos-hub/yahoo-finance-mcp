@@ -31,6 +31,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- `YF_MCP_CACHE` turns the cache on for `1`, `true`, `yes` and `on` only,
+  in any case. It was on for every value but `0`, `false`, `no`, `off` and
+  an empty one, so a word that means off, `disabled` say, or a typo wrote
+  the cache file its operator meant to forbid. Any other word now keeps the
+  cache off, and the log says `Ignoring invalid YF_MCP_CACHE`. This reaches
+  whoever set another word: the cache is off after the update, and the log
+  names the value.
 - The prompts `event_calendar` and `asset_analysis` read the new
   `announced` of `get_calendar`. `event_calendar` lists an announced split
   with its ratio and a stock dividend with its percent as events of their

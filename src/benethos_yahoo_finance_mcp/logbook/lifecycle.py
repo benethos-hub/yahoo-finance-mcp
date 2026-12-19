@@ -13,8 +13,8 @@ def setting_ignored(variable: str, value: str) -> None:
     """An environment value that could not be used, replaced by its default.
 
     A TTL variable of no cached kind is not used at all. The value is quoted:
-    these are ports under stdio, levels, sizes and TTLs, and the token is
-    never among them, since any value is a valid token.
+    these are ports under stdio, the cache switch, levels, sizes and TTLs,
+    and the token is never among them, since any value is a valid token.
     """
     _log.warning("Ignoring invalid %s: %r", variable, value)
 

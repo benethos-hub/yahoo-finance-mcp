@@ -763,13 +763,14 @@ setting and has none. Precedence is
 | `--allowed-hosts` | `YF_MCP_ALLOWED_HOSTS` | see below, or derived from origins | Comma-separated `Host` header allow-list for the DNS-rebinding guard. |
 | `--allowed-origins` | `YF_MCP_ALLOWED_ORIGINS` | derived from hosts | Comma-separated `Origin` header allow-list. |
 | `--log-level` | `YF_MCP_LOG_LEVEL` | `INFO` | `DEBUG`/`INFO`/`WARNING`/`ERROR`/`CRITICAL`. |
-| `--cache` / `--no-cache` | `YF_MCP_CACHE` | off | Enable/disable the persistent result cache. |
+| `--cache` / `--no-cache` | `YF_MCP_CACHE` | off | Enable/disable the persistent result cache. The variable takes `1`, `true`, `yes`, `on` or `0`, `false`, `no`, `off`. |
 | `--cache-dir` | `YF_MCP_CACHE_DIR` | OS cache dir | Directory for the cache file. |
 | `--cache-max-entries <N>` | `YF_MCP_CACHE_MAX_ENTRIES` | `10000` | Most entries the cache keeps, the oldest go first. |
 | `--cache-ttl <NAME>=<SECONDS>` | `YF_MCP_CACHE_TTL_<NAME>` | per-tool defaults | Override one tool's TTL. |
 
-An environment value that cannot be used for the log level, the cache size
-or a TTL falls back to its default, and the log says so in a `WARNING`, as
+An environment value that cannot be used for the cache switch, the log
+level, the cache size or a TTL falls back to its default, the cache switch
+to off, and the log says so in a `WARNING`, as
 it does for a `YF_MCP_CACHE_TTL_<NAME>` whose name is no cache name. The
 same value given as a flag stops the start.
 

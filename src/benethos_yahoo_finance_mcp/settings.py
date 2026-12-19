@@ -78,6 +78,7 @@ CACHE_MAX_ENTRIES = 10_000
 _T = TypeVar("_T")
 
 _FALSY = {"0", "false", "no", "off", ""}
+_TRUTHY = {"1", "true", "yes", "on"}
 
 
 # How an origin starts whose authority is the Host a browser sends. Any other
@@ -183,7 +184,7 @@ def load_settings(
 
     cache_enabled = given("cache")
     if cache_enabled is None:
-        cache_enabled = from_env("YF_MCP_CACHE", _truthy, False)
+        cache_enabled = from_env("YF_MCP_CACHE", _switch, False)
     cache_dir_raw = given("cache_dir") or env.get("YF_MCP_CACHE_DIR")
     cache_dir: Path | None = Path(cache_dir_raw) if cache_dir_raw else None
     if cache_enabled and cache_dir is None:
@@ -342,8 +343,19 @@ def _seconds(raw: str) -> float:
     return value
 
 
-def _truthy(raw: str) -> bool:
-    return raw.strip().lower() not in _FALSY
+def _switch(raw: str) -> bool:
+    """On or off, in the few words either takes, in any case.
+
+    Any other word is unusable and not a yes: ``disabled`` or a misspelt
+    ``flase`` turned the cache on, which wrote the file its operator meant
+    to forbid.
+    """
+    word = raw.strip().lower()
+    if word in _TRUTHY:
+        return True
+    if word in _FALSY:
+        return False
+    raise ValueError(raw)
 
 
 def split_csv(value: str | None) -> tuple[str, ...]:
