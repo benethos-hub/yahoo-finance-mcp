@@ -1,13 +1,9 @@
-"""Guard the README links that PyPI cannot resolve.
+"""What the README holds: its contents list, its tool table, its ports.
 
-The README is shipped verbatim as the package description. PyPI renders that
-text on its own, without the repository around it, so a relative target like
-``[LICENSE](LICENSE)`` becomes ``pypi.org/project/<name>/LICENSE`` and leads
-nowhere. It looks fine on GitHub, which is why this went unnoticed until 0.4.0
-was published, and it cannot be repaired afterwards — PyPI only re-renders the
-description when a new distribution is uploaded.
-
-Fragment links are fine: PyPI rewrites them to ``#user-content-<anchor>``.
+Its links, that each one leads somewhere and none is relative, since PyPI
+renders the README without the repository around it, are checked with
+every other document's in test_docs.py. The reader of links and headings
+both use is in repo_helpers.py, and its self-tests stand here.
 """
 
 from __future__ import annotations
@@ -15,99 +11,34 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from repo_helpers import FENCE, anchor, targets
+
 README = Path(__file__).resolve().parent.parent / "README.md"
-
-# Only the ``](target)`` tail is matched, never the label before it. A badge is
-# a link wrapped around an image, ``[![alt](img)](target)``, and any pattern
-# that tries to balance the brackets misses the outer target of exactly that
-# construct — which is how one of the three broken links here stayed hidden.
-_LINK = re.compile(r"\]\(([^)\s]+)\)")
-
-# An HTML image, like the icon in the title, carries its target in ``src``.
-_SRC = re.compile(r"""<img\b[^>]*?\bsrc=["']([^"']+)["']""")
-
-# Fenced code blocks hold example commands and URLs that are not page links.
-_FENCE = re.compile(r"^```.*?^```", re.MULTILINE | re.DOTALL)
-
-
-def _link_targets(markdown: str) -> list[str]:
-    text = _FENCE.sub("", markdown)
-    return _LINK.findall(text) + _SRC.findall(text)
-
-
-def test_readme_has_no_relative_links() -> None:
-    """Every link target must survive being rendered outside the repository."""
-    offenders = [
-        target
-        for target in _link_targets(README.read_text(encoding="utf-8"))
-        if not target.startswith(("http://", "https://", "#", "mailto:"))
-    ]
-    assert not offenders, (
-        "Relative link targets break on PyPI, which renders the README without "
-        f"the repository around it. Use an absolute URL for: {offenders}"
-    )
 
 
 def test_link_check_would_catch_a_relative_target() -> None:
     """The guard is worth having only if it actually fires."""
     sample = "See [LICENSE](LICENSE) and [docs](https://example.com).\n"
-    assert _link_targets(sample) == ["LICENSE", "https://example.com"]
+    assert targets(sample) == ["LICENSE", "https://example.com"]
 
 
 def test_link_check_sees_through_a_badge() -> None:
     """A badge nests an image inside a link, and the outer target is the one
     that has to be checked."""
     sample = "[![License](https://img.shields.io/badge/x)](LICENSE)\n"
-    assert _link_targets(sample) == ["https://img.shields.io/badge/x", "LICENSE"]
+    assert targets(sample) == ["https://img.shields.io/badge/x", "LICENSE"]
 
 
 def test_link_check_sees_an_html_image() -> None:
     """An ``<img>`` tag is no Markdown link, and its source breaks the same way."""
     sample = '# <img src="assets/icon.svg" alt="" width="40"> Title\n'
-    assert _link_targets(sample) == ["assets/icon.svg"]
+    assert targets(sample) == ["assets/icon.svg"]
 
 
 def test_link_check_ignores_code_blocks() -> None:
     """A path inside a fenced block is an example, not a link."""
     sample = "Text [ok](https://example.com)\n\n```\ncp [a](b) elsewhere\n```\n"
-    assert _link_targets(sample) == ["https://example.com"]
-
-
-# The table of contents and the cross-references jump to headings by their
-# anchor, which GitHub derives from the heading text. Rename a heading and the
-# link still renders, it just lands nowhere, on GitHub and on PyPI alike.
-_HEADING = re.compile(r"^#{1,6} (.+)$", re.MULTILINE)
-
-
-def _anchor(heading: str) -> str:
-    """GitHub's anchor for a heading: lower case, punctuation dropped, spaces
-    to hyphens. HTML in the heading, like the icon in the title, is not text."""
-    text = re.sub(r"<[^>]+>", "", heading).strip().lower()
-    return re.sub(r"[^\w\- ]", "", text).replace(" ", "-")
-
-
-def _anchors(markdown: str) -> set[str]:
-    anchors: set[str] = set()
-    for heading in _HEADING.findall(_FENCE.sub("", markdown)):
-        anchor = _anchor(heading)
-        # A repeated heading gets -1, -2 and so on.
-        suffix, unique = 0, anchor
-        while unique in anchors:
-            suffix += 1
-            unique = f"{anchor}-{suffix}"
-        anchors.add(unique)
-    return anchors
-
-
-def test_every_fragment_link_lands_on_a_heading() -> None:
-    text = README.read_text(encoding="utf-8")
-    fragments = {t[1:] for t in _link_targets(text) if t.startswith("#")}
-    assert fragments, "the README has no fragment links, so this checked nothing"
-    missing = sorted(fragments - _anchors(text))
-    assert not missing, (
-        f"links to {missing} land on no heading. A heading was renamed or the "
-        "link was mistyped."
-    )
+    assert targets(sample) == ["https://example.com"]
 
 
 # The contents list follows one rule: a line per section, its subsections
@@ -120,8 +51,8 @@ _ENTRY = re.compile(r"^( *)- \[[^\]]+\]\(#([^)]+)\)$", re.MULTILINE)
 def _sections(markdown: str) -> list[tuple[int, str]]:
     """Every section and subsection as (depth, anchor), in order."""
     return [
-        (len(hashes) - 2, _anchor(text))
-        for hashes, text in _SECTION.findall(_FENCE.sub("", markdown))
+        (len(hashes) - 2, anchor(text))
+        for hashes, text in _SECTION.findall(FENCE.sub("", markdown))
     ]
 
 
@@ -149,16 +80,6 @@ def test_contents_check_would_catch_a_missing_subsection() -> None:
     )
     assert _sections(sample) == [(0, "a"), (1, "b")]
     assert _contents(sample) == [(0, "a")]
-
-
-def test_anchor_follows_githubs_rules() -> None:
-    assert _anchor("Quick start: Claude Desktop extension") == (
-        "quick-start-claude-desktop-extension"
-    )
-    assert _anchor("Manual (uv or venv)") == "manual-uv-or-venv"
-    assert _anchor("Claude Desktop with uv (manual config)") == (
-        "claude-desktop-with-uv-manual-config"
-    )
 
 
 # Adding a tool and forgetting its README row is the realistic version of this
