@@ -125,7 +125,7 @@ def test_a_path_without_a_leading_slash_is_a_usage_error(
     with pytest.raises(SystemExit) as info:
         _settings(["--transport", "streamable-http", *argv])
     assert info.value.code == 2
-    assert "--path must start with '/'" in capsys.readouterr().err
+    assert "--path or YF_MCP_PATH must start with '/'" in capsys.readouterr().err
 
 
 def test_rejects_unknown_transport():
@@ -183,11 +183,12 @@ def test_http_rejects_a_port_out_of_range(monkeypatch, capsys, port):
     assert "app" not in called
 
 
-def test_http_rejects_an_env_port_out_of_range(monkeypatch):
+def test_http_rejects_an_env_port_out_of_range(monkeypatch, capsys):
     _capture_http(monkeypatch)
     monkeypatch.setenv("YF_MCP_PORT", "99999")
     with pytest.raises(SystemExit):
         cli.main(["--transport", "streamable-http"])
+    assert "YF_MCP_PORT" in capsys.readouterr().err
 
 
 def test_http_stops_on_an_env_port_that_is_no_number(monkeypatch, capsys):

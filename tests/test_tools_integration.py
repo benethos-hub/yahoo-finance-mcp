@@ -16,7 +16,7 @@ import json
 import pytest
 
 from benethos_yahoo_finance_mcp import yahoo
-from benethos_yahoo_finance_mcp.errors import SymbolNotFoundError
+from benethos_yahoo_finance_mcp.errors import SymbolNotFoundError, ToolError
 
 # Minimal valid arguments to invoke each tool (one per registered tool). Optional
 # parameters are omitted; required ones use a representative value.
@@ -282,6 +282,28 @@ def test_the_text_null_is_an_argument_and_not_a_missing_one(
     monkeypatch.setattr(yahoo, tool, spy)
     call_tool(tool, {"symbol": "AAPL", argument: "null"})
     assert captured[argument] == "null"
+
+
+def test_an_argument_the_tool_does_not_have_is_refused(call_tool, monkeypatch, caplog):
+    """The SDK dropped it without a word, and get_history answered the
+    default period as if it had been asked for it."""
+    calls: list[dict[str, object]] = []
+
+    def spy(*a, **k):
+        calls.append(k)
+        return {"ok": True}
+
+    monkeypatch.setattr(yahoo, "get_history", spy)
+    with pytest.raises(ToolError) as excinfo:
+        call_tool("get_history", {"symbol": "AAPL", "limit": 5})
+
+    message = str(excinfo.value)
+    assert "'limit'" in message and "period" in message, message
+    assert calls == []
+    assert "get_history refused arguments: unknown argument" in caplog.text
+    assert "limit" not in caplog.text
+    call_tool("get_history", {"symbol": "AAPL", "period": "1y"})
+    assert calls[0]["period"] == "1y"
 
 
 def test_of_several_refused_list_entries_the_first_is_named(call_tool, monkeypatch):

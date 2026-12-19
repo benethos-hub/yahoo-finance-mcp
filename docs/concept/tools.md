@@ -74,6 +74,12 @@ every argument model and field, since a client shows the tool's own title
 and the model reads descriptions. The SDK leaves out the titles it
 generates, and the one model of this server's own, `ScreenFilter`, drops
 its title itself. `tests/test_server.py` holds that none is left.
+An argument the tool does not have, `limit` for `get_history` say, is
+refused before the tool runs, with a message that names the arguments it
+has. The SDK would drop it without a word, and the tool would answer its
+default as if asked for it. The schemas stay as they are, without
+`additionalProperties`, and the log line says "unknown argument" in place
+of the name, which is the caller's text.
 The description is the docstring without its indentation and its last line
 end, the same text on every Python version. The SDK would take the
 docstring as it stands, which keeps the indentation before Python 3.13.

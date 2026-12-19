@@ -160,7 +160,7 @@ def load_settings(
     )
     port = given("port")
     if port is None:
-        port = from_env("YF_MCP_PORT", int, 8000)
+        port = from_env("YF_MCP_PORT", _port, 8000)
 
     cache_enabled = given("cache")
     if cache_enabled is None:
@@ -230,12 +230,31 @@ def load_settings(
                     "YF_MCP_PORT must be a whole number between 1 and 65535, "
                     f"got {raw!r}"
                 )
-    if settings.transport != "stdio" and not 1 <= settings.port <= 65535:
+    # An environment value out of range is recorded above with the rest.
+    if (
+        settings.transport != "stdio"
+        and given("port") is not None
+        and not 1 <= settings.port <= 65535
+    ):
         raise SettingsError(f"--port must be between 1 and 65535, got {settings.port}")
+    # The SDK takes a host as it is, with :* at the end for any port, and
+    # nothing else as a wildcard. "*" was a Host no client sends, so every
+    # request got 421. It stops every start, as a malformed origin does.
+    for allowed in settings.allowed_hosts:
+        if _wildcard_host(allowed):
+            raise SettingsError(
+                f"invalid allowed host {allowed!r} in --allowed-hosts or "
+                "YF_MCP_ALLOWED_HOSTS, a host takes no wildcard, list each "
+                "host. Only the port may be :*, localhost:* for instance. To "
+                "accept any Host, leave both lists empty, an exposed bind "
+                "such as 0.0.0.0 then has the guard off"
+            )
     # Starlette asserts on a route path without a leading slash, which ended
     # the server with an AssertionError after its start line.
     if settings.path is not None and not settings.path.startswith("/"):
-        raise SettingsError(f"--path must start with '/', got {settings.path!r}")
+        raise SettingsError(
+            f"--path or YF_MCP_PATH must start with '/', got {settings.path!r}"
+        )
     # The origin of a browser extension, moz-extension://* say, names no host
     # a client sends, so no Host list can be derived from it, and the guard
     # would refuse every request with 421.
@@ -267,6 +286,14 @@ def _choice(
         return str(value)
 
     return parse
+
+
+def _port(raw: str) -> int:
+    """A port to bind, a whole number from 1 to 65535."""
+    value = int(raw)
+    if not 1 <= value <= 65535:
+        raise ValueError(raw)
+    return value
 
 
 def _positive_int(raw: str) -> int:
@@ -331,7 +358,9 @@ def origins_from(value: str | None) -> tuple[str, ...]:
     query, a fragment, a user name), stops the start: ignoring the whole list
     would switch the guard off for an exposed bind, which is worse. It comes
     from ``--allowed-origins`` or ``YF_MCP_ALLOWED_ORIGINS``, and the message
-    names both.
+    names both. An http or https origin with a ``*`` in its host stops the
+    start too: the SDK takes only ``:*`` at the end for any port, so
+    ``http://*`` derived the host ``*`` and every request got 421.
     """
     origins = []
     for item in split_csv(value):
@@ -343,8 +372,19 @@ def origins_from(value: str | None) -> tuple[str, ...]:
                 "YF_MCP_ALLOWED_ORIGINS, expected scheme://host[:port] such as "
                 "http://localhost:8000"
             )
+        if origin.startswith(WEB_SCHEMES) and _wildcard_host(parts.netloc):
+            raise SettingsError(
+                f"invalid allowed origin {item!r} in --allowed-origins or "
+                "YF_MCP_ALLOWED_ORIGINS, an http or https origin takes no "
+                "wildcard host, list each origin. Only the port may be :*"
+            )
         origins.append(origin)
     return tuple(origins)
+
+
+def _wildcard_host(host: str) -> bool:
+    """Whether a ``*`` stands in ``host`` beyond a ``:*`` for any port."""
+    return "*" in host.removesuffix(":*")
 
 
 def token_from(environ: Mapping[str, str]) -> str | None:

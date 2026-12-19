@@ -44,7 +44,7 @@ LAYERS: dict[str, set[str]] = {
     "tools": {"errors", "logbook", "yahoo"},
     # Recipes in plain text, they import nothing of the package.
     "prompts": set(),
-    "server": {ROOT, "tools", "prompts", "logbook"},
+    "server": {ROOT, "errors", "tools", "prompts", "logbook"},
     # The server comes in as the SDK's type, never as this package's module.
     "transport": {ROOT, "settings", "logbook"},
     "cli": {ROOT, "settings", "logbook", "cache", "server", "transport"},

@@ -192,9 +192,19 @@ def test_a_port_out_of_range_under_http_is_a_settings_error():
     assert load_settings({"transport": "stdio", "port": 0}, {}).port == 0
 
 
+def test_an_environment_port_out_of_range_names_the_variable():
+    """It named --port, a flag nobody had set, and under stdio went unrecorded."""
+    env = {"YF_MCP_PORT": "70000"}
+    with pytest.raises(SettingsError, match="YF_MCP_PORT must be a whole number"):
+        load_settings({"transport": "streamable-http"}, env)
+    assert load_settings({}, env).ignored == (("YF_MCP_PORT", "70000"),)
+
+
 def test_a_path_without_a_leading_slash_is_a_settings_error():
-    with pytest.raises(SettingsError, match="--path must start with '/'"):
+    with pytest.raises(SettingsError, match="--path or YF_MCP_PATH must start"):
         load_settings({"path": "mcp"}, {})
+    with pytest.raises(SettingsError, match="--path or YF_MCP_PATH must start"):
+        load_settings({}, {"YF_MCP_PATH": "mcp"})
 
 
 class TestOrigins:
@@ -240,6 +250,30 @@ class TestOrigins:
         """The SDK compares Origin exactly, so no browser would ever match it."""
         with pytest.raises(SettingsError, match="scheme://host"):
             load_settings({}, {"YF_MCP_ALLOWED_ORIGINS": origin})
+
+    @pytest.mark.parametrize("transport", ["stdio", "streamable-http"])
+    @pytest.mark.parametrize(
+        ("variable", "value"),
+        [
+            ("YF_MCP_ALLOWED_ORIGINS", "http://*"),
+            ("YF_MCP_ALLOWED_ORIGINS", "https://*.example.com"),
+            ("YF_MCP_ALLOWED_HOSTS", "*"),
+            ("YF_MCP_ALLOWED_HOSTS", "*.example.com"),
+        ],
+    )
+    def test_a_wildcard_host_stops_the_start(self, variable, value, transport):
+        """The SDK takes only :* for any port, so the host * refused everyone."""
+        with pytest.raises(SettingsError, match="Only the port may be :\\*"):
+            load_settings({"transport": transport}, {variable: value})
+
+    def test_a_port_wildcard_and_an_extension_origin_still_load(self):
+        env = {
+            "YF_MCP_ALLOWED_ORIGINS": "http://localhost:*, moz-extension://*",
+            "YF_MCP_ALLOWED_HOSTS": "localhost:*",
+        }
+        loaded = load_settings({"transport": "streamable-http"}, env)
+        assert loaded.allowed_hosts == ("localhost:*",)
+        assert loaded.allowed_origins == ("http://localhost:*", "moz-extension://*")
 
 
 def test_unusable_environment_values_fall_back_and_are_recorded():

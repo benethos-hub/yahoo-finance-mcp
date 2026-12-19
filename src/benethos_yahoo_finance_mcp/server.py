@@ -16,7 +16,7 @@ from mcp.server.mcpserver.exceptions import ToolError as SDKToolError
 from mcp.types import INVALID_PARAMS
 from pydantic import ValidationError
 
-from . import __version__, logbook
+from . import __version__, errors, logbook
 from .prompts import register_prompts
 from .tools import register_tools
 
@@ -83,6 +83,25 @@ class _Server(MCPServer):
     async def call_tool(
         self, name: str, arguments: dict[str, Any], *args: Any, **kwargs: Any
     ) -> Any:
+        # The SDK drops an argument the tool does not have without a word, so
+        # get_history with "limit" answered the default period as if asked
+        # for it. The names come from tools/list, not from the SDK's
+        # internals. An unknown tool stays the SDK's to answer.
+        known = {
+            t.name: t.input_schema.get("properties", {})
+            for t in await self.list_tools()
+        }
+        properties = known.get(name)
+        if properties is not None:
+            unknown = sorted(set(arguments or {}) - set(properties))
+            if unknown:
+                # The key is the caller's text, so the line names none.
+                logbook.calls.arguments_refused(name, ["unknown argument"])
+                allowed = ", ".join(sorted(properties)) or "none"
+                raise errors.ToolError(
+                    f"{name} has no argument {unknown[0][:40]!r}. "
+                    f"Its arguments: {allowed}."
+                )
         try:
             return await super().call_tool(name, arguments, *args, **kwargs)
         except SDKToolError as exc:
