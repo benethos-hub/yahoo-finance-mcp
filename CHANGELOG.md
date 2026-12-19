@@ -6,6 +6,21 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- Lock refresh: `starlette` 1.11.1 (was 1.11.0), under `mcp`, which
+  serves both HTTP transports through it. A route no longer matches a
+  path that ends in an encoded line break, so a request to `/mcp%0A`
+  gets 404 where 1.11.0 answered it as `/mcp`, and `/sse%0A` 404 where
+  it got 405. Every request to the path itself answers as before. It
+  reaches the container image and the pinned Claude Desktop bundle. An
+  index installation resolves it on its own.
+- The container image is built on the `python:3.15-slim` index of
+  2026-12-19 (digest `5983850b`, was `b70a7fb3`), a rebuild under the
+  same tag for amd64, arm64, armv7, 386 and s390x. On amd64 it carries the
+  same Python 3.15.3, pip, OpenSSL 3.5.10 and the same 90 Debian packages
+  as before. It reaches the container image only.
+
 ## [0.16.0] - 2026-12-18
 
 ### Added
