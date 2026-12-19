@@ -397,3 +397,11 @@ def test_a_host_no_client_sends_stops_the_start(flags, says):
 @pytest.mark.parametrize("host", ["localhost:*", "[::1]:8000", "example.com"])
 def test_a_host_and_port_is_an_allowed_host(host):
     assert load_settings({"allowed_hosts": host}, {}).allowed_hosts == (host,)
+
+
+@pytest.mark.parametrize("origin", ["http://[::1", "http://[::1]x:8000"])
+def test_a_broken_ipv6_origin_is_a_settings_error(origin):
+    """urlsplit raised its own ValueError, which ended the start with a
+    traceback and exit 1."""
+    with pytest.raises(SettingsError, match="expected scheme://host"):
+        load_settings({"allowed_origins": origin}, {})

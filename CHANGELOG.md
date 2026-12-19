@@ -121,6 +121,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   They were taken as given, and since no client sends such a `Host`,
   every request got HTTP 421.
 
+- An allowed origin with an unbalanced bracket, `http://[::1` say, stops
+  the start with the message every malformed origin gets. It ended the
+  start with a traceback and exit 1. The message now says the scheme is
+  written in lower case, since `HTTP://localhost:8000` read as a form
+  that was wrong.
+
 ### Security
 
 - The result cache is readable by its owner only on Linux and macOS: the

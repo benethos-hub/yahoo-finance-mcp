@@ -431,3 +431,13 @@ def test_a_token_under_stdio_is_ignored_and_reported(monkeypatch, caplog):
         cli.main([])
     assert called["transport"] == "stdio"
     assert any(record.levelname == "WARNING" for record in caplog.records)
+
+
+def test_a_broken_ipv6_origin_from_the_environment_is_a_usage_error(
+    monkeypatch, capsys
+):
+    monkeypatch.setenv("YF_MCP_ALLOWED_ORIGINS", "http://[::1")
+    with pytest.raises(SystemExit) as caught:
+        cli.main([])
+    assert caught.value.code == 2
+    assert "YF_MCP_ALLOWED_ORIGINS" in capsys.readouterr().err

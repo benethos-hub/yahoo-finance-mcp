@@ -391,13 +391,18 @@ def origins_from(value: str | None) -> tuple[str, ...]:
     origins = []
     for item in split_csv(value):
         origin = item.rstrip("/")
-        parts = urlsplit(origin)
+        malformed = SettingsError(
+            f"invalid allowed origin {item!r} in --allowed-origins or "
+            "YF_MCP_ALLOWED_ORIGINS, expected scheme://host[:port] in lower "
+            "case such as http://localhost:8000"
+        )
+        try:
+            parts = urlsplit(origin)
+        except ValueError:
+            # An unbalanced bracket of an IPv6 address, http://[::1 say.
+            raise malformed from None
         if origin != f"{parts.scheme}://{parts.netloc}" or "@" in parts.netloc:
-            raise SettingsError(
-                f"invalid allowed origin {item!r} in --allowed-origins or "
-                "YF_MCP_ALLOWED_ORIGINS, expected scheme://host[:port] such as "
-                "http://localhost:8000"
-            )
+            raise malformed
         if origin.startswith(_WEB_SCHEMES) and not parts.hostname:
             raise SettingsError(
                 f"invalid allowed origin {item!r} in --allowed-origins or "
