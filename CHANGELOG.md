@@ -131,6 +131,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   brackets went to the resolver, which knows no such name there, and the
   server failed after its start lines. Windows bound it as it was.
 
+- `get_market` no longer answers an HTTP error status at Yahoo's market
+  summary, a refused crumb or a 503, with an index row whose every field
+  is null. yfinance reads that answer without its status, and Yahoo's
+  error body counted as one index, a success the result cache kept.
+
 ### Security
 
 - The result cache is readable by its owner only on Linux and macOS: the

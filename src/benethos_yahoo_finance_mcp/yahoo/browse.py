@@ -257,7 +257,10 @@ def get_market(key: str = "US") -> dict[str, Any]:
 
     indices: list[dict[str, Any]] = []
     for entry in summary.values():
-        if not isinstance(entry, dict):
+        # yfinance does not check the HTTP status of this answer, and Yahoo's
+        # error body stays in the summary as one entry without a symbol. Taken
+        # as an index it was a row of nulls, a success the cache kept.
+        if not isinstance(entry, dict) or not entry.get("symbol"):
             continue
         indices.append({f: to_jsonable(entry.get(f)) for f in _MARKET_INDEX_FIELDS})
 

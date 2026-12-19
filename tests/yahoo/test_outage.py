@@ -321,6 +321,18 @@ def test_an_error_status_is_no_unknown_symbol(yahoo_status, call, args, answer):
 
 
 @pytest.mark.parametrize(
+    "answer", [_refused_crumb, _unavailable], ids=["crumb refused", "unavailable"]
+)
+def test_an_error_status_is_no_market_summary(yahoo_status, answer):
+    """yfinance reads the market summary without its HTTP status, and Yahoo's
+    error body became an index row of nulls, a success the cache kept."""
+    yahoo_status(answer)
+    with pytest.raises(ToolError) as caught:
+        yahoo.get_market("US")
+    assert "unexpected" not in str(caught.value)
+
+
+@pytest.mark.parametrize(
     ("call", "args"),
     UNKNOWN_CALLS,
     ids=[c for c, _ in UNKNOWN_CALLS],
