@@ -17,6 +17,7 @@ import curl_cffi.requests.exceptions as curl_errors
 import pytest
 from yfinance import cache as yf_cache
 from yfinance import data as yf_data
+from yfinance.search import Search
 
 import smoke
 from benethos_yahoo_finance_mcp import cache, yahoo
@@ -253,7 +254,12 @@ def _unavailable(url):
 
 
 def _unknown_symbol(url):
-    """What Yahoo answers a symbol it does not know, measured 2026-12-18."""
+    """What Yahoo answers a symbol it does not know, measured 2026-12-18.
+
+    Its search answers a term without a match with an empty list of quotes.
+    """
+    if "/v1/finance/search" in url:
+        return _Status(url, 200, {"count": 0, "quotes": [], "news": []})
     if "/v7/finance/quote" in url:
         return _Status(url, 200, {"quoteResponse": {"result": [], "error": None}})
     if "timeseries" in url:
@@ -325,3 +331,59 @@ def test_unknown_symbols_in_a_batch_stay_not_found(yahoo_status):
     out = yahoo.get_quotes(["ZZZZNOTREAL", "ZZZZNOTREAL2"])
     assert out["count"] == 0
     assert out["not_found"] == ["ZZZZNOTREAL", "ZZZZNOTREAL2"]
+
+
+@pytest.fixture
+def real_search(monkeypatch):
+    """yfinance's own Search, which the package's conftest replaces."""
+    monkeypatch.setattr(tickers.yf, "Search", Search)
+
+
+# Every tool that reads Yahoo's search: search itself, an ISIN, which the
+# Ticker resolves through it, and the news, which fall back to it.
+SEARCH_CALLS = [
+    ("search", ("Apple",)),
+    ("get_quote", ("US0378331005",)),
+    ("get_quotes", (["US0378331005"],)),
+    ("get_news", ("AAPL",)),
+]
+
+
+@pytest.mark.parametrize(
+    "answer", [_refused_crumb, _unavailable], ids=["crumb refused", "unavailable"]
+)
+@pytest.mark.parametrize(
+    ("call", "args"), SEARCH_CALLS, ids=[c for c, _ in SEARCH_CALLS]
+)
+def test_an_error_status_at_the_search_is_no_empty_search(
+    yahoo_status, real_search, call, args, answer
+):
+    """yfinance reads the search without its status, and an error body read
+    as a search without a match: no results, an unknown ISIN, no news."""
+    yahoo_status(answer)
+    with pytest.raises(ToolError) as caught:
+        getattr(yahoo, call)(*args)
+    assert not isinstance(caught.value, SymbolNotFoundError)
+    assert "instead of results" in str(caught.value)
+    # Yahoo answered, with an error.
+    last = tickers.last_answer()
+    assert last is not None and last.reachable is True
+
+
+def test_an_empty_search_and_an_unknown_isin_stay_what_they_are(
+    yahoo_status, real_search
+):
+    searches: list[str] = []
+
+    def counted(url):
+        if "/v1/finance/search" in url:
+            searches.append(url)
+        return _unknown_symbol(url)
+
+    yahoo_status(counted)
+    with pytest.raises(SymbolNotFoundError):
+        yahoo.get_quote("US0000000002")
+    # The second look at the search is answered from yfinance's memory.
+    assert len(searches) == 1
+    assert yahoo.search("qzxvwqzxvw") == []
+    assert yahoo.get_news("ZZZZNOTREAL")["count"] == 0

@@ -61,6 +61,16 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   same Python 3.15.3, pip, OpenSSL 3.5.10 and the same 90 Debian packages
   as before. It reaches the container image only.
 
+### Fixed
+
+- An HTTP error status at Yahoo's search no longer reads as a search
+  without a match. `search` answered an empty list, an ISIN read as an
+  unknown symbol, `get_quotes` listed every ISIN as not found, and
+  `get_news` answered no news, where yfinance had read Yahoo's error body
+  as an empty search. Each now reports that the search answered with an
+  error, and `get_quotes` ends the call as on any other outage. A search
+  that finds nothing still answers an empty list.
+
 ### Security
 
 - The result cache is readable by its owner only on Linux and macOS: the

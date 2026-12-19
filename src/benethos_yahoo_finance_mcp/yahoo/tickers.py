@@ -15,7 +15,7 @@ import time
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager, suppress
 from datetime import date
-from typing import NamedTuple
+from typing import Any, NamedTuple
 
 import yfinance as yf
 from yfinance.exceptions import YFException, YFRateLimitError
@@ -51,11 +51,24 @@ try:
 except (ImportError, AttributeError):  # pragma: no cover - see above
     _HTTP_ERRORS = ()
 
+
 # What a request raises when Yahoo is down. A network error is one. The other
 # is Yahoo's own outage: its endpoints answer HTTP 200 with an HTML page
 # ("Will be right back"), and yfinance raises the JSONDecodeError of reading
-# it as data, or swallows it and answers with nothing.
-OUTAGE_ERRORS: tuple[type[Exception], ...] = (OSError, json.JSONDecodeError)
+# it as data, or swallows it and answers with nothing. The third is a search
+# that answered without results to read, see searched().
+class SearchFailed(Exception):
+    """Yahoo's search answered without results to read."""
+
+
+OUTAGE_ERRORS: tuple[type[Exception], ...] = (
+    OSError,
+    json.JSONDecodeError,
+    SearchFailed,
+)
+
+# What wrap_upstream and searched() say of the page Yahoo serves while it is down.
+_PAGE = "Yahoo answered with a page instead of data and may be down."
 
 # What clears yfinance's memory of the answers it fetched, see forget_requests.
 # The place is internal to yfinance, and a release that moves it must not stop
@@ -180,9 +193,7 @@ def wrap_upstream(exc: Exception, message: str) -> ToolError:
         )
     if isinstance(exc, json.JSONDecodeError):
         answered(False)
-        return ToolError(
-            f"{message}: Yahoo answered with a page instead of data and may be down."
-        )
+        return ToolError(f"{message}: {_PAGE}")
     logbook.upstream.unexpected(exc)
     return ToolError(f"{message}: unexpected {type(exc).__name__}.")
 
@@ -228,6 +239,32 @@ def upstream(
             raise SymbolNotFoundError(symbol, reason=reason) from exc
         raise wrap_upstream(exc, message) from exc
     answered(True)
+
+
+def searched(query: str, message: str, **kwargs: Any) -> yf.Search:
+    """Yahoo's search for ``query``, or the error that it gave no results.
+
+    yfinance reads the search without looking at the HTTP status. An error
+    status comes back as Yahoo's error body, and the page Yahoo serves while
+    it is down as nothing, its decode error swallowed. Both read as a search
+    without a match, so a symbol looked as if it did not exist while Yahoo
+    could not tell. A real answer carries ``quotes``, also an empty one, and
+    one without it is an error here. An error body counts as reached, Yahoo
+    answered with it, and the page as not reached, as in
+    :func:`wrap_upstream`. Either error has a :class:`SearchFailed` as its
+    cause, which counts among :data:`OUTAGE_ERRORS`.
+    """
+    with upstream(message):
+        result = yf.Search(query, **kwargs)
+    response = result.response or {}
+    if "quotes" in response:
+        return result
+    if not response:
+        answered(False)
+        raise ToolError(f"{message}: {_PAGE}") from SearchFailed()
+    raise ToolError(
+        f"{message}: Yahoo's search answered with an error instead of results."
+    ) from SearchFailed()
 
 
 # The endpoint reachable() asks. It raises on an HTTP error status, where
@@ -350,10 +387,14 @@ def get_ticker(symbol: str) -> yf.Ticker:
 
     # The constructor is the one yfinance call outside every upstream block.
     # An ISIN-shaped string Yahoo cannot resolve raises ValueError there,
-    # which reached the model as a bare "Error executing tool".
+    # which reached the model as a bare "Error executing tool". The search
+    # behind it reads an error status as no match, so it is asked once more,
+    # with yfinance's own arguments: the answer comes from yfinance's memory
+    # without a request, and an error in it is the answer.
     try:
         return yf.Ticker(key)
     except ValueError as exc:
+        searched(key, f"Failed to resolve {key!r}", max_results=1)
         raise SymbolNotFoundError(key) from exc
     except Exception as exc:  # noqa: BLE001 - normalize what the constructor raises
         raise wrap_upstream(exc, f"Failed to resolve {key!r}") from exc

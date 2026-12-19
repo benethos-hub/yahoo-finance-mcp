@@ -6,7 +6,6 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from typing import Any
 
-import yfinance as yf
 from yfinance.exceptions import YFDataException
 
 from .. import cache
@@ -229,10 +228,13 @@ def get_news(symbol: str, *, limit: int = 10) -> dict[str, Any]:
         # about other companies. relatedTickers is Yahoo's own tagging, and
         # for an ISIN the ticker knows the symbol it was resolved to.
         resolved = tickers.normalize(ticker.ticker)
-        with tickers.upstream(f"Failed to load news for {symbol!r}"):
-            found = yf.Search(
-                resolved, max_results=0, news_count=_SEARCH_NEWS, lists_count=0
-            ).news
+        found = tickers.searched(
+            resolved,
+            f"Failed to load news for {symbol!r}",
+            max_results=0,
+            news_count=_SEARCH_NEWS,
+            lists_count=0,
+        ).news
         tagged = [
             item
             for item in found or []

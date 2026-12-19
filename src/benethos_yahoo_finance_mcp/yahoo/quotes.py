@@ -5,7 +5,6 @@ from __future__ import annotations
 import re
 from typing import Any
 
-import yfinance as yf
 from yfinance.exceptions import YFRateLimitError
 
 from .. import cache
@@ -53,9 +52,14 @@ def search(query: str, *, limit: int = 8) -> list[dict[str, Any]]:
         raise ToolError("A non-empty search query is required.")
 
     limit = max(1, min(int(limit), SEARCH_MAX))
-    with tickers.upstream(f"Search failed for {query!r}"):
-        result = yf.Search(query, max_results=limit, news_count=0, lists_count=0)
-        quotes = result.quotes or []
+    result = tickers.searched(
+        query,
+        f"Search failed for {query!r}",
+        max_results=limit,
+        news_count=0,
+        lists_count=0,
+    )
+    quotes = result.quotes or []
 
     matches: list[dict[str, Any]] = []
     for q in quotes[:limit]:

@@ -116,4 +116,6 @@ class FakeSearch:
 
     def __call__(self, query, **kwargs):
         self.calls.append((query, kwargs))
-        return SimpleNamespace(news=self.news, quotes=self.quotes)
+        # A real answer carries "quotes", also an empty one, see searched().
+        response = {"quotes": self.quotes, "news": self.news}
+        return SimpleNamespace(news=self.news, quotes=self.quotes, response=response)

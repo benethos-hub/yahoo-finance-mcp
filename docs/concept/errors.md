@@ -29,7 +29,15 @@ Part of the [concept](../CONCEPT.md): section 9.
   `Ticker` constructor is
   covered as well: an ISIN-shaped string Yahoo cannot resolve raises there
   and becomes a `SymbolNotFoundError`, and in `get_quotes` such a symbol is
-  listed under `not_found` instead of failing the batch.
+  listed under `not_found` instead of failing the batch. The constructor
+  resolves an ISIN through Yahoo's search, which yfinance reads without
+  its HTTP status, so an error status looked like an ISIN without a match.
+  `tickers.searched` looks at the search's answer once more, from
+  yfinance's memory and without a request: a real answer carries `quotes`,
+  also an empty one, and one without them is an error, Yahoo's error body
+  counted as reached and its page as not. `search` and the fallback of
+  `get_news` to the search read it through the same function, where both
+  answered no results or no news before.
 - An argument Yahoo would answer with no rows is checked before the call,
   because no rows reads as an unknown symbol. That covers `statement` and
   `freq` of `get_financials`, the sector, industry and market keys, and the
@@ -68,7 +76,8 @@ Part of the [concept](../CONCEPT.md): section 9.
 - Yahoo's own outage is no network error. Its endpoints answer HTTP 200 with
   an HTML page ("Will be right back"), and yfinance either answers with
   nothing or raises the `json.JSONDecodeError` of reading the page as data.
-  `tickers.OUTAGE_ERRORS` names both kinds, `reachable`, `get_quote` and
+  `tickers.OUTAGE_ERRORS` names both kinds, and a search that answered
+  without results (`SearchFailed`), `reachable`, `get_quote` and
   `get_quotes` take either as an outage, and `wrap_upstream` turns the
   decode error into "Yahoo answered with a page instead of data and may be
   down", without the page's text. `get_quotes` ends the whole call on
