@@ -369,8 +369,9 @@ from then on. The server passes the symbol through unchanged apart from
 trimming and uppercasing, and echoes what it was given. A symbol has at most
 32 characters and the shape Yahoo uses, letters, digits and `. - ^ = &` with
 at least one letter or digit among them, as in `^GSPC`, `EURUSD=X` or `BRK-B`.
-Anything else, and an ISIN-shaped string that Yahoo cannot resolve, answers as
-an unknown symbol.
+Anything else answers as an unknown symbol, and so does an ISIN-shaped string
+Yahoo's search finds nothing for. An error or the outage page at that search
+is reported as an error.
 
 To turn a **company name** into a symbol, call `search` first — the same Yahoo
 search endpoint handles free text, tickers, and ISINs. A ticker is preferable to
