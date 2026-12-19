@@ -8,10 +8,11 @@ Part of the [concept](../CONCEPT.md): sections 8 and 8a.
   exception is `server_status`, which answers in plain text without a
   structured copy (§7). A result travels twice, as `structuredContent` and
   as one text block holding the same JSON without indentation
-  (`tools/_base.py`, `_packed`). Left to the SDK the text block is indented
-  by two spaces, two fifths more bytes for what Claude Desktop hands the
-  model. The `search` list is wrapped as `{"result": [...]}` in the
-  structured copy, as its output schema says.
+  (`tools/_base.py`, `_packed`). The text is what Claude Desktop hands the
+  model, so the server writes it itself. Left to the SDK an object reads
+  the same since `mcp` 2.4.0, which indented by two spaces before, but a
+  list goes out as one text block per item. The `search` list is wrapped
+  as `{"result": [...]}` in the structured copy, as its output schema says.
 - `formatting.to_jsonable` normalizes `NaN`/`inf` -> `null`, `Timestamp`/
   `datetime` -> ISO-8601 string, numpy scalars -> native, and recurses through
   containers.

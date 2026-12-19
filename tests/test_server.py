@@ -113,6 +113,18 @@ def test_building_a_server_leaves_the_root_logger_alone():
     assert _fresh(code) == ["0", "WARNING"]
 
 
+def test_a_deprecation_the_sdk_announces_fails_the_suite():
+    """Registering the tools and prompts warns where the SDK is about to
+    drop something they use, and nothing else would notice (pyproject.toml,
+    ``filterwarnings``)."""
+    import warnings
+
+    from mcp import MCPDeprecationWarning
+
+    with pytest.raises(MCPDeprecationWarning):
+        warnings.warn("going away", MCPDeprecationWarning, stacklevel=1)
+
+
 def test_importing_the_package_configures_no_logging():
     code = (
         "import logging; "

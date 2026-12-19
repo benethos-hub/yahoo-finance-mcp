@@ -109,6 +109,9 @@ packages = ["src/benethos_yahoo_finance_mcp"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# What the SDK announces as going away fails the suite on the bump that
+# announces it, and not on the major that removes it.
+filterwarnings = ["error::mcp.MCPDeprecationWarning"]
 
 [tool.coverage.run]
 source = ["benethos_yahoo_finance_mcp"]
