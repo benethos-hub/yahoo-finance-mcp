@@ -69,8 +69,8 @@ that every tool has a row here and a call in the smoke run.
 
 Each answer but that of `server_status` goes out twice, as that text block
 and as `structuredContent`
-(`_packed` in `tools/_base.py`), so the whole result is larger, 750
-characters against the 309 of the text block for `get_calendar`. What of it
+(`_packed` in `tools/_base.py`), so the whole result is larger, 776
+characters against the 321 of the text block for `get_calendar`. What of it
 reaches the model is up to the client. Claude Desktop hands it the text.
 
 | Tool | Call | Characters | Tokens, estimated |
@@ -84,7 +84,7 @@ reaches the model is up to the client. Claude Desktop hands it the text.
 | `get_financials` | MSFT | 6,639 | 1,660 |
 | `get_dividends` | KO | 14,171 | 3,543 |
 | `get_news` | MSFT | 4,837 | 1,209 |
-| `get_calendar` | MSFT | 309 | 77 |
+| `get_calendar` | MSFT | 321 | 80 |
 | `get_shares` | MSFT | 2,889 | 722 |
 | `get_recommendations` | MSFT | 427 | 107 |
 | `get_earnings` | MSFT | 1,908 | 477 |
