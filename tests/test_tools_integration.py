@@ -310,6 +310,21 @@ def test_an_argument_the_tool_does_not_have_is_refused(call_tool, monkeypatch, c
     assert calls[0]["period"] == "1y"
 
 
+def test_an_unknown_argument_is_named_with_40_characters_at_most(call_tool):
+    """The key is the caller's text, and the message carries a piece of it."""
+    with pytest.raises(ToolError) as excinfo:
+        call_tool("get_history", {"symbol": "AAPL", "x" * 200: 1})
+    message = str(excinfo.value)
+    assert "x" * 40 in message and "x" * 41 not in message, message
+
+
+def test_an_unknown_tool_stays_the_sdks_to_answer(call_tool):
+    with pytest.raises(Exception) as excinfo:  # noqa: B017 - the type is the SDK's
+        call_tool("no_such_tool", {"a": 1})
+    message = str(excinfo.value)
+    assert "Unknown tool" in message and "has no argument" not in message, message
+
+
 def test_of_several_refused_list_entries_the_first_is_named(call_tool, monkeypatch):
     """Since mcp 2.4.0 the check of a list stops at its first refused entry."""
 
