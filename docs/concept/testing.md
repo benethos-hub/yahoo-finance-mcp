@@ -8,7 +8,9 @@ Part of the [concept](../CONCEPT.md): section 10.
   functions and error normalization (`tests/yahoo/`, one file per yahoo
   module, `test_tickers.py` included, plus the cross-module
   `test_empty_answers.py` and `test_outage.py`, which runs the real
-  yfinance with its transport made to fail), formatting, the cache,
+  yfinance with its transport made to fail: the fixture `yahoo_answers` in
+  `tests/conftest.py` replaces only yfinance's session, so yfinance's own
+  handling of an error status and of a rate limit runs), formatting, the cache,
   settings, CLI/transport selection, the log lines and how they look, tool
   registration/schema, end-to-end tool invocation via `mcp.call_tool`, the
   server over HTTP as a client of each protocol revision reaches it, and
@@ -34,11 +36,11 @@ Part of the [concept](../CONCEPT.md): section 10.
   examples, the supported Pythons and the layout block in CLAUDE.md (every
   path in it exists, every folder at the root and every script outside
   `src/` is named in it, and every module is named there or in `docs/`),
-  `test_readme.py` on link targets PyPI
-  cannot resolve, on every `#anchor` link landing on a heading, on the table
-  of contents naming every section in order and on the tool list matching
-  the registry, `test_docs.py` on every document a person reads here, the
-  changelog excepted (each link and anchor leads somewhere, a document in
+  `test_readme.py` on the table of contents naming every section in order
+  and on the tool list matching the registry, `test_docs.py` on every
+  document a person reads here, the
+  changelog excepted (each link and anchor leads somewhere, none in the
+  README relative, since PyPI cannot resolve it, a document in
   `docs/` is named in capitals, each part of the concept names its document
   and leads back, and the overview lists every part with its sections, each
   number once, the bounds in the tool table of §7 are the schemas', the
@@ -64,9 +66,10 @@ Part of the [concept](../CONCEPT.md): section 10.
   machine or a user, so CI holds what the hook holds on a clone that
   enabled it. `test_pre_commit.py` runs the hook itself on the same lines.
   `tests/repo_helpers.py` reads the repository's own files the way several
-  tests need them, a job cut out of a workflow and a script loaded as a
-  module, and `test_repo_helpers.py` checks its workflow reader,
-  `workflow_job`.
+  tests need them, a job cut out of a workflow, a script loaded as a
+  module and the links and heading anchors of a Markdown file, and
+  `test_repo_helpers.py` checks its workflow reader, `workflow_job`,
+  `test_readme.py` and `test_docs.py` its Markdown reader.
   `test_tool_sizes.py` holds the table of tool sizes and the prompts'
   total in `docs/TOOL-SIZES.md` and the total in the README to what
   `scripts/sync_tool_sizes.py` would write from the server, and the table

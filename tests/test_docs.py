@@ -37,17 +37,11 @@ import pytest
 from benethos_yahoo_finance_mcp import yahoo
 from benethos_yahoo_finance_mcp.server import build_server
 from benethos_yahoo_finance_mcp.settings import CACHE_MAX_ENTRIES, DEFAULT_TTLS
-from repo_helpers import tracked
+from repo_helpers import anchor, anchors, targets, tracked
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
 
-# Only the ``](target)`` tail of a link: a badge is a link around an image,
-# and its outer target is the one that counts.
-_LINK = re.compile(r"\]\(([^)\s]+)\)")
-_SRC = re.compile(r"""<img\b[^>]*?\bsrc=["']([^"']+)["']""")
-_FENCE = re.compile(r"^```.*?^```", re.M | re.S)
-_HEADING = re.compile(r"^(#{1,6}) (.+)$", re.M)
 _REPOSITORY = re.compile(
     r"^https://(?:github\.com/benethos-hub/yahoo-finance-mcp/(?:blob|tree)/main/"
     r"|raw\.githubusercontent\.com/benethos-hub/yahoo-finance-mcp/main/)"
@@ -69,34 +63,8 @@ def _documents() -> list[Path]:
     ]
 
 
-def _text(markdown: str) -> str:
-    return _FENCE.sub("", markdown)
-
-
-def _targets(markdown: str) -> list[str]:
-    text = _text(markdown)
-    return _LINK.findall(text) + _SRC.findall(text)
-
-
-def anchor(heading: str) -> str:
-    """GitHub's anchor of a heading: the text without HTML and code marks,
-    in lower case, punctuation dropped, spaces as hyphens."""
-    text = re.sub(r"<[^>]+>", "", heading).replace("`", "").strip().lower()
-    return re.sub(r"[^\w\- ]", "", text).replace(" ", "-")
-
-
 def _anchors(path: Path) -> set[str]:
-    """The anchors of a file's headings. A repeated one gets -1, -2 and so
-    on, as on GitHub."""
-    found: set[str] = set()
-    for _, heading in _HEADING.findall(_text(path.read_text("utf-8"))):
-        base = unique = anchor(heading)
-        suffix = 0
-        while unique in found:
-            suffix += 1
-            unique = f"{base}-{suffix}"
-        found.add(unique)
-    return found
+    return anchors(path.read_text("utf-8"))
 
 
 def _broken(document: Path, target: str) -> str | None:
@@ -126,7 +94,7 @@ def _broken(document: Path, target: str) -> str | None:
 def test_every_link_leads_somewhere(document: Path) -> None:
     broken = [
         f"{target}: {why}"
-        for target in _targets(document.read_text("utf-8"))
+        for target in targets(document.read_text("utf-8"))
         if (why := _broken(document, target))
     ]
     assert not broken, "\n  ".join(["links that lead nowhere:", *broken])
@@ -190,6 +158,14 @@ def test_the_anchor_follows_githubs_rules() -> None:
     assert anchor("7a. Prompts") == "7a-prompts"
     assert anchor("8a. Result cache (`cache.py`)") == "8a-result-cache-cachepy"
     assert anchor("4. Transport & runtime") == "4-transport--runtime"
+    assert anchor("Quick start: Claude Desktop extension") == (
+        "quick-start-claude-desktop-extension"
+    )
+    assert anchor("Manual (uv or venv)") == "manual-uv-or-venv"
+    assert anchor("Claude Desktop with uv (manual config)") == (
+        "claude-desktop-with-uv-manual-config"
+    )
+    assert anchor('<img src="x.svg" alt=""> Title') == "title"
 
 
 def test_the_check_sees_what_is_broken(tmp_path: Path) -> None:
@@ -199,15 +175,15 @@ def test_the_check_sees_what_is_broken(tmp_path: Path) -> None:
         "[![x](https://img.example/x.svg)](LICENSE)\n```\n[d](nothing)\n```\n",
         "utf-8",
     )
-    targets = _targets(document.read_text("utf-8"))
-    assert targets == [
+    found = targets(document.read_text("utf-8"))
+    assert found == [
         "#here",
         "#gone",
         "missing.md",
         "https://img.example/x.svg",
         "LICENSE",
     ]
-    assert [_broken(document, t) for t in targets] == [
+    assert [_broken(document, t) for t in found] == [
         None,
         "no such heading",
         "no such file",
