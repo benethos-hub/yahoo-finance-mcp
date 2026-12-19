@@ -8,9 +8,12 @@ Part of the [concept](../CONCEPT.md): section 10.
   functions and error normalization (`tests/yahoo/`, one file per yahoo
   module, `test_tickers.py` included, plus the cross-module
   `test_empty_answers.py` and `test_outage.py`, which runs the real
-  yfinance with its transport made to fail: the fixture `yahoo_answers` in
-  `tests/conftest.py` replaces only yfinance's session, so yfinance's own
-  handling of an error status and of a rate limit runs), formatting, the cache,
+  yfinance with its transport made to fail. The fixture `yahoo_answers` in
+  `tests/conftest.py` does that for every test that needs yfinance's own
+  handling, `test_tickers.py`, `test_browse.py` and
+  `test_tools_integration.py` among them: it replaces only yfinance's
+  session and keeps yfinance's caches in a temporary folder, so yfinance's
+  own handling of an error status and of a rate limit runs), formatting, the cache,
   settings, CLI/transport selection, the log lines and how they look, tool
   registration/schema, end-to-end tool invocation via `mcp.call_tool`, the
   server over HTTP as a client of each protocol revision reaches it, and
@@ -106,10 +109,13 @@ Part of the [concept](../CONCEPT.md): section 10.
   required check, and a pull request runs neither.
 - `tests/smoke.py` is an ad-hoc **live** check against Yahoo, and it is not part of
   the pytest suite (no `test_*` functions, so it is not collected). It exits
-  with 1 when a section or one of its lists comes back empty, `announced` of
-  `get_calendar` excepted, which is empty on most days, and with 3 when
-  Yahoo rate-limits the run, does not answer in time or answers with its
-  outage page ("Will be right back"), which `test_smoke.py` holds. Any other
+  with 1 when a section or one of its lists or objects comes back empty,
+  `announced` of `get_calendar` excepted, which is empty on most days, and
+  with 3 when Yahoo rate-limits the run, does not answer in time or answers
+  with its outage page ("Will be right back"), whether yfinance reads it as
+  data, names it in its own sentence or the search comes back with nothing
+  to read while Yahoo was not reached, which `test_smoke.py` holds. An error
+  body at the search reached Yahoo and ends the run with 1. Any other
   failure to reach Yahoo, a refused connection, a broken TLS handshake or a
   page other than the outage page, can come from a new version of `curl_cffi`
   or `certifi` and still ends the run with 1. After a run with a verdict it
