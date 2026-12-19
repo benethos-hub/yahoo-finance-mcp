@@ -14,6 +14,7 @@ import asyncio
 import json
 
 import pytest
+import yfinance
 
 from benethos_yahoo_finance_mcp import yahoo
 from benethos_yahoo_finance_mcp.errors import SymbolNotFoundError, ToolError
@@ -233,7 +234,7 @@ def test_a_bad_screen_filter_reaches_the_model_as_text(call_tool, monkeypatch):
     def never(*a, **k):  # pragma: no cover - must not be reached
         raise AssertionError("Yahoo was asked")
 
-    monkeypatch.setattr(yahoo.tickers.yf, "screen", never)
+    monkeypatch.setattr(yfinance, "screen", never)
     with pytest.raises(Exception) as excinfo:  # noqa: B017 - the type is the SDK's
         call_tool("screen", {"filters": [{"field": "sector", "op": "gt", "value": 3}]})
 

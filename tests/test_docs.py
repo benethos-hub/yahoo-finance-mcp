@@ -37,7 +37,7 @@ import pytest
 from benethos_yahoo_finance_mcp import yahoo
 from benethos_yahoo_finance_mcp.server import build_server
 from benethos_yahoo_finance_mcp.settings import CACHE_MAX_ENTRIES, DEFAULT_TTLS
-from test_repo_content import tracked
+from repo_helpers import tracked
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"

@@ -23,8 +23,7 @@ from pathlib import Path
 import pytest
 
 import benethos_yahoo_finance_mcp
-from repo_helpers import workflow_job
-from test_repo_content import tracked
+from repo_helpers import tracked, workflow_job
 
 PACKAGE_DIR = Path(benethos_yahoo_finance_mcp.__file__).resolve().parent
 MARKER = PACKAGE_DIR / "py.typed"

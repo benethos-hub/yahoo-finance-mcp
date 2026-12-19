@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import ast
 import importlib
+import inspect
 import re
 import sys
 from collections.abc import Iterator
@@ -25,6 +26,7 @@ from pathlib import Path
 import pytest
 
 import benethos_yahoo_finance_mcp
+from benethos_yahoo_finance_mcp import tools, yahoo
 
 PACKAGE = Path(benethos_yahoo_finance_mcp.__file__).resolve().parent
 ROOT = "__init__"
@@ -188,6 +190,24 @@ def test_no_test_above_the_yahoo_package_reaches_into_tickers():
         and re.search(r'tickers\._|tickers, "_', path.read_text(encoding="utf-8"))
     ]
     assert not reaching
+
+
+def test_no_test_imports_another_test_module():
+    """A test module is no library: what several tests share goes into a
+    helper module, ``repo_helpers.py`` or ``content_helpers.py`` say."""
+    importing = []
+    for path in Path(__file__).parent.rglob("*.py"):
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ImportFrom) and node.level == 0:
+                names = [node.module or ""]
+            elif isinstance(node, ast.Import):
+                names = [alias.name for alias in node.names]
+            else:
+                continue
+            if any(n.split(".")[-1].startswith("test_") for n in names):
+                importing.append(path.name)
+    assert importing == []
 
 
 def test_only_the_command_line_entry_imports_cli():
@@ -385,6 +405,30 @@ def test_every_subject_of_tools_has_its_twin_in_yahoo():
     the module of the same name. status.py asks Yahoo nothing, and tickers.py
     serves every subject, so neither has a twin."""
     assert _subjects("tools") - {"status"} == _subjects("yahoo") - {"tickers"}
+
+
+def test_every_tool_function_has_its_twin_in_the_module_of_its_name():
+    """The file names above match even when a tool in tools/quotes.py hands
+    on to a function of yahoo/company.py. Each tool function is held to the
+    yahoo module of its own module's name, through @cache.cached as well."""
+    assert {m.__name__.rsplit(".", 1)[-1] for m in tools._MODULES} == _subjects(
+        "tools"
+    ) - {"status"}
+    astray = []
+    for module in tools._MODULES:
+        subject = module.__name__.rsplit(".", 1)[-1]
+        for name, fn in vars(module).items():
+            if (
+                not inspect.isfunction(fn)
+                or fn.__module__ != module.__name__
+                or name.startswith("_")
+                or name == "register"
+            ):
+                continue
+            twin = getattr(yahoo, name)
+            if twin.__module__.rsplit(".", 1)[-1] != subject:
+                astray.append((subject, name, twin.__module__))
+    assert astray == []
 
 
 def test_nothing_reads_the_deprecated_quick_quote():
