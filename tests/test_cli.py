@@ -7,7 +7,7 @@ import os
 import pytest
 from mcp.server.mcpserver import MCPServer
 
-from benethos_yahoo_finance_mcp import cli, settings
+from benethos_yahoo_finance_mcp import cli, settings, yahoo
 from benethos_yahoo_finance_mcp.server import build_server
 from benethos_yahoo_finance_mcp.transport import http as http_transport
 
@@ -213,6 +213,19 @@ def test_main_runs_stdio_by_default(monkeypatch):
     assert called["transport"] == "stdio"
     # stdio takes no host, port or path.
     assert called["kwargs"] == {}
+
+
+def test_main_prepares_yfinances_folder_before_the_server(monkeypatch):
+    order = []
+    _capture_run(monkeypatch)
+    monkeypatch.setattr(yahoo, "private_cache_folder", lambda: order.append("folder"))
+    monkeypatch.setattr(
+        cli,
+        "build_server",
+        lambda transport: order.append("server") or build_server(transport),
+    )
+    cli.main([])
+    assert order == ["folder", "server"]
 
 
 def test_main_applies_http_settings(monkeypatch):

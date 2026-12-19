@@ -68,7 +68,13 @@ from .screener import (
     SCREEN_TEXT_MAX,
     screen,
 )
-from .tickers import SYMBOL_MAX, LastAnswer, forget_requests, last_answer
+from .tickers import (
+    SYMBOL_MAX,
+    LastAnswer,
+    forget_requests,
+    last_answer,
+    private_cache_folder,
+)
 
 __all__ = [
     "CHANGES_MAX",
@@ -121,6 +127,7 @@ __all__ = [
     "get_shares",
     "get_upgrades_downgrades",
     "last_answer",
+    "private_cache_folder",
     "screen",
     "search",
     "tickers",

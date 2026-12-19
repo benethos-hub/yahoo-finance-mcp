@@ -15,6 +15,7 @@ import time
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager, suppress
 from datetime import date
+from pathlib import Path
 from typing import Any, NamedTuple
 
 import yfinance as yf
@@ -81,6 +82,12 @@ try:
 except (ImportError, AttributeError):  # pragma: no cover - see above
     _forget = None
 
+# Where yfinance keeps its own files, internal to yfinance as well.
+try:
+    from yfinance import cache as _yf_cache
+except ImportError:  # pragma: no cover - see above
+    _yf_cache = None
+
 # How the last request to Yahoo ended, for the server's status: whether Yahoo
 # answered, whether the answer was a rate limit, and when by the monotonic
 # clock. None until the first request. A cached result asks nobody and leaves
@@ -144,6 +151,32 @@ def forget_requests() -> None:
     """
     if _forget is not None:
         _forget()
+
+
+def private_cache_folder() -> None:
+    """Create yfinance's own cache folder readable by its owner only.
+
+    yfinance keeps small databases there whatever this server's result cache
+    does: the time zone of every ticker whose history, dividends, shares or
+    earnings dates it read, and every ISIN it resolved. It creates the folder
+    on its first request, without a mode, so on Linux and macOS the umask
+    decides, mostly 0755, and another user of the same machine could read
+    which symbols were looked up. Called once at the start, before yfinance
+    asks anything, it creates the folder with mode 0700 instead.
+
+    A folder that exists already keeps its mode, as the result cache's does.
+    Where a later yfinance keeps its files elsewhere, or the folder cannot be
+    created, this does nothing and yfinance goes on as it would have.
+    """
+    manager = getattr(_yf_cache, "_TzDBManager", None)
+    get_location = getattr(manager, "get_location", None)
+    if get_location is None:
+        return
+    folder = Path(get_location())
+    if folder.exists():
+        return
+    with suppress(OSError):
+        folder.mkdir(mode=0o700, parents=True)
 
 
 def _http_status(exc: Exception) -> int | None:

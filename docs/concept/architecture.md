@@ -35,7 +35,7 @@ nothing and answers from the process itself.
 
 | Module | Responsibility |
 |--------|----------------|
-| `cli.py` | Command-line parser and `main()`: resolve settings, configure the log and the cache, build the server, hand it to `run_stdio` or `run_http`, which write the start lines. |
+| `cli.py` | Command-line parser and `main()`: resolve settings, configure the log and the cache, create yfinance's cache folder for its owner only, build the server, hand it to `run_stdio` or `run_http`, which write the start lines. |
 | `__main__.py` | Enables `python -m benethos_yahoo_finance_mcp` (delegates to `cli.main`). |
 | `settings.py` | Every `YF_MCP_*` variable and flag, resolved once into a `Settings` dataclass (flag > env > default), plus the default cache TTLs and `hosts_from_origins`, the one rule for which `Host` follows from which origins, read by the start check and by the transport. The only module that reads the environment, apart from `NO_COLOR`, a terminal convention `logbook/formats.colours_wanted` reads for itself. |
 | `server.py` | The server's identity and instructions, `build_server()`, and two overrides: `call_tool` refuses an argument the tool does not have and logs refused arguments, and `get_prompt` refuses a bad request with a fixed error that carries none of its input. |
@@ -71,7 +71,7 @@ changes its row.
 | `prompts` | — |
 | `server` | `__init__.py`, `errors`, `tools`, `prompts`, `logbook` |
 | `transport` | `__init__.py`, `settings`, `logbook` |
-| `cli` | `__init__.py`, `settings`, `logbook`, `cache`, `server`, `transport` |
+| `cli` | `__init__.py`, `settings`, `logbook`, `cache`, `yahoo`, `server`, `transport` |
 | `__main__` | `cli` |
 <!-- layers:end -->
 
