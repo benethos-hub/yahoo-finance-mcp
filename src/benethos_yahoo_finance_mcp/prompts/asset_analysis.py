@@ -67,7 +67,8 @@ sell ratings, the next report date, named as estimated when `Is Earnings \
 Date Estimate` is true, the headlines with their dates, and a \
 list of gaps and contradictions in the data. Quote beta only when it is \
 plausible, a negative beta or one far above 3 is an artefact. An ex-dividend \
-date in the past in `get_calendar` is the last one, not the next. During \
+date in the past in `get_calendar` is the last one, not the next. Name a \
+`SPLIT` or a `STOCK_DIVIDEND` in its `announced` with the date. During \
 trading hours the last row of `get_history` is the running session, not a \
 close. For a stock or a fund a year of daily bars meets the cap of 250 rows, \
 so `truncated` is set and a day or two at the start are missing. That is \

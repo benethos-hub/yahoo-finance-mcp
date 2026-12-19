@@ -22,6 +22,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- The prompts `event_calendar` and `asset_analysis` read the new
+  `announced` of `get_calendar`. `event_calendar` lists an announced split
+  with its ratio and a stock dividend with its percent as events of their
+  own, and `asset_analysis` names either with its date.
 - `mcp` 2.4.0 (was 2.3.0), with the window raised to `~=2.4.0`, which
   together with `mcp-types` 2.4.0 reaches every installation. When a
   tool refuses its arguments, the error no longer repeats the value it

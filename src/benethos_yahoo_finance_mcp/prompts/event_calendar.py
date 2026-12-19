@@ -58,12 +58,17 @@ the table.
 - The dividend date is the pay date. Yahoo has it for some listings only, and \
 for European ones mostly not.
 - The calendar carries no dividend amount. Name none.
+- `announced` beside it lists what is announced for about the coming month. \
+A `SPLIT` with its `ratio`, new shares for old, and a `STOCK_DIVIDEND` with \
+its `percent` are events of their own. A `DIVIDEND` there is the announced \
+ex-dividend day and carries no amount either.
 - `Is Earnings Date Estimate` true means the report date is Yahoo's estimate \
 and not yet confirmed. Mark such a date as estimated in the table.
 
 Then report today's date and the last day of the horizon, and one table sorted \
 by date with every event between them: the date, the symbol, the event \
-(report, ex-dividend day, dividend payment) and a detail, for a report the \
+(report, ex-dividend day, dividend payment, split, stock dividend) and a \
+detail, for a split its ratio, for a stock dividend its percent, for a report the \
 time of day where step 3 gave one and the average EPS estimate. The calendar \
 names no currency for it, so add none. Below it, list the entries without an \
 event in the horizon, each with its next known date where one lies beyond it, \
