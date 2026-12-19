@@ -6,7 +6,8 @@ one of four modules, named for what happened:
 - :mod:`.lifecycle` — starting, what the port is guarded by, settings ignored
 - :mod:`.calls` — one line per tool call, and arguments a call refused
 - :mod:`.cache` — the result cache's state and its failures
-- :mod:`.upstream` — what Yahoo did: rate limits, a missing constant
+- :mod:`.upstream` — what Yahoo did: rate limits, an unexpected error, a missing
+  constant
 
 The parameters come from a small vocabulary that ``tests/test_logbook_catalog.py``
 holds, and :mod:`._describe` turns them into text. That is where the rules about
