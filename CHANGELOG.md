@@ -20,8 +20,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   asks Yahoo twice instead of once, and a symbol without a calendar but
   with an announced action now answers with the list instead of an error.
   A list Yahoo's answer does not let yfinance read leaves the calendar
-  standing with an empty list, and a ratio that is no finite number is
-  passed on as Yahoo wrote it. A rate limit or an outage at the second
+  standing with an empty list, and a ratio that is no finite number, or
+  one too small for four decimal places, is passed on as Yahoo wrote it.
+  A percent with a thousands separator is read whole, and one with a
+  decimal comma is left out. A rate limit or an outage at the second
   request still ends the call.
 
 ### Changed

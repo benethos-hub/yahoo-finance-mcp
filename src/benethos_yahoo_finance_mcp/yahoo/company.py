@@ -292,8 +292,12 @@ def _searched_article(item: dict[str, Any]) -> dict[str, Any]:
 # symbol is the most Yahoo was seen to hold.
 _ANNOUNCED_ROWS = 10
 # Yahoo's sentence for a stock dividend, the one place its size survives in:
-# "announced a 10% stock dividend with an ex-date of ...".
-_STOCK_DIVIDEND_SIZE = re.compile(r"([0-9]+(?:\.[0-9]+)?%) stock dividend")
+# "announced a 10% stock dividend with an ex-date of ...". Anchored, so that a
+# thousands separator reads whole ("1,000%") and a decimal comma ("12,5%")
+# matches nothing rather than its last digits.
+_STOCK_DIVIDEND_SIZE = re.compile(
+    r"(?<![0-9.,])((?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.[0-9]+)?)% stock dividend"
+)
 
 
 def _ratio(value: Any) -> str | None:
@@ -308,9 +312,13 @@ def _ratio(value: Any) -> str | None:
         # "nan" and "inf" pass float() and fail int(), and either failure
         # leaves the ratio as Yahoo wrote it.
         try:
-            number = round(float(part), 4)
+            exact = float(part)
+            number = round(exact, 4)
             whole = int(number)
         except (ValueError, OverflowError):
+            return value
+        if number == 0 and exact != 0:
+            # Too small for four places, and "0:1" would be no ratio at all.
             return value
         parts.append(str(whole) if number == whole else str(number))
     return ":".join(parts)
@@ -338,7 +346,7 @@ def _announced(frame: Any) -> list[dict[str, Any]]:
             entry["ratio"] = ratio
         size = _STOCK_DIVIDEND_SIZE.search(str(row.get("Description") or ""))
         if size is not None:
-            entry["percent"] = size.group(1)
+            entry["percent"] = size.group(1).replace(",", "") + "%"
         entries.append(entry)
     return entries
 
