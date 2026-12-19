@@ -26,6 +26,8 @@ LOG_LEVELS = ("DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL")
 TRANSPORTS = ("stdio", "streamable-http", "sse")
 # Where streamable-http serves without --path, read by the SSE warning too.
 STREAMABLE_HTTP_PATH = "/mcp"
+# Where sse serves without --path.
+SSE_PATH = "/sse"
 
 # There is deliberately no command-line flag for the token. An argument is
 # visible in the process list to every other user on the machine and lands in
@@ -122,7 +124,7 @@ class Settings:
         """The URL path an HTTP transport serves on, defaulted per transport."""
         if self.path:
             return self.path
-        return "/sse" if self.transport == "sse" else STREAMABLE_HTTP_PATH
+        return SSE_PATH if self.transport == "sse" else STREAMABLE_HTTP_PATH
 
 
 def load_settings(

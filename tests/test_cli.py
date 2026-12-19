@@ -44,6 +44,16 @@ def test_the_help_states_the_default_a_bare_start_gets(monkeypatch, flag, name, 
     assert text.format(getattr(_settings([]), name)) in action.help
 
 
+@pytest.mark.parametrize(
+    ("transport", "path"), [("streamable-http", "/mcp"), ("sse", "/sse")]
+)
+def test_the_help_of_path_states_where_each_transport_serves(transport, path):
+    """The text a person reads, held to the path the server serves."""
+    [action] = [a for a in cli.build_parser()._actions if "--path" in a.option_strings]
+    assert f"{path} for {transport}" in action.help
+    assert settings.Settings(transport=transport).http_path == path
+
+
 def test_default_log_level_from_env(monkeypatch):
     monkeypatch.setenv("YF_MCP_LOG_LEVEL", "debug")  # case-insensitive
     assert _settings([]).log_level == "DEBUG"

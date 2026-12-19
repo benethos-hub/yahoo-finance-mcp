@@ -22,6 +22,8 @@ from .settings import (
     CACHE_MAX_ENTRIES,
     DEFAULT_TTLS,
     LOG_LEVELS,
+    SSE_PATH,
+    STREAMABLE_HTTP_PATH,
     TRANSPORTS,
     Settings,
     SettingsError,
@@ -73,8 +75,9 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--path",
-        help="URL path to serve MCP on for HTTP transports (default: /mcp for "
-        "streamable-http, /sse for sse, set via YF_MCP_PATH).",
+        help="URL path to serve MCP on for HTTP transports (default: "
+        f"{STREAMABLE_HTTP_PATH} for streamable-http, {SSE_PATH} for sse, set via "
+        "YF_MCP_PATH).",
     )
     parser.add_argument(
         "--allowed-hosts",
