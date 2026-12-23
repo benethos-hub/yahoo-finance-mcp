@@ -70,7 +70,7 @@ def test_get_earnings_combines_dates_and_history(patch_ticker):
 
 @pytest.mark.parametrize("newest_first", [True, False])
 def test_get_earnings_keeps_the_newest_of_the_page(patch_ticker, newest_first):
-    """yfinance rounds limit up to a page of 25, 50 or 100 and returns all of it.
+    """A page longer than limit, as yfinance returned it before 1.9.
 
     Yahoo sends the page newest first. Keeping the tail gave the oldest dates
     and lost the next one. The other order must not bring that back.
