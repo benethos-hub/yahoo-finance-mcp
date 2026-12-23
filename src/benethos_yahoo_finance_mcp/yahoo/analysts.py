@@ -91,9 +91,10 @@ def get_earnings(
         dates = ticker.get_earnings_dates(limit=limit)
         history = ticker.get_earnings_history(methodology=chosen)
 
-    # yfinance rounds limit up to a page of 25, 50 or 100 and returns all of it,
-    # so the cut happens here. Newest first, which holds the next date and the
-    # latest quarters, whichever order the page came in.
+    # yfinance 1.9 asks Yahoo for exactly limit rows, older versions returned a
+    # whole page of 25, 50 or 100. The cut below holds either way. Newest first,
+    # which holds the next date and the latest quarters, whichever order the
+    # page came in.
     if dates is not None and not dates.empty:
         dates = dates.sort_index(ascending=False)
     dates_rows = dataframe_to_records(
