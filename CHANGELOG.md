@@ -12,6 +12,19 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   under stdio falls back with a warning, as the table row above it implies.
   The tool table says that `get_market` brings the trading status for US
   only.
+- Lock refresh: `mcp` and `mcp-types` 2.4.1 (was 2.4.0). Over streamable
+  HTTP under protocol 2026-07-28 a request body nested too deeply, or one
+  that starts with a byte order mark, now gets "Parse error" (-32700), as
+  the older revisions already answered. The status stays 400. The tool
+  definitions, results and error texts are the same as with 2.4.0.
+- Lock refresh: `peewee` 4.5.4 (was 4.5.3), under `yfinance`, which keeps
+  its small cache files with it. The files written by either version are
+  read by the other. Both refreshes reach the container image and the
+  pinned Claude Desktop bundle. An index installation resolves them on its
+  own.
+- `pygments` 2.21.1 (was 2.21.0), which only `pytest` and `mcp[cli]` of
+  the development group pull in, fixes slow and endless highlighting of
+  crafted input. It reaches nobody who installs the package.
 
 ## [0.17.0] - 2026-12-19
 
