@@ -6,6 +6,28 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- Lock refresh: `sse-starlette` 4.0.3 (was 4.0.1), under `mcp`, which
+  streams both HTTP transports through it. A heartbeat now waits until the
+  response headers are out. The streams, the sessions and the stop with an
+  open stream are the same as before.
+- Lock refresh: `peewee` 4.5.5 (was 4.5.4), under `yfinance`, which keeps
+  its small cache files with it. The files written by either version are
+  read by the other.
+- Lock refresh: `httpx2` and `httpcore2` 2.18.2 (was 2.18.1), the HTTP
+  client under `mcp`, through which this server sends nothing, and
+  `rpds-py` 2026.12.2 (was 2026.9.1), under `jsonschema`. The new `rpds-py`
+  needs Python 3.12, so Python 3.11 stays on 2026.9.1. These refreshes
+  reach the container image and the pinned Claude Desktop bundle. An index
+  installation resolves them on its own.
+- `typer` 0.30.1 (was 0.29.5), `python-dotenv` 1.2.5 (was 1.2.4) and
+  `coverage` 7.18.1 (was 7.18.0) in the development group. They reach
+  nobody who installs the package.
+- The `Dockerfile` pins the current index of `python:3.15-slim`, in which
+  only the riscv64 image moved. The amd64 and arm64 images the project
+  publishes are built on the same base as before.
+
 ## [0.17.1] - 2026-12-23
 
 ### Changed
