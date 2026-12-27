@@ -24,6 +24,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `typer` 0.30.1 (was 0.29.5), `python-dotenv` 1.2.5 (was 1.2.4) and
   `coverage` 7.18.1 (was 7.18.0) in the development group. They reach
   nobody who installs the package.
+- The `Dockerfile` pins the current index of `python:3.15-slim`, in which
+  only the riscv64 image moved. The amd64 and arm64 images the project
+  publishes are built on the same base as before.
 
 ## [0.17.1] - 2026-12-23
 
