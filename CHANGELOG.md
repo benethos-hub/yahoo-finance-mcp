@@ -6,6 +6,22 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- Lock refresh: `sse-starlette` 5.0.0 (was 4.0.3), under `mcp`, which
+  streams both HTTP transports through it. The major refuses line breaks in
+  the ID and the name of an event, and neither carries any here, and it
+  detects the stop of the server in a new way. The streams, the sessions
+  and the stop with open streams are the same as before.
+- Lock refresh: `annotated-types` 0.9.0 (was 0.8.0), under `pydantic`,
+  with the same tool definitions as before, and `httpx2` and `httpcore2`
+  2.18.4 (was 2.18.2), the HTTP client under `mcp`, through which this
+  server sends nothing. These refreshes reach the container image and the
+  pinned Claude Desktop bundle. An index installation resolves them on its
+  own.
+- `typer` 0.30.3 (was 0.30.1) in the development group. It reaches nobody
+  who installs the package.
+
 ## [0.17.2] - 2026-12-27
 
 ### Changed
