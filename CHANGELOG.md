@@ -6,6 +6,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.17.3] - 2026-12-28
+
 ### Fixed
 
 - Over streamable HTTP the server now stops while a client of protocol
@@ -3528,7 +3530,8 @@ First public release.
   (~90%), wired into CI; Dependabot for pip and GitHub Actions updates.
 - Unit test suite (yfinance mocked, offline) and GitHub Actions CI.
 
-[Unreleased]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.17.2...HEAD
+[Unreleased]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.17.3...HEAD
+[0.17.3]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.17.2...v0.17.3
 [0.17.2]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.17.1...v0.17.2
 [0.17.1]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.17.0...v0.17.1
 [0.17.0]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.16.0...v0.17.0
