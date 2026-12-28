@@ -15,6 +15,14 @@ Part of the [concept](../CONCEPT.md): section 4.
     way off, on `/mcp` or on the path that was set with `--path` or
     `YF_MCP_PATH`. It stays, deprecated, for as long as the MCP SDK
     serves it.
+  - No transport serves `subscriptions/listen`, the open request with
+    which a client of protocol 2026-07-28 waits for changes
+    (`subscriptions=False` in `build_server`). The tools and prompts never
+    change while the server runs, so there is nothing to report, and the
+    server announces `listChanged` as false. The SDK serves it by default
+    and does not end the open streams when uvicorn stops, which kept the
+    process running until it was killed. A server whose tools change would
+    end them itself before the stop.
 - **Logging:** always to stderr, one handler, installed by `cli.main` through
   `logbook.output.configure` and never at import, so under stdio stdout
   carries JSON-RPC only. `build_server` builds the SDK's server with

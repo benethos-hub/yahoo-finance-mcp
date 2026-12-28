@@ -11,11 +11,13 @@ here, not first in a client's hands.
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 import socket
 import threading
 import time
 from collections.abc import Iterator
+from contextlib import contextmanager
 
 import httpx2
 import pytest
@@ -32,9 +34,10 @@ TOKEN = "revision-test-token"  # pragma: allowlist secret
 HOST = "127.0.0.1"
 
 
-@pytest.fixture(scope="module")
-def served() -> Iterator[tuple[str, list[str]]]:
-    """The guarded streamable-HTTP app on a free loopback port, and its tool names.
+@contextmanager
+def _serving() -> Iterator[tuple[str, list[str], uvicorn.Server, threading.Thread]]:
+    """The guarded streamable-HTTP app on a free loopback port, its tool names,
+    and the uvicorn server with the thread it runs in.
 
     Built and served as cli.main does it, so ``server_status`` names the
     transport and uvicorn logs through the logbook instead of its own handlers.
@@ -61,10 +64,22 @@ def served() -> Iterator[tuple[str, list[str]]]:
     while not uv.started:
         assert time.monotonic() < deadline, "the server did not start"
         time.sleep(0.05)
-    yield f"http://{HOST}:{port}/mcp", names
-    uv.should_exit = True
-    thread.join(timeout=10)
-    sock.close()
+    try:
+        yield f"http://{HOST}:{port}/mcp", names, uv, thread
+    finally:
+        uv.should_exit = True
+        thread.join(timeout=10)
+        # Only a server that hangs is still there, and it is not left behind.
+        uv.force_exit = True
+        thread.join(timeout=5)
+        sock.close()
+
+
+@pytest.fixture(scope="module")
+def served() -> Iterator[tuple[str, list[str]]]:
+    """One server for every test that does not stop it."""
+    with _serving() as (url, names, _, _):
+        yield url, names
 
 
 def _client(
@@ -146,3 +161,63 @@ def test_the_new_revision_does_not_pass_the_guard_without_the_token(served):
         asyncio.run(call())
     assert statuses, "no request reached the server"
     assert set(statuses) == {401}, statuses
+
+
+def _request(method: str, params: dict) -> dict:
+    """What httpx2 needs to send one request of the new revision by hand."""
+    meta = {
+        "io.modelcontextprotocol/protocolVersion": REVISION,
+        "io.modelcontextprotocol/clientInfo": {"name": "test", "version": "0"},
+        "io.modelcontextprotocol/clientCapabilities": {},
+    }
+    return {
+        "headers": {
+            "Authorization": f"Bearer {TOKEN}",
+            "Accept": "application/json, text/event-stream",
+            "MCP-Protocol-Version": REVISION,
+            "Mcp-Method": method,
+        },
+        "json": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": method,
+            "params": {**params, "_meta": meta},
+        },
+    }
+
+
+def test_the_server_stops_after_a_client_asked_to_listen():
+    """The SDK serves ``subscriptions/listen`` unless told not to, and its open
+    stream kept uvicorn waiting at the stop until the process was killed."""
+    answered = threading.Event()
+    statuses: list[int] = []
+
+    def listen(url: str) -> None:
+        wanted = {"notifications": {"toolsListChanged": True}}
+        try:
+            with httpx2.stream(
+                "POST", url, timeout=60, **_request("subscriptions/listen", wanted)
+            ) as response:
+                statuses.append(response.status_code)
+                answered.set()
+                response.read()
+        except httpx2.HTTPError:
+            pass  # a stream cut off at the stop, the assertions tell
+
+    with _serving() as (url, _, uv, thread):
+        client = threading.Thread(target=listen, args=(url,), daemon=True)
+        client.start()
+        assert answered.wait(10), "no answer to subscriptions/listen"
+        uv.should_exit = True
+        thread.join(timeout=5)
+        assert not thread.is_alive(), "the open stream keeps the server running"
+    assert statuses == [404], "nothing here changes, so nothing is subscribed to"
+
+
+def test_the_new_revision_announces_no_changes_to_listen_for(served):
+    response = httpx2.post(served[0], **_request("server/discover", {}))
+    assert response.status_code == 200, response.text
+    line = next(x for x in response.text.splitlines() if '"capabilities"' in x)
+    capabilities = json.loads(line.removeprefix("data: "))["result"]["capabilities"]
+    assert capabilities["tools"] == {"listChanged": False}
+    assert capabilities["prompts"] == {"listChanged": False}

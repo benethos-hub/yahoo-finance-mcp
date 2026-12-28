@@ -6,6 +6,16 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- Over streamable HTTP the server now stops while a client of protocol
+  2026-07-28 waits for changes. Such a client keeps a request open
+  (`subscriptions/listen`), and the server waited for its end without
+  limit, so `docker stop` ended only when Docker killed the container. The
+  tools and prompts never change while the server runs, so it no longer
+  offers these streams, and a client that asks for one gets "Method not
+  found" (-32601).
+
 ### Changed
 
 - Lock refresh: `sse-starlette` 5.0.0 (was 4.0.3), under `mcp`, which
