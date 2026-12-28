@@ -162,6 +162,10 @@ def build_server(transport: str = "stdio") -> MCPServer:
         # a handler of its own, Rich's where rich is installed. The log is
         # logbook.output's alone.
         log_level=None,
+        # The tools and prompts never change while the server runs, so there
+        # is nothing to subscribe to. Served, a client's open
+        # subscriptions/listen stream kept the HTTP server from ever stopping.
+        subscriptions=False,
     )
     register_tools(server, transport)
     register_prompts(server)

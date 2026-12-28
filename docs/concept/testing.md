@@ -188,7 +188,9 @@ Part of the [concept](../CONCEPT.md): section 10.
   initialize handshake and no session header, through the older handshake,
   and negotiating by itself. Each lists the same tools in the same order and
   calls `server_status`, the new revision carries a `ToolError`'s text, and
-  without the token it gets a 401 and nothing else. A
+  without the token it gets a 401 and nothing else. A server of its own
+  has to stop within seconds after a client asked for a
+  `subscriptions/listen` stream, which it refuses. A
   `MCPDeprecationWarning` fails the suite (`filterwarnings` in
   `pyproject.toml`), so an `mcp` that announces it will drop something the
   registration uses turns its bump red, not the major that removes it
