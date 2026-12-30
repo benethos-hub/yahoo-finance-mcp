@@ -6,6 +6,20 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- Lock refresh: `anyio` 4.17.0 (was 4.16.0), under `mcp`, which runs every
+  tool call in one of its worker threads. A server that is stopped during
+  a call ends as before, once the call is done.
+- Lock refresh: `numpy` 2.6.0 (was 2.5.5), under `pandas`, on Python 3.12
+  and newer, Python 3.11 stays on 2.4.6, and `sse-starlette` 5.0.1 (was
+  5.0.0), which streams both HTTP transports. The answers, the streams and
+  the stop with open streams are the same as before. These refreshes reach
+  the container image and the pinned Claude Desktop bundle. An index
+  installation resolves them on its own.
+- `typer` 0.33.0 (was 0.30.3) in the development group. It reaches nobody
+  who installs the package.
+
 ## [0.17.3] - 2026-12-28
 
 ### Fixed
