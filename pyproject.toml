@@ -77,7 +77,7 @@ dependencies = [
     "lxml~=6.2.1",
     # Nothing here imports it. yfinance reaches Yahoo through it, so its version
     # decides whether Yahoo answers, and only the window is why it is named.
-    "curl_cffi~=0.17.0",
+    "curl_cffi~=0.18.0",
 ]
 
 [project.urls]
