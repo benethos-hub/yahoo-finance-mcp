@@ -61,10 +61,16 @@ Part of the [concept](../CONCEPT.md): section 4.
     JSON.
   - **Ctrl+C.** uvicorn shuts down cleanly and then raises the interrupt
     again, so the process ends as interrupted. `cli.main` catches it, logs
-    `Stopped by an interrupt` and exits with 130, stdio included. Uncaught it
+    `Stopped by an interrupt` and exits with 130. Uncaught it
     printed a traceback after `Finished server process`. SIGTERM, which
     `docker stop` sends, is not affected: Python turns only SIGINT into an
-    exception. A port that is taken, or an address that cannot be bound,
+    exception. stdio ends with the same line and code, in a way of its own:
+    the SDK reads stdin in a thread, and nothing cancels that read, so the
+    exception would wait until the client sends a line or closes the pipe.
+    `run_stdio` therefore takes the signal itself while it serves, and ends
+    the process at once, as SIGTERM does. An interrupt that is ignored at
+    the start, as a shell does for a job in the background, stays ignored.
+    A port that is taken, or an address that cannot be bound,
     ends the start after its start lines: uvicorn logs the operating
     system's error as an ERROR line and exits with 3. So a start ends with
     2 for a value that cannot be used, 3 for a bind that failed and 130 for

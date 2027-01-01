@@ -165,7 +165,8 @@ def main(argv: list[str] | None = None) -> None:
         # Ctrl+C. uvicorn shuts down cleanly first and then raises the signal
         # again, so that the process ends as interrupted. Uncaught, that
         # printed a traceback after "Finished server process", which read as
-        # a crash. stdio stops the same way. 130 is 128 plus SIGINT.
+        # a crash. 130 is 128 plus SIGINT. stdio ends with the same line and
+        # code by itself, see transport/stdio.py.
         lifecycle.interrupted()
         raise SystemExit(130) from None
 

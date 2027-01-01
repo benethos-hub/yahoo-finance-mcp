@@ -6,6 +6,14 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- Ctrl+C ends a server that runs over stdio. It ran on until the client
+  sent another line or closed the pipe, and on Linux a second Ctrl+C in a
+  terminal ended it with a traceback. It now logs `Stopped by an interrupt`
+  and exits with 130 at once. An MCP client closes the pipe or sends
+  SIGTERM, and both ended the server before as well.
+
 ### Changed
 
 - `curl_cffi` 0.18.0 (was 0.17.1), with the window raised to `~=0.18.0`,
