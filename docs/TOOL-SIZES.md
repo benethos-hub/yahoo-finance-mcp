@@ -60,7 +60,7 @@ The 7 prompts add 2,505 characters in `prompts/list`.
 
 An answer costs only when the tool is called, and its size depends on the
 symbol and on what Yahoo has that day. The table is a measurement and no
-test checks its numbers: one call per tool on 2026-12-28, with the defaults
+test checks its numbers: one call per tool on 2027-01-01, with the defaults
 of every other argument, counted in characters of the text block a client
 receives, the tokens estimated as above. `uv run python tests/smoke.py`
 prints the same calls with today's numbers at its end, unless Yahoo held
@@ -76,27 +76,27 @@ reaches the model is up to the client. Claude Desktop hands it the text.
 | Tool | Call | Characters | Tokens, estimated |
 |------|------|-----------:|------------------:|
 | `search` | query "Microsoft" | 742 | 186 |
-| `get_quote` | MSFT | 338 | 84 |
-| `get_quotes` | MSFT, AAPL, SAP.DE, VWCE.DE, BTC-USD | 817 | 204 |
-| `get_history` | MSFT | 3,856 | 964 |
-| `get_history` | MSFT, period 1y | 47,724 | 11,931 |
-| `get_company_info` | MSFT | 2,534 | 634 |
+| `get_quote` | MSFT | 336 | 84 |
+| `get_quotes` | MSFT, AAPL, SAP.DE, VWCE.DE, BTC-USD | 815 | 204 |
+| `get_history` | MSFT | 4,253 | 1,063 |
+| `get_history` | MSFT, period 1y | 47,713 | 11,928 |
+| `get_company_info` | MSFT | 2,535 | 634 |
 | `get_financials` | MSFT | 6,639 | 1,660 |
 | `get_dividends` | KO | 14,171 | 3,543 |
-| `get_news` | MSFT | 5,061 | 1,265 |
+| `get_news` | MSFT | 5,534 | 1,384 |
 | `get_calendar` | MSFT | 321 | 80 |
 | `get_shares` | MSFT | 2,889 | 722 |
-| `get_recommendations` | MSFT | 431 | 108 |
+| `get_recommendations` | MSFT | 429 | 107 |
 | `get_earnings` | MSFT | 1,908 | 477 |
-| `get_estimates` | MSFT | 2,826 | 706 |
+| `get_estimates` | MSFT | 2,824 | 706 |
 | `get_upgrades_downgrades` | MSFT | 9,630 | 2,408 |
-| `get_holders` | MSFT | 3,785 | 946 |
+| `get_holders` | MSFT | 3,802 | 950 |
 | `get_insider_activity` | MSFT | 13,858 | 3,464 |
 | `get_sec_filings` | MSFT | 9,369 | 2,342 |
-| `get_options` | MSFT, no expiration | 358 | 90 |
-| `get_fund_data` | SPY | 1,811 | 453 |
-| `get_sector` | technology | 5,139 | 1,285 |
-| `get_industry` | semiconductors | 4,200 | 1,050 |
-| `get_market` | US | 2,331 | 583 |
-| `screen` | region us, dividend yield 3 to 4 | 7,467 | 1,867 |
+| `get_options` | MSFT, no expiration | 319 | 80 |
+| `get_fund_data` | SPY | 1,812 | 453 |
+| `get_sector` | technology | 5,142 | 1,286 |
+| `get_industry` | semiconductors | 4,166 | 1,042 |
+| `get_market` | US | 2,055 | 514 |
+| `screen` | region us, dividend yield 3 to 4 | 7,499 | 1,875 |
 | `server_status` | no arguments | 109 | 27 |
