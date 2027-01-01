@@ -23,7 +23,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   the stop with open streams are the same as before. These refreshes reach
   the container image and the pinned Claude Desktop bundle. An index
   installation resolves them on its own.
-- `typer` 0.33.0 (was 0.30.3) in the development group. It reaches nobody
+- Lock refresh: `attrs` 26.2.0 (was 26.1.0), which `mcp` installs for its
+  client half. This server never loads it. It reaches the container image
+  and the pinned Claude Desktop bundle.
+- `typer` 0.35.0 (was 0.30.3) in the development group. It reaches nobody
   who installs the package.
 
 ## [0.17.3] - 2026-12-28
