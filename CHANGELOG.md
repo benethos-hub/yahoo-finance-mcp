@@ -6,6 +6,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.17.4] - 2027-01-01
+
 ### Fixed
 
 - Ctrl+C ends a server that runs over stdio. It ran on until the client
@@ -23,8 +25,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   those for the target. Certificates named in `SSL_CERT_FILE`,
   `CURL_CA_BUNDLE` or `REQUESTS_CA_BUNDLE` reach Yahoo as before.
 - Lock refresh: `anyio` 4.17.0 (was 4.16.0), under `mcp`, which runs every
-  tool call in one of its worker threads. A server that is stopped during
-  a call ends as before, once the call is done.
+  tool call in one of its worker threads. A stdio server whose client
+  closes the pipe during a call ends as before, once the call is done.
 - Lock refresh: `numpy` 2.6.0 (was 2.5.5), under `pandas`, on Python 3.12
   and newer, Python 3.11 stays on 2.4.6, and `sse-starlette` 5.0.1 (was
   5.0.0), which streams both HTTP transports. The answers, the streams and
@@ -3561,7 +3563,8 @@ First public release.
   (~90%), wired into CI; Dependabot for pip and GitHub Actions updates.
 - Unit test suite (yfinance mocked, offline) and GitHub Actions CI.
 
-[Unreleased]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.17.3...HEAD
+[Unreleased]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.17.4...HEAD
+[0.17.4]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.17.3...v0.17.4
 [0.17.3]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.17.2...v0.17.3
 [0.17.2]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.17.1...v0.17.2
 [0.17.1]: https://github.com/benethos-hub/yahoo-finance-mcp/compare/v0.17.0...v0.17.1
